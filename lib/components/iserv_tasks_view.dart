@@ -68,6 +68,11 @@ class _IservTasksViewState extends State<IservTasksView>
   final _passwordController = TextEditingController();
   String? _loginError;
 
+  /// Nach dem ersten "@" wird die Schul-Domain einmal ergänzt. Löscht der
+  /// Nutzer sie wieder, bleibt es dabei.
+  bool _domainCompleted = false;
+  String _lastAccount = '';
+
   /// Letzter Fehler der automatischen IServ-Anmeldung (zur Fehlersuche).
   String? _reloginError;
 
@@ -79,7 +84,25 @@ class _IservTasksViewState extends State<IservTasksView>
     AppSettingsStore.revision.addListener(_onAppSettingsChanged);
     ConnectivityMonitor.instance.addListener(_onConnectivityChanged);
     IservSession.logoutRevision.addListener(_onLoggedOut);
+    _usernameController.addListener(_completeDomain);
     _init();
+  }
+
+  void _completeDomain() {
+    final text = _usernameController.text;
+    final typedAt =
+        text.length == _lastAccount.length + 1 &&
+        text.endsWith('@') &&
+        '@'.allMatches(text).length == 1;
+    _lastAccount = text;
+    if (!typedAt || _domainCompleted) return;
+    _domainCompleted = true;
+    final completed = '$text$kIservMailDomain';
+    _lastAccount = completed;
+    _usernameController.value = TextEditingValue(
+      text: completed,
+      selection: TextSelection.collapsed(offset: completed.length),
+    );
   }
 
   @override
@@ -296,7 +319,7 @@ class _IservTasksViewState extends State<IservTasksView>
     });
     try {
       final ok = await _session.login(
-        _usernameController.text,
+        completeIservAccount(_usernameController.text),
         _passwordController.text,
       );
       if (!ok) {
@@ -465,16 +488,25 @@ class _IservTasksViewState extends State<IservTasksView>
               AutofillGroup(
                 child: Column(
                   children: [
-                    TextField(
-                      controller: _usernameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Account',
-                        prefixIcon: Icon(Icons.person_outline),
+                    // Der Name vor dem @ reicht; die Domain zeigt das Feld an.
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _usernameController,
+                      builder: (context, value, child) => TextField(
+                        controller: _usernameController,
+                        decoration: InputDecoration(
+                          labelText: 'IServ-Account der BBS Papenburg',
+                          hintText: 'max.mustermann',
+                          helperText: 'Der Name vor dem @ reicht.',
+                          suffixText: value.text.contains('@')
+                              ? null
+                              : '@$kIservMailDomain',
+                          prefixIcon: const Icon(Icons.person_outline),
+                        ),
+                        autofocus: true,
+                        autocorrect: false,
+                        autofillHints: const [AutofillHints.username],
+                        textInputAction: TextInputAction.next,
                       ),
-                      autofocus: true,
-                      autocorrect: false,
-                      autofillHints: const [AutofillHints.username],
-                      textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 8),
                     TextField(

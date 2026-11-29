@@ -10,6 +10,17 @@ import 'demo_mode.dart';
 import 'http_timeout.dart';
 
 /// Fehler bei der Kommunikation mit IServ.
+/// Domain der IServ-Accounts der Schule.
+const String kIservMailDomain = 'bbs-papenburg.eu';
+
+/// Vollständiger Account: "max.mustermann" wird zu
+/// "max.mustermann@bbs-papenburg.eu". Mit "@" bleibt die Eingabe, wie sie ist.
+String completeIservAccount(String input) {
+  final account = input.trim();
+  if (account.isEmpty || account.contains('@')) return account;
+  return '$account@$kIservMailDomain';
+}
+
 class IservException implements Exception {
   const IservException(this.message);
 

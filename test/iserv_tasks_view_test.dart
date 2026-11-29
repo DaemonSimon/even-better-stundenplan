@@ -212,7 +212,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(TextButton, 'Anmelden'));
       await tester.pump();
-      await tester.enterText(find.widgetWithText(TextField, 'Account'), 'a');
+      await tester.enterText(find.widgetWithText(TextField, 'IServ-Account der BBS Papenburg'), 'a');
       await tester.enterText(find.widgetWithText(TextField, 'Passwort'), 'b');
       await tester.tap(find.text('Anmelden'));
       await _settle(tester);
