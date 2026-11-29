@@ -225,14 +225,18 @@ class ClassCard extends StatelessWidget {
                           style: TextStyle(color: cardGrey, fontSize: fontSize),
                         ),
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  '${periods.map((period) => period.period).join('+')}. Std',
-                  style: TextStyle(
-                    color: isSub ? replacementOrange : cardGrey,
-                    fontSize: fontSize,
+                // Die Stunden nur nennen, wenn der Block geteilt ist; sonst
+                // stehen sie schon links in der Zeitspalte.
+                if (groupedPeriods.length > 1) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    '${periods.map((period) => period.period).join('+')}. Std',
+                    style: TextStyle(
+                      color: isSub ? replacementOrange : cardGrey,
+                      fontSize: fontSize,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

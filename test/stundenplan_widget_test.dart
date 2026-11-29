@@ -592,6 +592,8 @@ void main() {
       expect(oldText.style?.color, substituteRed);
       expect(oldText.style?.decoration, TextDecoration.lineThrough);
       expect(oldText.style?.decorationColor, substituteRed);
+      // Ganzer Block vertreten: die Stunden stehen nur in der Zeitspalte.
+      expect(find.textContaining('. Std'), findsNothing);
     },
   );
 
