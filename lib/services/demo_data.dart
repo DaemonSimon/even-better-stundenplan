@@ -175,28 +175,33 @@ String _table(String title, List<List<String>> days) {
       '<tr><th>Std.</th></tr>$rows</table></div>';
 }
 
-// Je Tag vier Doppelstunden. Dienstag mit Vertretung, Mittwoch mit Gruppen.
+// Je Tag vier Doppelstunden. Die Woche zeigt jede Besonderheit einmal:
+// Mo normale Fächer, Di Vertretung und gesperrter Raum, Mi Gruppen A/B,
+// Do Lernfeld und zwei Lehrkräfte in einer Stunde, Fr eine Stunde ohne Fach.
+// Die Klasse ITA26-1 lässt die App den Bildungsgang erkennen.
 final _week =
     '<html><body>'
+    '<form><select name="Klasse"><option value="">- bitte auswählen -</option>'
+    '<option value="ITA26-1" selected="">ITA26-1</option></select></form>'
     '${_table('LK', [
       ['BEIE', 'MUSM', 'TESF', '-'],
       ['<del>MUSM</del><b> + TESF</b>', 'BEIE', 'MUSM', '-'],
       ['TESF', 'A:BEIE<br>B:MUSM', 'BEIE', 'MUSM'],
-      ['MUSM', 'TESF', 'BEIE', '-'],
-      ['BEIE', 'TESF', '-', '-'],
+      ['MUSM', 'TESF', 'BEIE', 'BEIE<br>MUSM'],
+      ['BEIE', 'TESF', 'MUSM', '-'],
     ])}'
     '${_table('Fach', [
       ['MA', 'DE', 'EN', '-'],
-      ['PO', 'MA', 'DE', '-'],
+      ['PO', 'L01T', 'DE', '-'],
       ['SP', 'A:L01P<br>B:L02P', 'EN', 'PH'],
-      ['DE', 'PH', 'MA', '-'],
-      ['EN', 'PO', '-', '-'],
+      ['DE', 'L03T', 'MA', 'ET<br>ET'],
+      ['EN', 'L04T', '-', '-'],
     ])}'
     '${_table('Raum', [
       ['A101', 'A102', 'B007', '-'],
-      ['C119', 'A101', 'A102', '-'],
+      ['C119', 'C104B003(gesperrt:Prüfung)', 'A102', '-'],
       ['T1', 'A:C003<br>B:C008', 'B007', 'A301'],
-      ['A102', 'A301', 'A101', '-'],
-      ['B007', 'C119', '-', '-'],
+      ['A102', 'A301', 'A101', 'B004<br>B004'],
+      ['B007', 'C119', 'C013', '-'],
     ])}'
     '</body></html>';
