@@ -37,10 +37,16 @@ class IservOfflineStore {
     '${(await getApplicationSupportDirectory()).path}/iserv_offline',
   );
 
-  /// Aufgaben-ID aus einer Detail-URL (`…/exercise/show/123`).
-  static String? taskIdOf(String url) => RegExp(
+  static final RegExp _taskId = RegExp(
     r'/exercise/(?:past/exercise/)?show/(\d+)',
-  ).firstMatch(url)?.group(1);
+  );
+  static final RegExp _sizeText = RegExp(
+    r'([\d.,]+)\s*(B|KB|MB|GB)',
+    caseSensitive: false,
+  );
+
+  /// Aufgaben-ID aus einer Detail-URL (`…/exercise/show/123`).
+  static String? taskIdOf(String url) => _taskId.firstMatch(url)?.group(1);
 
   /// Stabiler Dateiname je Anhang (URL-Hash + lesbarer Name).
   static String fileNameFor(IservAttachment attachment) {
@@ -149,7 +155,7 @@ class IservOfflineStore {
           : DateTime.tryParse(task.dueDate!);
       if (due != null && due.isBefore(now)) continue;
       for (final link in task.links) {
-        final id = isTaskDetailUrl(link) ? taskIdOf(link) : null;
+        final id = taskIdOf(link);
         if (id != null) {
           result[id] = link;
           break;
@@ -206,10 +212,7 @@ class IservOfflineStore {
 
   /// "58.36 KB" / "1,2 MB" → Bytes (0, wenn unbekannt).
   static int _parseSize(String text) {
-    final match = RegExp(
-      r'([\d.,]+)\s*(B|KB|MB|GB)',
-      caseSensitive: false,
-    ).firstMatch(text);
+    final match = _sizeText.firstMatch(text);
     if (match == null) return 0;
     final value = double.tryParse(match.group(1)!.replaceAll(',', '.')) ?? 0;
     final factor = switch (match.group(2)!.toUpperCase()) {

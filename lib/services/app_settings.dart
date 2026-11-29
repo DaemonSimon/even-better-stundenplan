@@ -48,8 +48,6 @@ class AppSettings {
 }
 
 class AppSettingsStore {
-  AppSettingsStore();
-
   static const _remindersEnabledKey = 'homework_reminders_enabled';
   static const _remindAboutHomeworkKey = 'remind_about_homework';
   static const _remindAboutCalendarKey = 'remind_about_calendar';

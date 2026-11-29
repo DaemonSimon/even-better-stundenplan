@@ -6,14 +6,9 @@ import 'http_timeout.dart';
 /// HTTP-Schicht für virtueller-stundenplan.org.
 /// Kümmert sich nur um Requests; Parsing passiert im StundenplanParser.
 class StundenplanApi {
-  StundenplanApi({http.Client? client, String? userAgent})
-    : _client = client ?? DemoAwareClient(),
-      _userAgent =
-          userAgent ??
-          'BetterStundenplan/1.5.3 (+https://github.com/LarvenStein/better-stundenplan)';
+  StundenplanApi({http.Client? client}) : _client = client ?? DemoAwareClient();
 
   final http.Client _client;
-  final String _userAgent;
 
   static const String _baseUrl =
       'https://virtueller-stundenplan.org/page-5/index.php';
@@ -30,7 +25,7 @@ class StundenplanApi {
     );
     request.followRedirects = false;
     request.headers['Cookie'] = 'PHPSESSID=$sessionId';
-    request.headers['User-Agent'] = _userAgent;
+    request.headers['User-Agent'] = kUserAgent;
 
     return sendWithTimeout(_client, request);
   }

@@ -17,8 +17,6 @@ class SessionManager extends ChangeNotifier {
 
   static const String _baseLoginUrl =
       'https://virtueller-stundenplan.org/index.php';
-  static const String _userAgent =
-      'BetterStundenplan/1.5.3 (+https://github.com/LarvenStein/better-stundenplan)';
 
   bool _isLoggedIn = false;
   String? _sessionId;
@@ -51,7 +49,7 @@ class SessionManager extends ChangeNotifier {
       final request = http.Request('GET', Uri.parse(checkUrl));
       request.followRedirects = false;
       request.headers['Cookie'] = 'PHPSESSID=$storedSessionId';
-      request.headers['User-Agent'] = _userAgent;
+      request.headers['User-Agent'] = kUserAgent;
       final response = await _client.send(request).timeout(kHttpTimeout);
 
       final valid = !response.isRedirect;
@@ -138,7 +136,7 @@ class SessionManager extends ChangeNotifier {
         .map((e) => '${e.key}=${e.value}')
         .join('&');
     request.headers['Content-Type'] = 'application/x-www-form-urlencoded';
-    request.headers['User-Agent'] = _userAgent;
+    request.headers['User-Agent'] = kUserAgent;
 
     final response = await _client.send(request).timeout(kHttpTimeout);
 
@@ -150,7 +148,6 @@ class SessionManager extends ChangeNotifier {
       return null;
     }
 
-    // Sitzungs-ID aus dem Set-Cookie-Header extrahieren
     final setCookieHeader = response.headers['set-cookie'];
     if (setCookieHeader == null) return null;
     final cookies = setCookieHeader.split(',');

@@ -59,10 +59,6 @@ class TimetableCache {
       rememberStale(key, _memory[key]!.value);
     }
   }
-
-  void clear() {
-    _memory.clear();
-  }
 }
 
 class _CacheEntry {

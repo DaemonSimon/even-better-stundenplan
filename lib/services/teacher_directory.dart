@@ -56,15 +56,13 @@ typedef TeacherLookup = TeacherEntry? Function(String kuerzel);
 /// (https://start.bbs-papenburg.de/kollegium.php) und bildet die
 /// Lehrkraft-Kürzel auf die vollen Namen ab.
 class TeacherDirectory {
-  TeacherDirectory({http.Client? client, String? baseUrl})
+  TeacherDirectory({http.Client? client, String baseUrl = _defaultUrl})
     : _client = client ?? DemoAwareClient(),
-      _baseUrl = baseUrl ?? 'https://start.bbs-papenburg.de/kollegium.php',
-      _origin = Uri.parse(
-        baseUrl ?? 'https://start.bbs-papenburg.de/kollegium.php',
-      ).origin;
+      _baseUrl = baseUrl,
+      _origin = Uri.parse(baseUrl).origin;
 
-  static const String _userAgent =
-      'BetterStundenplan/1.5.3 (+https://github.com/LarvenStein/better-stundenplan)';
+  static const String _defaultUrl =
+      'https://start.bbs-papenburg.de/kollegium.php';
 
   final http.Client _client;
   final String _baseUrl;
@@ -73,7 +71,7 @@ class TeacherDirectory {
   /// Lädt die Seite und parst alle Lehrkräfte.
   Future<Map<String, TeacherEntry>> fetch() async {
     final request = http.Request('GET', Uri.parse(_baseUrl));
-    request.headers['User-Agent'] = _userAgent;
+    request.headers['User-Agent'] = kUserAgent;
 
     final response = await sendWithTimeout(_client, request);
 
@@ -117,6 +115,8 @@ class TeacherDirectory {
     return entries;
   }
 
+  static final RegExp _kuerzelLabel = RegExp(r'Kürzel:\s*(\S+)');
+
   /// Kürzel einer Karte: eigenes Element, sonst "Kürzel: <strong>…",
   /// sonst die Element-ID (`kuerzel-ATWT`).
   static String? _kuerzelOf(Element card) {
@@ -127,7 +127,7 @@ class TeacherDirectory {
       if (!paragraph.text.contains('Kürzel')) continue;
       final marked = paragraph.querySelector('strong, span, b')?.text.trim();
       if (marked != null && marked.isNotEmpty) return marked;
-      final match = RegExp(r'Kürzel:\s*(\S+)').firstMatch(paragraph.text);
+      final match = _kuerzelLabel.firstMatch(paragraph.text);
       if (match != null) return match.group(1);
     }
 

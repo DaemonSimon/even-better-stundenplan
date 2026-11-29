@@ -65,8 +65,12 @@ class IservTaskDetail {
   final List<IservAttachment> submittedFiles;
 }
 
+final _whitespace = RegExp(r'\s+');
+final _lineBreak = RegExp(r'<br\s*/?>', caseSensitive: false);
+final _taskDetailPath = RegExp(r'/exercise/(past/exercise/)?show/\d+');
+
 String _clean(String text) =>
-    text.replaceAll(' ', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    text.replaceAll(' ', ' ').replaceAll(_whitespace, ' ').trim();
 
 /// Wandelt den Beschreibungs-HTML-Block in Text mit Absätzen um.
 String _paragraphs(dom.Element element) {
@@ -81,7 +85,7 @@ String _paragraphs(dom.Element element) {
     }
     // Zeilenumbrüche innerhalb eines Absatzes erhalten.
     final lines = child.innerHtml
-        .split(RegExp(r'<br\s*/?>', caseSensitive: false))
+        .split(_lineBreak)
         .map((line) => _clean(html.parseFragment(line).text ?? ''))
         .where((line) => line.isNotEmpty);
     final text = lines.join('\n');
@@ -220,5 +224,4 @@ Future<File> downloadAttachment(
 }
 
 /// Ist [url] die Detailseite einer IServ-Aufgabe?
-bool isTaskDetailUrl(String url) =>
-    RegExp(r'/exercise/(past/exercise/)?show/\d+').hasMatch(url);
+bool isTaskDetailUrl(String url) => _taskDetailPath.hasMatch(url);

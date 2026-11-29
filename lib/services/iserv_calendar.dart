@@ -31,11 +31,6 @@ class IservCalendarEvent {
       title.toLowerCase().contains('klausur') ||
       calendar.toLowerCase().contains('klausur');
 
-  bool occursOn(DateTime day) =>
-      start.year == day.year &&
-      start.month == day.month &&
-      start.day == day.day;
-
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -107,14 +102,7 @@ Future<List<IservCalendarEvent>> fetchIservCalendar(
 
   final calendarApiUrl = Uri(
     path: '/calendar/feed/calendar-multi',
-    queryParameters: {
-      'start': DateFormat(
-        'yyyy-MM-dd',
-      ).format(DateTime.now().subtract(const Duration(days: 7))),
-      'end': DateFormat(
-        'yyyy-MM-dd',
-      ).format(DateTime.now().add(const Duration(days: 120))),
-    },
+    queryParameters: {'start': firstDay, 'end': lastDay},
   );
   final apiResponse = await session.get(calendarApiUrl.toString());
   if (apiResponse.statusCode == 200) {
@@ -220,9 +208,7 @@ Future<List<IservCalendarEvent>?> _fetchCalendarSources(
     }
   }
   if (readableSourceCount == 0 || successfulFeedCount == 0) return null;
-  final result = events.values.toList()
-    ..sort((a, b) => a.start.compareTo(b.start));
-  return result;
+  return events.values.toList()..sort((a, b) => a.start.compareTo(b.start));
 }
 
 Uri? _calendarSourceUri(Uri base, String rawUrl) {
@@ -336,7 +322,7 @@ List<IservCalendarEvent> parseIservCalendarHtml(String source) {
                 node.querySelector('.fc-event-title, .event-title')?.text ??
                 node.text)
             .trim()
-            .replaceAll(RegExp(r'\s+'), ' ');
+            .replaceAll(_whitespace, ' ');
     if (start == null || title.isEmpty) continue;
 
     final end = _parseIcalDate(
@@ -397,12 +383,18 @@ void _collectJsonEvents(dynamic value, Map<String, IservCalendarEvent> events) {
   }
 }
 
+final _whitespace = RegExp(r'\s+');
+final _compactDate = RegExp(
+  r'^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$',
+);
+final _germanDate = RegExp(
+  r'(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2})[:.](\d{2}))?',
+);
+
 DateTime? _parseIcalDate(String value) {
   final trimmed = value.trim();
   if (trimmed.isEmpty) return null;
-  final compact = RegExp(
-    r'^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$',
-  ).firstMatch(trimmed);
+  final compact = _compactDate.firstMatch(trimmed);
   if (compact != null) {
     final year = int.parse(compact.group(1)!);
     final month = int.parse(compact.group(2)!);
@@ -419,9 +411,7 @@ DateTime? _parseIcalDate(String value) {
 }
 
 DateTime? _dateFromText(String text) {
-  final match = RegExp(
-    r'(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2})[:.](\d{2}))?',
-  ).firstMatch(text);
+  final match = _germanDate.firstMatch(text);
   if (match == null) return null;
   return DateTime(
     int.parse(match.group(3)!),

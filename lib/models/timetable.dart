@@ -76,13 +76,15 @@ List<List<LessonEntry>> collapseConsecutiveSlots(
   return result;
 }
 
+final RegExp _singleLetter = RegExp(r'^[A-Za-z]$');
+
 /// Gruppen-Präfix eines Eintrags (z. B. "A" aus "A:L07P" / "A:KREP") oder
 /// null, wenn keiner vorhanden ist.
 String? groupPrefixOf(String value) {
   final colon = value.indexOf(':');
   if (colon <= 0) return null;
   final prefix = value.substring(0, colon).trim();
-  if (RegExp(r'^[A-Za-z]$').hasMatch(prefix)) return prefix.toUpperCase();
+  if (_singleLetter.hasMatch(prefix)) return prefix.toUpperCase();
   return null;
 }
 
@@ -91,7 +93,7 @@ String stripGroupPrefix(String value) {
   final colon = value.indexOf(':');
   if (colon > 0) {
     final prefix = value.substring(0, colon).trim();
-    if (RegExp(r'^[A-Za-z]$').hasMatch(prefix)) {
+    if (_singleLetter.hasMatch(prefix)) {
       return value.substring(colon + 1).trim();
     }
   }
@@ -102,7 +104,7 @@ String stripGroupPrefix(String value) {
 ///
 /// Doppelstunden werden anhand von Fach + Gruppe zusammengeführt, nicht
 /// anhand strikt identischer Einträge – so bleibt eine Stunde, in der nur
-/// eine der beiden Stunden vertreten ist, EINE Karte (Card 3).
+/// eine der beiden Stunden vertreten ist, EINE Karte.
 class LessonBlock {
   const LessonBlock({
     required this.subject,
@@ -123,19 +125,7 @@ class LessonBlock {
   /// seinen eigenen [LessonEntry.substituteTeacher].
   final List<LessonEntry> periods;
 
-  /// Erste Stunde der Einheit (z. B. 7 bei "7+8").
-  int get firstPeriod => periods.isEmpty
-      ? 0
-      : periods.map((p) => p.period).reduce((a, b) => a < b ? a : b);
-
   bool get hasSubstitution => periods.any((p) => p.isSubstitution);
-
-  /// Voll-Vertretung: alle Stunden der Einheit sind vertreten.
-  bool get isFullSubstitution =>
-      periods.isNotEmpty && periods.every((p) => p.isSubstitution);
-
-  /// Partielle Vertretung: mindestens eine, aber nicht alle Stunden vertreten.
-  bool get isPartialSubstitution => hasSubstitution && !isFullSubstitution;
 }
 
 class TimeSlot {

@@ -12,8 +12,6 @@ import 'iserv_tasks.dart';
 /// 3. Default-Fach-Map
 /// 4. kein Slot (unzugeordnet)
 class IservMappingEngine {
-  IservMappingEngine();
-
   static const String _prefsKey = 'iserv_mappings';
 
   /// Persistierte Overrides: task_key -> slot.
@@ -100,24 +98,21 @@ class IservMappingEngine {
     'ethik': 'Do.2',
   };
 
+  static final RegExp _whitespace = RegExp(r'\s+');
+
   /// Normalisiert einen Fachnamen ("Mathe GK" -> "mathematik") oder "".
   static String normalizeSubject(String subject) {
-    var name = subject
+    final name = subject
         .trim()
         .toLowerCase()
         .replaceAll('ä', 'ae')
         .replaceAll('ö', 'oe')
         .replaceAll('ü', 'ue')
         .replaceAll('ß', 'ss')
-        .replaceAll(RegExp(r'\s+'), ' ');
+        .replaceAll(_whitespace, ' ');
     if (name.isEmpty) return '';
     final first = name.split(' ').first;
     return _subjectAliases[first] ?? first;
-  }
-
-  static String? defaultSlotFor(String subject) {
-    final normalized = normalizeSubject(subject);
-    return normalized.isEmpty ? null : _defaultSubjectSlots[normalized];
   }
 
   Future<void> restore() async {
@@ -264,8 +259,6 @@ class TempAssignment {
 
 /// Speichert temporäre Aufgaben in SharedPreferences (JSON-Liste).
 class TempAssignmentStore {
-  TempAssignmentStore();
-
   static const String _prefsKey = 'iserv_temp_assignments';
 
   static DateTime? nextCleanupAt(
@@ -298,7 +291,8 @@ class TempAssignmentStore {
     }
     return [
       for (final item in decoded)
-        if (item is Map<String, dynamic>) TempAssignment.fromJson(item)
+        if (item is Map<String, dynamic>)
+          TempAssignment.fromJson(item)
         else
           throw const FormatException('Lokaler Aufgabeneintrag ist ungültig.'),
     ];
@@ -310,7 +304,9 @@ class TempAssignmentStore {
       _prefsKey,
       jsonEncode([for (final t in tasks) t.toJson()]),
     );
-    if (!saved) throw StateError('Lokale Aufgaben konnten nicht gespeichert werden.');
+    if (!saved) {
+      throw StateError('Lokale Aufgaben konnten nicht gespeichert werden.');
+    }
     return tasks;
   }
 
@@ -361,9 +357,7 @@ class TempAssignmentStore {
     ]);
   }
 
-  Future<List<TempAssignment>> purgeCompleted({
-    DateTime? now,
-  }) async {
+  Future<List<TempAssignment>> purgeCompleted({DateTime? now}) async {
     final tasks = await load();
     final cutoff = (now ?? DateTime.now()).subtract(const Duration(days: 1));
     final expired = <TempAssignment>[];

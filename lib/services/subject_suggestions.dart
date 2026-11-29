@@ -37,9 +37,6 @@ class Bildungsgang {
   final String name;
   final List<Fach> faecher;
 
-  /// Ausbildungsjahre, nach denen sich die Fächer filtern lassen.
-  List<int> get jahre => ({for (final f in faecher) ?f.jahr}.toList()..sort());
-
   factory Bildungsgang.fromJson(Map<String, dynamic> json) => Bildungsgang(
     id: json['id'] as String,
     name: json['name'] as String,
@@ -99,6 +96,8 @@ class SubjectSuggestions {
   static final RegExp _fieldNumber = RegExp(
     r'^(?:LF|Lernfeld|Modul)\s*0*(\d+)[a-z]?\s*:',
   );
+  static final RegExp _classCode = RegExp(r'^([A-Z]+)(\d{2})');
+  static final RegExp _whitespace = RegExp(r'\s+');
 
   /// Kurzer Name von Lernfeld [number] im gewählten Bildungsgang, sonst null.
   static String? lernfeldName(int number) {
@@ -131,7 +130,7 @@ class SubjectSuggestions {
   /// z. B. "ITA26-1" im Schuljahr 2026/27 -> ITA, 1. Jahr. Null, wenn das
   /// Kürzel unbekannt ist.
   static BildungsgangSelection? fromClass(String klasse, DateTime now) {
-    final match = RegExp(r'^([A-Z]+)(\d{2})').firstMatch(klasse.toUpperCase());
+    final match = _classCode.firstMatch(klasse.toUpperCase());
     if (match == null) return null;
     final ids = _classes[match.group(1)];
     if (ids == null || ids.isEmpty) return null;
@@ -202,5 +201,5 @@ class SubjectSuggestions {
   /// Vergleichsform. "Elektrotechnik (Praxis)" im Plan schließt
   /// "Elektrotechnik" nicht aus – der Theorieteil kann noch unbenannt sein.
   static String _normalize(String value) =>
-      value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+      value.trim().toLowerCase().replaceAll(_whitespace, ' ');
 }

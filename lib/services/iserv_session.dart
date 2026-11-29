@@ -119,9 +119,10 @@ class IservSession {
     _usesStore = true;
     try {
       final raw = await _readStoredCookies();
-      // Woanders abgemeldet: auch hier keine Cookies mehr verwenden.
-      if (raw == null || raw.isEmpty) _cookies.clear();
-      if (raw != null && raw.isNotEmpty) {
+      if (raw == null || raw.isEmpty) {
+        // Woanders abgemeldet: auch hier keine Cookies mehr verwenden.
+        _cookies.clear();
+      } else {
         final data = jsonDecode(raw) as Map<String, dynamic>;
         _cookies
           ..clear()
@@ -332,19 +333,22 @@ class IservSession {
       status == 307 ||
       status == 308;
 
+  static final RegExp _metaRefreshTag = RegExp(
+    r'''<meta[^>]*http-equiv=["']?refresh["']?[^>]*>''',
+    caseSensitive: false,
+  );
+  static final RegExp _metaRefreshTarget = RegExp(
+    r'''url\s*=\s*["']?([^"'>\s]+)''',
+    caseSensitive: false,
+  );
+
   /// Liest die Ziel-URL aus einem Meta-Refresh
   /// (`<meta http-equiv="refresh" content="0;url=…">`). HTML-Entities
   /// (z. B. `&amp;`) werden aufgelöst.
   static String? _metaRefreshUrl(String body) {
-    final match = RegExp(
-      r'''<meta[^>]*http-equiv=["']?refresh["']?[^>]*>''',
-      caseSensitive: false,
-    ).firstMatch(body);
+    final match = _metaRefreshTag.firstMatch(body);
     if (match == null) return null;
-    final url = RegExp(
-      r'''url\s*=\s*["']?([^"'>\s]+)''',
-      caseSensitive: false,
-    ).firstMatch(match.group(0)!);
+    final url = _metaRefreshTarget.firstMatch(match.group(0)!);
     if (url == null) return null;
     final decoded = url.group(1)!.replaceAll('&amp;', '&');
     return decoded.isEmpty ? null : decoded;
@@ -429,8 +433,7 @@ class IservSession {
     await _syncFromStore();
     try {
       final response = await _request('GET', _resolve('/'));
-      final ok = response.statusCode == 200 && !_hasLoginForm(response.body);
-      return ok;
+      return response.statusCode == 200 && !_hasLoginForm(response.body);
     } on IservException {
       rethrow;
     } catch (exc) {

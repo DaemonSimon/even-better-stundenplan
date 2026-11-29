@@ -30,8 +30,6 @@ class _Cell {
 
   final List<_Run> runs;
 
-  bool get isEmpty => runs.isEmpty;
-
   /// Zusammenhängender Text der Zelle (ohne Format-Markierungen).
   String get plainText => runs.map((r) => r.text).join('').trim();
 
@@ -96,7 +94,6 @@ class StundenplanParser {
         _findTable(document, _roomSelectors) != null;
   }
 
-  /// Erkennt die Login-Seite, die bei abgelaufener Sitzung ausgeliefert wird.
   /// Ausgewählte Klasse der Wochenseite (z. B. "ITA26-1"), sonst null.
   String? selectedClass(String htmlString) {
     try {
@@ -110,6 +107,7 @@ class StundenplanParser {
     }
   }
 
+  /// Erkennt die Login-Seite, die bei abgelaufener Sitzung ausgeliefert wird.
   bool isLoginPage(String htmlString) {
     final lowered = htmlString.toLowerCase();
     return lowered.contains('schuelercode') && lowered.contains('formaction');
@@ -379,10 +377,9 @@ class StundenplanParser {
 
   /// Extrahiert die Zellen (durch `<br>` getrennt) aus einer Tabellenzelle.
   ///
-  /// Statt wie früher "nur die fetten Teile" zu nehmen, werden alle
-  /// Text-Runs mit ihren Format-Flags erfasst – dadurch bleiben
+  /// Alle Text-Runs werden mit ihren Format-Flags erfasst, damit
   /// durchgestrichene Originale und normale Parallelkurse in gemischten
-  /// Zellen erhalten.
+  /// Zellen erhalten bleiben.
   List<_Cell> _extractCellValues(dom.Element cell) {
     final cells = <_Cell>[];
     final runs = <_Run>[];
@@ -423,16 +420,18 @@ class StundenplanParser {
     }
     flush();
     // Leere Zellen als leere Liste zurückgeben (entspricht einer freien
-    // Stunde); mehere aufeinanderfolgende leere Segmente entfallen.
+    // Stunde); mehrere aufeinanderfolgende leere Segmente entfallen.
     return cells;
   }
+
+  static final RegExp _placeholder = RegExp(r'^[-–—]+$');
+  static final RegExp _whitespace = RegExp(r'\s+');
 
   /// Wandelt `-`/Platzhalter in Leerzeichen um, entfernt ein vorangestelltes
   /// `+` (Vertretungs-Kennzeichen) und faltet Leerzeichen zusammen.
   String _normalizeRunText(String text) {
-    if (text == '-') return ' ';
-    if (RegExp(r'^[-–—]+$').hasMatch(text.trim())) return ' ';
-    var result = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (_placeholder.hasMatch(text.trim())) return ' ';
+    var result = text.replaceAll(_whitespace, ' ').trim();
     if (result.startsWith('+')) result = result.substring(1).trim();
     return result;
   }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -139,6 +140,7 @@ const _descriptionSelectors = [
 final _dateDeRe = RegExp(r'(\d{1,2})\.(\d{1,2})\.(\d{2,4})');
 final _dateIsoRe = RegExp(r'(\d{4})-(\d{1,2})-(\d{1,2})');
 final _timeRe = RegExp(r'(\d{1,2})[.:](\d{2})');
+final _whitespace = RegExp(r'\s+');
 
 /// Parst deutsche Abgabetermine ("Heute, 12:00", "Morgen, 08:00",
 /// "Mo., 17.08.2026, 08:00", ISO-Formate) zu ISO-8601.
@@ -146,7 +148,7 @@ String? parseDueDate(String raw) {
   if (raw.isEmpty) return null;
   final text = raw
       .trim()
-      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAll(_whitespace, ' ')
       .replaceAll(RegExp(r'[.,\-]+$'), '')
       .toLowerCase();
   if (text.isEmpty) return null;
@@ -195,17 +197,18 @@ String? parseDueDate(String raw) {
   return day.toIso8601String().substring(0, 10);
 }
 
-String? _firstText(dynamic block, List<String> selectors) {
+String? _firstText(dom.Element block, List<String> selectors) {
   for (final selector in selectors) {
     final node = block.querySelector(selector);
     if (node == null) continue;
-    final text = node.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final text = node.text.trim().replaceAll(_whitespace, ' ');
     if (text.isNotEmpty) return text;
   }
   return null;
 }
 
-List<String> _extractLinks(dynamic block, String baseUrl) {
+List<String> _extractLinks(dom.Element block, String baseUrl) {
+  final base = Uri.parse(baseUrl);
   final links = <String>[];
   for (final anchor in block.querySelectorAll('a[href]')) {
     final href = (anchor.attributes['href'] ?? '').trim();
@@ -214,7 +217,7 @@ List<String> _extractLinks(dynamic block, String baseUrl) {
         href.startsWith('javascript:')) {
       continue;
     }
-    final absolute = Uri.parse(baseUrl).resolve(href).toString();
+    final absolute = base.resolve(href).toString();
     if (!links.contains(absolute)) links.add(absolute);
     if (links.length >= 10) break;
   }
@@ -225,14 +228,14 @@ List<String> _extractLinks(dynamic block, String baseUrl) {
 /// `#crud-table` mit den Spalten "Aufgabe" (Link mit Titel),
 /// "Abgabetermin" (`data-date` als ISO-Zeitstempel) und "Tags".
 /// Liefert null, wenn die Seite keine solche Tabelle enthält.
-List<IservTask>? _parseCrudTable(dynamic doc, String baseUrl) {
+List<IservTask>? _parseCrudTable(dom.Document doc, String baseUrl) {
   final table = doc.querySelector('table#crud-table');
   if (table == null) return null;
 
   // Spalten über die Kopfzeile finden statt über feste Indizes.
   final headers = [
     for (final th in table.querySelectorAll('thead th'))
-      (th.text as String).trim().toLowerCase(),
+      th.text.trim().toLowerCase(),
   ];
   final titleCol = headers.indexWhere((h) => h.startsWith('aufgabe'));
   final dueCol = headers.indexWhere((h) => h.contains('abgabe'));
@@ -244,10 +247,7 @@ List<IservTask>? _parseCrudTable(dynamic doc, String baseUrl) {
     final cells = row.querySelectorAll('td');
     if (titleCol >= cells.length) continue;
     final titleCell = cells[titleCol];
-    final title = (titleCell.text as String).trim().replaceAll(
-      RegExp(r'\s+'),
-      ' ',
-    );
+    final title = titleCell.text.trim().replaceAll(_whitespace, ' ');
     if (title.isEmpty) continue;
 
     String? due;
@@ -257,12 +257,12 @@ List<IservTask>? _parseCrudTable(dynamic doc, String baseUrl) {
           dueCell.querySelector('[data-date]')?.attributes['data-date'] ??
           dueCell.querySelector('li')?.text ??
           dueCell.text;
-      due = parseDueDate((raw as String).trim());
+      due = parseDueDate(raw.trim());
     }
 
     var tags = '';
     if (tagsCol >= 0 && tagsCol < cells.length) {
-      tags = (cells[tagsCol].text as String).trim();
+      tags = cells[tagsCol].text.trim();
       if (tags.toLowerCase() == 'keine') tags = '';
     }
 
@@ -285,7 +285,7 @@ List<IservTask> parseTasksPage(String htmlText, {String baseUrl = ''}) {
   final tableTasks = _parseCrudTable(doc, baseUrl);
   if (tableTasks != null) return tableTasks;
 
-  var blocks = <dynamic>[];
+  var blocks = <dom.Element>[];
   for (final selector in _taskSelectors) {
     blocks = doc.querySelectorAll(selector);
     if (blocks.isNotEmpty) break;
@@ -303,7 +303,7 @@ List<IservTask> parseTasksPage(String htmlText, {String baseUrl = ''}) {
       if (timeNode != null) {
         due =
             timeNode.attributes['datetime'] ??
-            timeNode.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+            timeNode.text.trim().replaceAll(_whitespace, ' ');
       }
     }
 
@@ -357,9 +357,7 @@ Future<List<IservTask>> fetchTasks(IservSession session) async {
   if (discovered != null && !candidates.contains(discovered)) {
     candidates.add(discovered);
   }
-  final tried = <String>[];
   for (final path in candidates) {
-    tried.add(path);
     final response = await session.get(path);
     if (response.statusCode == 200) {
       return parseTasksPage(response.body, baseUrl: session.baseUrl);
@@ -371,7 +369,7 @@ Future<List<IservTask>> fetchTasks(IservSession session) async {
       : links.join(', ');
   throw IservException(
     'Aufgaben-Modul nicht gefunden – '
-    'versuchte Pfade: ${tried.join(', ')}\n'
+    'versuchte Pfade: ${candidates.join(', ')}\n'
     'Modul-Links auf der Startseite: $linksText',
   );
 }

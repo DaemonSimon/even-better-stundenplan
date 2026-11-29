@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Ablage der Kursgruppe des Nutzers (z. B. "A"/"B"), damit die Tests eine
-/// In-Memory-Implementierung verwenden können (Regel 5).
+/// In-Memory-Implementierung verwenden können.
 abstract class GroupPreferenceStore {
   Future<String?> getGroup();
   Future<void> saveGroup(String? group);

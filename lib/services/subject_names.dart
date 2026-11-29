@@ -68,12 +68,15 @@ class SubjectNames {
   /// Lernfeld-Kürzel aus dem Plan: "L03T" = Lernfeld 3, Theorie.
   static final RegExp _lernfeld = RegExp(r'^L(?:F)?\s*0*(\d{1,2})([PT])?$');
 
+  static final RegExp _letter = RegExp(r'^[A-Za-z]$');
+  static final RegExp _abbreviation = RegExp(r'^([A-Za-z]+)(.*)$');
+
   static final ValueNotifier<int> revision = ValueNotifier(0);
 
   static String _baseSubject(String raw) {
     final trimmed = raw.trim();
     final colon = trimmed.indexOf(':');
-    if (colon == 1 && RegExp(r'^[A-Za-z]$').hasMatch(trimmed[0])) {
+    if (colon == 1 && _letter.hasMatch(trimmed[0])) {
       return trimmed.substring(colon + 1).trim();
     }
     return trimmed;
@@ -82,7 +85,7 @@ class SubjectNames {
   static String _groupPrefix(String raw) {
     final trimmed = raw.trim();
     final colon = trimmed.indexOf(':');
-    if (colon == 1 && RegExp(r'^[A-Za-z]$').hasMatch(trimmed[0])) {
+    if (colon == 1 && _letter.hasMatch(trimmed[0])) {
       return '${trimmed[0].toUpperCase()}:';
     }
     return '';
@@ -103,7 +106,7 @@ class SubjectNames {
         _ => name,
       };
     }
-    final match = RegExp(r'^([A-Za-z]+)(.*)$').firstMatch(subject);
+    final match = _abbreviation.firstMatch(subject);
     if (match == null) return subject;
     final name = _defaultNames[match.group(1)!.toUpperCase()];
     if (name == null) return subject;

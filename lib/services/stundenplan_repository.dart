@@ -266,7 +266,6 @@ class StundenplanRepository extends ChangeNotifier {
       _connectivity.reportSuccess();
 
       final weeklySlots = _parser.parseWeeklyTimetable(response.body);
-      // Mo–Fr Datum zuweisen.
       final days = <DailyTimetable>[];
       for (int i = 0; i < weeklySlots.length; i++) {
         days.add(
@@ -284,8 +283,6 @@ class StundenplanRepository extends ChangeNotifier {
   }
 
   Future<WeeklyTimetable?> _getCached(String weekKey) async {
-    final fresh = _cache.getFresh(weekKey);
-    if (fresh != null) return fresh;
     final stale = _cache.getStale(weekKey);
     if (stale != null) return stale;
     final disk = await _cache.getFromDisk(weekKey);
