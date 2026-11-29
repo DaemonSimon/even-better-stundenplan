@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import 'demo_mode.dart';
 import 'http_timeout.dart';
+import 'school_account.dart';
 import 'secure_storage.dart';
 
 /// Verwaltet Anmeldung, Sitzung und Abmeldung gegenüber virtueller-stundenplan.org.
@@ -92,6 +93,7 @@ class SessionManager extends ChangeNotifier {
         await _storage.saveCredentials(email: email, password: password);
       }
       _sessionId = newSessionId;
+      SchoolAccount.update(email);
       _setLoggedIn(true);
       return true;
     } catch (_) {
@@ -117,6 +119,7 @@ class SessionManager extends ChangeNotifier {
   Future<void> logout() async {
     await DemoMode.leave();
     await _storage.clear();
+    SchoolAccount.update(null);
     _sessionId = null;
     _setLoggedIn(false);
   }

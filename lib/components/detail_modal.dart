@@ -7,6 +7,7 @@ import '../models/timetable.dart';
 import '../pages/calendar_day_page.dart';
 import '../pages/local_homework_page.dart';
 import '../routes.dart';
+import '../services/school_account.dart';
 import '../services/subject_names.dart';
 import '../services/iserv_calendar.dart';
 import '../services/teacher_directory.dart';
@@ -406,7 +407,8 @@ class _LessonInfo extends StatelessWidget {
 
   /// Verweist auf die Schulwebsite, falls dort ein Foto existiert.
   VoidCallback? _photoTap(BuildContext context, String raw) {
-    if (raw.isEmpty) return null;
+    // Nur für Schüler der BBS Papenburg: die Seite gehört zu dieser Schule.
+    if (raw.isEmpty || !SchoolAccount.active.value) return null;
     final split = splitTeacherPrefix(raw);
     final entry = teacherLookup?.call(split.kuerzel);
     if (entry == null || entry.photoUrl == null) return null;

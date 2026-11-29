@@ -12,6 +12,7 @@ import 'pages/authentication_page.dart';
 import 'pages/welcome_page.dart';
 import 'providers/teacher_directory_provider.dart';
 import 'services/demo_mode.dart';
+import 'services/school_account.dart';
 import 'services/session_manager.dart';
 import 'services/subject_suggestions.dart';
 import 'services/secure_storage.dart';
@@ -34,6 +35,7 @@ void main() async {
   await SubjectSuggestions.warmUp();
   final storage = SecureCredentialStorage();
   await storage.migrateFromSharedPreferences();
+  SchoolAccount.update(await storage.getEmail());
   final sessionManager = SessionManager(storage: storage);
   await sessionManager.checkAuthentication();
 

@@ -14,6 +14,7 @@ import 'package:better_stundenplan/components/group_settings_sheet.dart';
 import 'package:better_stundenplan/components/stundenplan_widget.dart';
 import 'package:better_stundenplan/models/timetable.dart';
 import 'package:better_stundenplan/providers/teacher_directory_provider.dart';
+import 'package:better_stundenplan/services/school_account.dart';
 import 'package:better_stundenplan/services/group_preference.dart';
 import 'package:better_stundenplan/services/iserv_calendar.dart';
 import 'package:better_stundenplan/services/secure_storage.dart';
@@ -424,9 +425,7 @@ void main() {
     expect(find.text('Einstellungen'), findsNothing); // Sheet geschlossen
   });
 
-  testWidgets('settings sheet shows the installed app version', (
-    tester,
-  ) async {
+  testWidgets('settings sheet shows the installed app version', (tester) async {
     PackageInfo.setMockInitialValues(
       appName: 'Better Stundenplan',
       packageName: 'app.betterstundenplan',
@@ -461,6 +460,8 @@ void main() {
   testWidgets('tapping the teacher name offers the school website link', (
     tester,
   ) async {
+    SchoolAccount.active.value = true;
+    addTearDown(() => SchoolAccount.active.value = false);
     final repository = fixtureRepository(
       sessionManager,
       'week_with_double_hours.html',
@@ -492,6 +493,40 @@ void main() {
 
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.text('Foto ansehen'), findsOneWidget);
+  });
+
+  testWidgets('teacher name is not a link without a school account', (
+    tester,
+  ) async {
+    final repository = fixtureRepository(
+      sessionManager,
+      'week_with_double_hours.html',
+    );
+    final teacherDirectory = TeacherDirectoryProvider(
+      initialEntries: const {
+        'MÜLLER': TeacherEntry(
+          kuerzel: 'Müller',
+          fullName: 'Helga Müller',
+          photoUrl: 'https://start.bbs-papenburg.de/images/mueller.jpg',
+        ),
+      },
+    );
+
+    await tester.pumpWidget(
+      buildTestWidget(repository, teacherDirectory: teacherDirectory),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mathe'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Helga Müller (Müller)'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+
+    // Ohne Schul-Adresse: kein Link.
+    await tester.tap(find.text('Helga Müller (Müller)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('teacher row is not tappable without a photo', (tester) async {
@@ -613,6 +648,8 @@ void main() {
   testWidgets('tapping a substitute in the detail modal offers its link', (
     tester,
   ) async {
+    SchoolAccount.active.value = true;
+    addTearDown(() => SchoolAccount.active.value = false);
     final repository = fixtureRepository(
       sessionManager,
       'week_vertretung.html',
@@ -754,9 +791,7 @@ void main() {
     final repository = StundenplanRepository(
       sessionManager: sessionManager,
       api: StundenplanApi(
-        client: MockClient(
-          (_) async => throw http.ClientException('offline'),
-        ),
+        client: MockClient((_) async => throw http.ClientException('offline')),
       ),
       cache: TimetableCache(disk: _NoopDiskCache()),
     );
@@ -1113,48 +1148,47 @@ void main() {
     }
   });
 
-  testWidgets(
-    'now line hides during the Mittagspause, no countdown pill',
-    (tester) async {
-      // Tag MIT Nachmittagsunterricht (8. Stunde): Mittagspause sichtbar.
-      final repository = fixtureRepository(
-        sessionManager,
-        'week_with_double_hours.html',
-      );
+  testWidgets('now line hides during the Mittagspause, no countdown pill', (
+    tester,
+  ) async {
+    // Tag MIT Nachmittagsunterricht (8. Stunde): Mittagspause sichtbar.
+    final repository = fixtureRepository(
+      sessionManager,
+      'week_with_double_hours.html',
+    );
 
-      // Block 3 läuft noch (12:50) -> Linie sichtbar, kein Countdown.
-      await tester.pumpWidget(
-        buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 12, 50)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('now-line')), findsOneWidget);
-      expect(find.textContaining('Endet in'), findsNothing);
+    // Block 3 läuft noch (12:50) -> Linie sichtbar, kein Countdown.
+    await tester.pumpWidget(
+      buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 12, 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('now-line')), findsOneWidget);
+    expect(find.textContaining('Endet in'), findsNothing);
 
-      // Während der Mittagspause: Linie weg, kein Countdown-Pill mehr.
-      await tester.pumpWidget(
-        buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 13, 25)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('now-line')), findsNothing);
-      expect(find.textContaining('Endet in'), findsNothing);
+    // Während der Mittagspause: Linie weg, kein Countdown-Pill mehr.
+    await tester.pumpWidget(
+      buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 13, 25)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('now-line')), findsNothing);
+    expect(find.textContaining('Endet in'), findsNothing);
 
-      await tester.pumpWidget(
-        buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 13, 40)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('now-line')), findsNothing);
-      expect(find.textContaining('Endet in'), findsNothing);
+    await tester.pumpWidget(
+      buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 13, 40)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('now-line')), findsNothing);
+    expect(find.textContaining('Endet in'), findsNothing);
 
-      // Nach der Pause läuft die 8. Stunde (14:30):
-      // Linie wieder da, Countdown verschwunden.
-      await tester.pumpWidget(
-        buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 14, 30)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('now-line')), findsOneWidget);
-      expect(find.textContaining('Endet in'), findsNothing);
-    },
-  );
+    // Nach der Pause läuft die 8. Stunde (14:30):
+    // Linie wieder da, Countdown verschwunden.
+    await tester.pumpWidget(
+      buildTestWidget(repository, clock: () => DateTime(2026, 8, 14, 14, 30)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('now-line')), findsOneWidget);
+    expect(find.textContaining('Endet in'), findsNothing);
+  });
 
   testWidgets('now line sits exactly on the card top at block start', (
     tester,
