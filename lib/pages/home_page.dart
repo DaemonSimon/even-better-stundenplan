@@ -28,20 +28,11 @@ class HomePage extends StatefulWidget {
     required this.title,
     required this.sessionManager,
     required this.teacherDirectory,
-    this.groupStore,
-    this.initialGroup,
   });
 
   final String title;
   final SessionManager sessionManager;
   final TeacherDirectoryProvider teacherDirectory;
-
-  /// Ablage der Kursgruppe; standardmäßig SharedPreferences (Regel 5).
-  final GroupPreferenceStore? groupStore;
-
-  /// Bereits geladene Gruppe (optional, verhindert ein Einblenden aller
-  /// Gruppen vor dem Laden).
-  final String? initialGroup;
 
   @override
   State<HomePage> createState() => _MyHomePageState();
@@ -65,8 +56,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   late final StundenplanRepository _repository;
 
-  late final GroupPreferenceStore _groupStore =
-      widget.groupStore ?? SharedPreferencesGroupStore();
+  final GroupPreferenceStore _groupStore = SharedPreferencesGroupStore();
   late final IservSession _calendarSession = IservSession();
   late final IservCalendarStore _calendarStore = IservCalendarStore();
 
@@ -98,7 +88,6 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _baseDate = _clock.now();
     _selectedDayIndex = _todayIndex;
-    _group = widget.initialGroup;
     _repository = StundenplanRepository(sessionManager: widget.sessionManager);
     ConnectivityMonitor.instance.addListener(_onConnectivityChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => checkAuth());
@@ -310,8 +299,8 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _buildTimetable() {
     // Key = Woche: Der State (und damit die geladenen Daten) bleibt beim
-    // Umschalten zwischen Tages-/Wochenansicht innerhalb derselben Woche
-    // erhalten; bei einem Wochenwechsel wird neu geladen.
+    // Umschalten zwischen Tages- und Aufgabenansicht erhalten; bei einem
+    // Wochenwechsel wird neu geladen.
     return StundenplanWidget(
       key: ValueKey(DateFormat('dd.MM.yyyy').format(_weekStart)),
       weekStart: _weekStart,
@@ -321,7 +310,6 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       teacherDirectory: widget.teacherDirectory,
       clock: _clock.now,
       tickInterval: _clock.tickInterval,
-      sessionId: widget.sessionManager.sessionId,
       calendarEvents: _appSettings.syncIservCalendar
           ? _calendarEvents
           : const [],

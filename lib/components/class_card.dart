@@ -8,10 +8,10 @@ import '../utils/room_info.dart';
 import '../utils/block_schedule.dart';
 import '../utils/dashed_border.dart';
 
-/// App-Hintergrund (Regel 1).
+/// App-Hintergrund.
 const Color appBackground = Color(0xFF1C1C22);
 
-/// Karten-Hintergrund (Regel 1).
+/// Karten-Hintergrund.
 const Color cardBackground = Color(0xFF323642);
 
 /// Rot für die Vertretung auf der Karte.
@@ -30,8 +30,10 @@ const Color examBackground = Color(0xFF6B1A1F);
 const Color _cardWhite = Color(0xFFFFFFFF);
 const Color cardGrey = Color(0xFF9AA0AC);
 
+final DateFormat _hhmm = DateFormat('HH:mm');
+
 String _formatTime(TimeOfDay time) =>
-    DateFormat('HH:mm').format(DateTime(0, 1, 1, time.hour, time.minute));
+    _hhmm.format(DateTime(0, 1, 1, time.hour, time.minute));
 
 /// Amber-Farbe des "Urgency"-Zustands (Balken links an der Karte).
 const Color _urgencyAmber = Color(0xFFFFA000);
@@ -74,17 +76,13 @@ class UrgencyBadge extends StatelessWidget {
   }
 }
 
-/// Karte für eine Unterrichts-Einheit im Tages-Agenda.
-///
-/// Flaches, dunkles Design (Regel 1): [cardBackground], 16px Radius,
-/// 16px Innenabstand, keine Rahmen, keine Schatten. Je nach Block-Typ
-/// wird die passende Kartenstruktur (Regel 3) gezeichnet.
+/// Karte für eine Unterrichts-Einheit in der Tagesansicht: flach und
+/// dunkel ([cardBackground]), ohne Rahmen und Schatten.
 class ClassCard extends StatelessWidget {
   const ClassCard({
     super.key,
     required this.block,
     required this.blockTime,
-    this.isLive = false,
     this.isUrgent = false,
     this.compact = false,
     this.teacherLookup,
@@ -101,13 +99,8 @@ class ClassCard extends StatelessWidget {
   final BlockTime blockTime;
 
   /// Gruppen-Präfixe ("A:"/"B:") aus Fach, Lehrkraft und Raum entfernen
-  /// (Regel 5, nach der Gruppen-Filterung).
+  /// (nach der Gruppen-Filterung).
   final bool stripGroup;
-
-  /// Liegt das aktuelle Zeitfenster im Unterricht? Die Karte wird dann
-  /// NICHT mit einem Rahmen hervorgehoben (Regel 2), nur die rote
-  /// Jetzt-Linie übernimmt die Markierung.
-  final bool isLive;
 
   /// Stunde beginnt gleich: dezenter Amber-Balken links statt Glow.
   final bool isUrgent;
@@ -246,8 +239,7 @@ class ClassCard extends StatelessWidget {
         );
       }
     } else {
-      // Card 1: Normale Stunde – Lehrkraft(e), dann Raum. Beim
-      // Teamteaching stehen alle Lehrkräfte nebeneinander.
+      // Beim Teamteaching stehen alle Lehrkräfte nebeneinander.
       final teacher = {
         for (final p in block.periods)
           if (p.teacher.trim().isNotEmpty) _name(p.teacher),
@@ -326,7 +318,7 @@ class ClassCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

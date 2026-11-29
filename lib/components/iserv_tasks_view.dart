@@ -24,9 +24,9 @@ import '../services/iserv_session.dart';
 import '../services/iserv_tasks.dart';
 import 'subject_name_label.dart';
 
-/// IServ-Ansicht (Ersatz für den Wochen-Modus): zeigt Aufgaben direkt
-/// aus der App – Login, Scraping und temporäre Aufgaben laufen komplett
-/// lokal, ohne externen Server.
+/// Aufgabenansicht: IServ-Aufgaben, eigene Hausaufgaben und Termine.
+/// Login, Scraping und eigene Aufgaben laufen komplett lokal, ohne
+/// externen Server.
 class IservTasksView extends StatefulWidget {
   const IservTasksView({
     super.key,
@@ -199,12 +199,10 @@ class _IservTasksViewState extends State<IservTasksView>
         } catch (error) {
           debugPrint('Vergangene IServ-Aufgaben nicht ladbar: $error');
         }
-      }
-      if (authenticated) {
         ConnectivityMonitor.instance.reportSuccess();
         await _taskCache.save(open: iservTasks, past: pastTasks);
         _lastIservTasks = iservTasks;
-        // Anhänge laufender Aufgaben vorab laden, vorbei Aufgaben löschen.
+        // Anhänge laufender Aufgaben vorab laden, die vergangener löschen.
         if ((await AppSettingsStore().load()).preloadIservFiles) {
           unawaited(IservOfflineStore.instance.sync(_session, iservTasks));
         }
@@ -329,20 +327,24 @@ class _IservTasksViewState extends State<IservTasksView>
     }
   }
 
+  /// Eigene Aufgabe aus dem zusammengeführten Listeneintrag.
+  static TempAssignment _tempAssignmentOf(Map<String, dynamic> task) =>
+      TempAssignment(
+        id: task['id'] as int,
+        title: task['title'] as String,
+        subject: task['subject'] as String? ?? '',
+        teacher: task['teacher'] as String? ?? '',
+        dueDate: task['due_date'] as String?,
+        description: task['description'] as String? ?? '',
+        links: (task['links'] as List?)?.cast<String>() ?? const [],
+        imagePaths: (task['image_paths'] as List?)?.cast<String>() ?? const [],
+        lessonDate: task['lesson_date'] as String?,
+        hour: task['hour'] as String?,
+        completedAt: task['completed_at'] as String?,
+      );
+
   Future<void> _editTempAssignment(Map<String, dynamic> task) async {
-    final current = TempAssignment(
-      id: task['id'] as int,
-      title: task['title'] as String,
-      subject: task['subject'] as String? ?? '',
-      teacher: task['teacher'] as String? ?? '',
-      dueDate: task['due_date'] as String?,
-      description: task['description'] as String? ?? '',
-      links: (task['links'] as List?)?.cast<String>() ?? const [],
-      imagePaths: (task['image_paths'] as List?)?.cast<String>() ?? const [],
-      lessonDate: task['lesson_date'] as String?,
-      hour: task['hour'] as String?,
-      completedAt: task['completed_at'] as String?,
-    );
+    final current = _tempAssignmentOf(task);
     final result = await showDialog<TempAssignment>(
       context: context,
       builder: (context) => _TempAssignmentDialog(initial: current),
@@ -382,19 +384,7 @@ class _IservTasksViewState extends State<IservTasksView>
   }
 
   Future<void> _toggleCompleted(Map<String, dynamic> task) async {
-    final assignment = TempAssignment(
-      id: task['id'] as int,
-      title: task['title'] as String,
-      subject: task['subject'] as String? ?? '',
-      teacher: task['teacher'] as String? ?? '',
-      dueDate: task['due_date'] as String?,
-      description: task['description'] as String? ?? '',
-      links: (task['links'] as List?)?.cast<String>() ?? const [],
-      imagePaths: (task['image_paths'] as List?)?.cast<String>() ?? const [],
-      lessonDate: task['lesson_date'] as String?,
-      hour: task['hour'] as String?,
-      completedAt: task['completed_at'] as String?,
-    );
+    final assignment = _tempAssignmentOf(task);
     try {
       await _store.update(
         assignment.copyWith(
@@ -1147,11 +1137,6 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
   bool _saving = false;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void dispose() {
     _title.dispose();
     _description.dispose();
@@ -1211,7 +1196,7 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Hausaufgabe bearbeiten'),
+      title: const Text('Hausaufgabe bearbeiten'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

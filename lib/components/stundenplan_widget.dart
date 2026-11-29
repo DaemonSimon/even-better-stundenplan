@@ -37,7 +37,6 @@ class StundenplanWidget extends StatefulWidget {
     this.teacherDirectory,
     this.clock,
     this.tickInterval,
-    this.sessionId,
     this.group,
     this.calendarEvents = const [],
   });
@@ -72,11 +71,7 @@ class StundenplanWidget extends StatefulWidget {
   /// Takt für Live-Updates der Tagesansicht; standardmäßig 30 Sekunden.
   final Duration? tickInterval;
 
-  /// Sitzungs-ID für virtueller-stundenplan.org.
-  final String? sessionId;
-
   /// Kursgruppe des Nutzers (z. B. "A"/"B"); null = alle Gruppen zeigen.
-  /// Steuert die Gruppen-Filterung (Regel 5).
   final String? group;
   final List<IservCalendarEvent> calendarEvents;
 
@@ -228,14 +223,10 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
               }
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  // Die Tagesansicht ist fest im Viewport verankert (kein
-                  // Scrollen). Damit auch ein langer (8-Stunden-)Tag vollständig
-                  // sichtbar bleibt, wird der gesamte Tag gleichmäßig
-                  // herunterskaliert, bis er in die verfügbare Höhe passt
-                  // (nie hoch). Anders als FittedBox füllt ScaleToFitHeight
-                  // dabei weiterhin die volle Breite (keine leeren Ränder).
-                  // Kurze Tage bleiben 1:1 und strecken ihre Zeilen wie
-                  // bisher bis zur Mindesthöhe.
+                  // Kein Scrollen: Ein langer Tag wird gleichmäßig
+                  // verkleinert, bis er in die verfügbare Höhe passt;
+                  // kurze Tage bleiben 1:1 und strecken ihre Zeilen bis
+                  // zur Mindesthöhe.
                   return Align(
                     alignment: Alignment.topCenter,
                     child: Padding(

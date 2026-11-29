@@ -67,13 +67,4 @@ class SubjectColors {
     }
     return _fallback;
   }
-
-  /// Weicher Pastell-Hintergrund für eine Fach-Karte, abgestimmt auf das
-  /// aktuelle Farb-Theme (hell/dunkel). Text darauf: `scheme.onSurface`.
-  static Color pastelBackgroundFor(String subject, ColorScheme scheme) {
-    final isDark = scheme.brightness == Brightness.dark;
-    final base = isDark ? scheme.surfaceContainerHighest : scheme.surface;
-    final tint = forSubject(subject).withValues(alpha: isDark ? 0.30 : 0.14);
-    return Color.alphaBlend(tint, base);
-  }
 }

@@ -94,8 +94,8 @@ bool _sameTeam(LessonEntry a, LessonEntry b) {
       _groupOf(a) == _groupOf(b);
 }
 
-/// Sind zwei aufeinanderfolgende Perioden derselbe Kurs (Fach + Gruppe),
-/// werden sie zu einer Doppelstunde zusammengeführt (Regel 4)?
+/// Sind zwei aufeinanderfolgende Perioden derselbe Kurs (Fach + Gruppe)?
+/// Dann werden sie zu einer Doppelstunde zusammengeführt.
 bool sameCourseInBoth(Map<int, TimeSlot> slots, int p1, int p2) {
   final a = _unitsOf(slots, p1);
   final b = _unitsOf(slots, p2);

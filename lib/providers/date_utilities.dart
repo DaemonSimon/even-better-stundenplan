@@ -5,8 +5,10 @@ DateTime getNthDayOfWeek(DateTime date, int targetWeekday) {
   return date.add(Duration(days: difference));
 }
 
+final DateFormat _germanDate = DateFormat('dd.MM.yyyy');
+
 /// Montag der Woche, die das Datum (dd.MM.yyyy) enthält.
 DateTime getMondayOfWeek(String dateString) {
-  final parsedDate = DateFormat('dd.MM.yyyy').parse(dateString);
+  final parsedDate = _germanDate.parse(dateString);
   return getNthDayOfWeek(parsedDate, DateTime.monday);
 }

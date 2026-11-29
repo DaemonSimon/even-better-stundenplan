@@ -143,7 +143,6 @@ class _DetailsPageState extends State<DetailsPage> {
         physics: const NeverScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
-            // entspricht margin 16 + padding 24/32
             padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             sliver: SliverFillRemaining(
               hasScrollBody: false,
@@ -264,13 +263,13 @@ class _DetailsPageState extends State<DetailsPage> {
                           hintText: hint,
                           contentPadding: EdgeInsets.zero,
                           isDense: true,
-                          enabledBorder: UnderlineInputBorder(
+                          enabledBorder: const UnderlineInputBorder(
                             borderSide: BorderSide(width: 1),
                           ),
-                          focusedBorder: UnderlineInputBorder(
+                          focusedBorder: const UnderlineInputBorder(
                             borderSide: BorderSide(width: 2),
                           ),
-                          disabledBorder: UnderlineInputBorder(
+                          disabledBorder: const UnderlineInputBorder(
                             borderSide: BorderSide(width: 1),
                           ),
                         ),

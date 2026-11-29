@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 
 /// Öffnet die in der App mitgelieferte Datenschutzerklärung.
 void openPrivacyPolicy(BuildContext context) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyPage()),
-  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyPage()));
 }
 
 bool _appLicenseRegistered = false;
@@ -24,10 +24,21 @@ void openLicenses(BuildContext context) {
   showLicensePage(context: context, applicationName: 'Better Stundenplan');
 }
 
-class PrivacyPolicyPage extends StatelessWidget {
+final RegExp _headingMarker = RegExp(r'^#+\s*');
+
+class PrivacyPolicyPage extends StatefulWidget {
   const PrivacyPolicyPage({super.key});
 
   static const String asset = 'assets/datenschutz.md';
+
+  @override
+  State<PrivacyPolicyPage> createState() => _PrivacyPolicyPageState();
+}
+
+class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
+  late final Future<String> _text = rootBundle.loadString(
+    PrivacyPolicyPage.asset,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +46,7 @@ class PrivacyPolicyPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Datenschutzerklärung')),
       body: FutureBuilder<String>(
-        future: rootBundle.loadString(asset),
+        future: _text,
         builder: (context, snapshot) {
           final text = snapshot.data;
           if (text == null) {
@@ -53,7 +64,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 12, bottom: 4),
                         child: Text(
-                          line.replaceFirst(RegExp(r'^#+\s*'), ''),
+                          line.replaceFirst(_headingMarker, ''),
                           style: theme.textTheme.titleMedium,
                         ),
                       )

@@ -11,8 +11,7 @@ import 'class_card.dart';
 /// Variante des Karten-Hintergrunds, kein Glow, kein Schatten.
 const Color _selectedSegmentBg = Color(0xFF4A4F5E);
 
-/// Öffnet das minimale Einstellungs-Sheet mit der Kursgruppen-Auswahl
-/// (Regel 5).
+/// Öffnet das Einstellungs-Sheet.
 Future<void> showGroupSettingsSheet(
   BuildContext context, {
   required String? group,
@@ -35,8 +34,7 @@ Future<void> showGroupSettingsSheet(
   );
 }
 
-/// Flaches, dunkles Einstellungs-Sheet: "Einstellungen" -> "Kursgruppe"
-/// mit zwei schlichten Buttons (A/B) auf dem Karten-Hintergrund.
+/// Einstellungen: Kursgruppe, Erinnerungen, IServ, Konto und Rechtliches.
 class GroupSettingsSheet extends StatefulWidget {
   const GroupSettingsSheet({
     super.key,
@@ -430,7 +428,6 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-             
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.privacy_tip_outlined),
@@ -455,9 +452,7 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
                 Center(
                   child: Text(
                     'Version $_version',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cardGrey,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(color: cardGrey),
                   ),
                 ),
               ],

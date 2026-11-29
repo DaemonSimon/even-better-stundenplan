@@ -2,57 +2,35 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Zeichnet eine gestrichelte Rundecke-Border um ein Kind-Widget.
-/// Verwendet für "Freie Stunde"-Karten und freie Zellen in der Wochenmatrix.
+/// Zeichnet einen gestrichelten Rahmen mit runden Ecken um ein Kind-Widget
+/// (Karte "Freie Stunde").
 class DashedBorder extends StatelessWidget {
-  const DashedBorder({
-    super.key,
-    required this.child,
-    this.color,
-    this.radius = 12,
-    this.dashWidth = 6,
-    this.gapWidth = 4,
-    this.strokeWidth = 1.2,
-    this.padding = const EdgeInsets.all(12),
-  });
+  const DashedBorder({super.key, required this.child, this.radius = 12});
 
   final Widget child;
-  final Color? color;
   final double radius;
-  final double dashWidth;
-  final double gapWidth;
-  final double strokeWidth;
-  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _DashedBorderPainter(
-        color: color ?? Theme.of(context).colorScheme.outlineVariant,
+        color: Theme.of(context).colorScheme.outlineVariant,
         radius: radius,
-        dashWidth: dashWidth,
-        gapWidth: gapWidth,
-        strokeWidth: strokeWidth,
       ),
-      child: Padding(padding: padding, child: child),
+      child: Padding(padding: const EdgeInsets.all(12), child: child),
     );
   }
 }
 
 class _DashedBorderPainter extends CustomPainter {
-  _DashedBorderPainter({
-    required this.color,
-    required this.radius,
-    required this.dashWidth,
-    required this.gapWidth,
-    required this.strokeWidth,
-  });
+  _DashedBorderPainter({required this.color, required this.radius});
+
+  static const double dashWidth = 6;
+  static const double gapWidth = 4;
+  static const double strokeWidth = 1.2;
 
   final Color color;
   final double radius;
-  final double dashWidth;
-  final double gapWidth;
-  final double strokeWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -78,9 +56,5 @@ class _DashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.radius != radius ||
-      oldDelegate.dashWidth != dashWidth ||
-      oldDelegate.gapWidth != gapWidth ||
-      oldDelegate.strokeWidth != strokeWidth;
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }

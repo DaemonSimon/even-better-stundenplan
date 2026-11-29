@@ -34,8 +34,7 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
   String? _error;
   Timer? _cleanupTimer;
 
-  String get _lessonDate =>
-      DateFormat('yyyy-MM-dd').format(widget.lessonDate);
+  String get _lessonDate => DateFormat('yyyy-MM-dd').format(widget.lessonDate);
 
   @override
   void initState() {
@@ -117,7 +116,9 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
       await HomeworkAttachments.deleteOwned(imagePaths);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Hausaufgabe konnte nicht gespeichert werden: $error')),
+        SnackBar(
+          content: Text('Hausaufgabe konnte nicht gespeichert werden: $error'),
+        ),
       );
     }
   }
@@ -131,7 +132,9 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Hausaufgabe konnte nicht gelöscht werden: $error')),
+        SnackBar(
+          content: Text('Hausaufgabe konnte nicht gelöscht werden: $error'),
+        ),
       );
     }
   }
@@ -140,9 +143,7 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          '${widget.subject} · ${widget.periods.join('+')}. Stunde',
-        ),
+        title: Text('${widget.subject} · ${widget.periods.join('+')}. Stunde'),
         actions: [
           IconButton(
             tooltip: 'Hausaufgabe hinzufügen',
@@ -165,7 +166,9 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Für diese Stunde gibt es noch keine Hausaufgaben.'),
+                  const Text(
+                    'Für diese Stunde gibt es noch keine Hausaufgaben.',
+                  ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _addHomework,
@@ -190,12 +193,9 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
                               Expanded(
                                 child: Text(
                                   task.title,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        decoration: task.completedAt == null
-                                            ? null
-                                            : TextDecoration.lineThrough,
-                                      ),
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
                                 ),
                               ),
                               IconButton(
@@ -216,32 +216,33 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
                                 itemCount: task.imagePaths.length,
                                 separatorBuilder: (_, _) =>
                                     const SizedBox(width: 8),
-                                itemBuilder: (context, index) => GestureDetector(
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      fullscreenDialog: true,
-                                      builder: (_) => HomeworkImageViewer(
-                                        path: task.imagePaths[index],
+                                itemBuilder: (context, index) =>
+                                    GestureDetector(
+                                      onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          fullscreenDialog: true,
+                                          builder: (_) => HomeworkImageViewer(
+                                            path: task.imagePaths[index],
+                                          ),
+                                        ),
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Image.file(
+                                          File(task.imagePaths[index]),
+                                          width: 100,
+                                          height: 100,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              const SizedBox(
+                                                width: 100,
+                                                child: Icon(
+                                                  Icons.broken_image_outlined,
+                                                ),
+                                              ),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: Image.file(
-                                      File(task.imagePaths[index]),
-                                      width: 100,
-                                      height: 100,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          const SizedBox(
-                                            width: 100,
-                                            child: Icon(
-                                              Icons.broken_image_outlined,
-                                            ),
-                                          ),
-                                    ),
-                                  ),
-                                ),
                               ),
                             ),
                           ],
@@ -299,7 +300,9 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Fotos konnten nicht geöffnet werden: $error')),
+          SnackBar(
+            content: Text('Fotos konnten nicht geöffnet werden: $error'),
+          ),
         );
       }
     } finally {
@@ -348,7 +351,9 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
               child: TextButton.icon(
                 onPressed: _picking ? null : _pickImages,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(_picking ? 'Fotos werden geöffnet' : 'Bilder hinzufügen'),
+                label: Text(
+                  _picking ? 'Fotos werden geöffnet' : 'Bilder hinzufügen',
+                ),
               ),
             ),
             if (_images.isNotEmpty)
@@ -372,10 +377,7 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Abbrechen'),
         ),
-        FilledButton(
-          onPressed: _save,
-          child: const Text('Speichern'),
-        ),
+        FilledButton(onPressed: _save, child: const Text('Speichern')),
       ],
     );
   }

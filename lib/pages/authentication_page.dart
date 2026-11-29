@@ -29,123 +29,118 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   }
 
   void trySavedCredentials() async {
-    var success = await widget.sessionManager.tryReAuthenticate();
-    if (success) {
-      if (!mounted) return;
-      context.pushReplacement('/');
-      return;
-    }
+    final success = await widget.sessionManager.tryReAuthenticate();
+    if (success && mounted) context.pushReplacement('/');
   }
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        title: Text("Autorisierung"),
+        title: const Text("Autorisierung"),
       ),
       body: Center(
         child: SingleChildScrollView(
           child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              error,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: screenWidth - 32,
-              // AutofillGroup: Passwortmanager erkennen E-Mail + Passwort
-              // als zusammengehöriges Login und bieten Ausfüllen/Speichern an.
-              child: Form(
-                key: _formKey,
-                child: AutofillGroup(
-                child: Column(
-                  children: <Widget>[
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'E-Mail',
-                        border: const OutlineInputBorder(),
-                      ),
-                      autofillHints: const [
-                        AutofillHints.email,
-                        AutofillHints.username,
-                      ],
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autocorrect: false,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Bitte geben Sie eine E-Mail-Adresse ein';
-                        }
-                        return null;
-                      },
-                      onSaved: (value) => _email = value!,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'Passwort',
-                        border: const OutlineInputBorder(),
-                      ),
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.password],
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submitForm(),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Bitte geben Sie ein Passwort ein';
-                        }
-                        return null;
-                      },
-                      onSaved: (value) => _password = value!,
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: screenWidth - 32,
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: _submitForm,
-                        style: ElevatedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.inversePrimary,
-                          elevation: 0,
-                          padding: const EdgeInsets.all(0),
-                        ),
-
-                        child: Text('Autorisieren'),
-                      ),
-                    ),
-                  ],
-                ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Mit "Autorisieren" speichert die App E-Mail und Schülercode '
-                'verschlüsselt auf diesem Gerät und sendet sie an '
-                'virtueller-stundenplan.org, um dich anzumelden.',
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
                 textAlign: TextAlign.center,
               ),
-            ),
-            TextButton(
-              onPressed: () => openPrivacyPolicy(context),
-              child: const Text('Datenschutzerklärung'),
-            ),
-          ],
-        ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: screenWidth - 32,
+                // AutofillGroup: Passwortmanager erkennen E-Mail + Passwort
+                // als zusammengehöriges Login und bieten Ausfüllen/Speichern an.
+                child: Form(
+                  key: _formKey,
+                  child: AutofillGroup(
+                    child: Column(
+                      children: <Widget>[
+                        TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'E-Mail',
+                            border: OutlineInputBorder(),
+                          ),
+                          autofillHints: const [
+                            AutofillHints.email,
+                            AutofillHints.username,
+                          ],
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autocorrect: false,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Bitte geben Sie eine E-Mail-Adresse ein';
+                            }
+                            return null;
+                          },
+                          onSaved: (value) => _email = value!,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          decoration: const InputDecoration(
+                            labelText: 'Passwort',
+                            border: OutlineInputBorder(),
+                          ),
+                          obscureText: true,
+                          autofillHints: const [AutofillHints.password],
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _submitForm(),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Bitte geben Sie ein Passwort ein';
+                            }
+                            return null;
+                          },
+                          onSaved: (value) => _password = value!,
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: screenWidth - 32,
+                          height: 56,
+                          child: ElevatedButton(
+                            onPressed: _submitForm,
+                            style: ElevatedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.inversePrimary,
+                              elevation: 0,
+                              padding: const EdgeInsets.all(0),
+                            ),
+                            child: const Text('Autorisieren'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'Mit "Autorisieren" speichert die App E-Mail und Schülercode '
+                  'verschlüsselt auf diesem Gerät und sendet sie an '
+                  'virtueller-stundenplan.org, um dich anzumelden.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              TextButton(
+                onPressed: () => openPrivacyPolicy(context),
+                child: const Text('Datenschutzerklärung'),
+              ),
+            ],
+          ),
         ),
       ),
     );

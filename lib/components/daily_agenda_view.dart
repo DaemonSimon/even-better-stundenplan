@@ -17,8 +17,11 @@ import '../utils/lesson_blocks.dart';
 /// Farbe der roten "Jetzt"-Linie.
 const Color _nowRed = Color(0xFFF23838);
 
-/// Blau für das Live-Signal (Subject-Dot) in der Zeit-Spalte.
+/// Blau für das Live-Signal in der Zeit-Spalte.
 const Color _liveBlue = Color(0xFF3D6B8E);
+
+final DateFormat _hhmm = DateFormat('HH:mm');
+final DateFormat _isoDate = DateFormat('yyyy-MM-dd');
 
 /// Tagesansicht: vertikale Timeline mit Zeit-Spalte links und
 /// Unterrichtskarten rechts.
@@ -44,7 +47,7 @@ class DailyAgendaView extends StatefulWidget {
   /// Stundenplan des angezeigten Tages (leere Liste = freier Tag).
   final DailyTimetable day;
 
-  /// Nur für den heutigen Tag werden Live-Badges gezeigt.
+  /// Nur für den heutigen Tag gibt es Jetzt-Linie und Countdown.
   final bool isToday;
 
   /// Uhr-Quelle (testbar); standardmäßig [DateTime.now].
@@ -213,7 +216,7 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
       // Doppelstunden werden anhand von Fach + Gruppe zusammengeführt
       // (nicht anhand strikt identischer Einträge), damit eine Stunde,
       // in der nur eine der beiden Stunden vertreten ist, EINE Karte
-      // (partielle Vertretung, Card 3) bleibt.
+      // bleibt.
       if (period == BlockSchedule.firstPeriodOfBlock(block) &&
           sameCourseInBoth(slotsByPeriod, period, period + 1)) {
         periods.add(period + 1);
@@ -228,8 +231,6 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
             block: block,
             periods: periods,
             blocks: blocks,
-            isDouble: periods.length > 1,
-            slots: slotsByPeriod,
           ),
         ),
       );
@@ -381,9 +382,11 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
     return top;
   }
 
-  bool _hasHomework(LessonBlock block, List<int> periods) {
-    final date = DateFormat('yyyy-MM-dd').format(widget.day.date);
+  bool _hasHomework(LessonBlock block) {
+    if (_homework.isEmpty) return false;
+    final date = _isoDate.format(widget.day.date);
     final subject = stripGroupPrefix(block.subject).trim().toLowerCase();
+    final periods = [for (final p in block.periods) p.period];
     return _homework.any(
       (task) =>
           task.completedAt == null &&
@@ -443,13 +446,13 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
     required int block,
     required List<int> periods,
     required List<LessonBlock> blocks,
-    required bool isDouble,
-    required Map<int, TimeSlot> slots,
   }) {
     final time = _timeFor(block, periods);
+    final events = _eventsForPeriods(periods, time);
+    final dayEvents = _eventsForDay();
 
-    // Gruppen-Filter (Regel 5): nur die Karten der eigenen Gruppe zeigen,
-    // die andere Gruppe komplett verwerfen.
+    // Gruppen-Filter: nur die Karten der eigenen Gruppe zeigen, die andere
+    // Gruppe komplett verwerfen.
     final shown = widget.group == null
         ? blocks
         : [
@@ -469,9 +472,9 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
               label: periods.join('+'),
               blockTime: time,
               isLive: false,
-              events: _eventsForPeriods(periods, time),
+              events: events,
               day: widget.day.date,
-              dayEvents: _eventsForDay(),
+              dayEvents: dayEvents,
             ),
             const SizedBox(width: 12),
             Expanded(child: FreePeriodCard(blockTime: time)),
@@ -487,7 +490,6 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
     final minutesNow = _now.hour * 60 + _now.minute;
     final urgent =
         widget.isToday &&
-        shown.isNotEmpty &&
         minutesNow >=
             time.startInMinutes - BlockSchedule.urgencyWindowMinutes &&
         minutesNow < time.startInMinutes;
@@ -495,6 +497,9 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
 
     final compact = shown.length > 2;
     final cardGap = compact ? 4.0 : 6.0;
+    // Klausur in diesem Block: Karten rot einfärben.
+    final isExam = events.any((event) => event.isExam);
+    final hasHomework = [for (final b in shown) _hasHomework(b)];
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -505,9 +510,9 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
             label: periods.join('+'),
             blockTime: time,
             isLive: isLive,
-            events: _eventsForPeriods(periods, time),
+            events: events,
             day: widget.day.date,
-            dayEvents: _eventsForDay(),
+            dayEvents: dayEvents,
           ),
           SizedBox(width: compact ? 8 : 12),
           Expanded(
@@ -525,29 +530,16 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
                           ClassCard(
                             block: shown[i],
                             blockTime: time,
-                            isLive: isLive,
                             isUrgent: urgent,
                             compact: compact,
                             stripGroup: widget.group != null,
                             teacherLookup: widget.teacherLookup,
-                            // Klausur in diesem Block: Karte rot einfärben.
-                            isExam: _eventsForPeriods(
-                              periods,
-                              time,
-                            ).any((event) => event.isExam),
-                            hasHomework: _hasHomework(
-                              shown[i],
-                              shown[i].periods.map((p) => p.period).toList(),
-                            ),
+                            isExam: isExam,
+                            hasHomework: hasHomework[i],
                             onTap: () =>
                                 _openDetails(shown[i], block, periods, time),
                           ),
-                          if (_hasHomework(
-                            shown[i],
-                            shown[i].periods
-                                .map((period) => period.period)
-                                .toList(),
-                          ))
+                          if (hasHomework[i])
                             const Positioned(
                               top: 4,
                               left: 5,
@@ -588,7 +580,7 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
   ) {
     // Zusammengeführte Doppelstunden bestehen aus identischen Perioden –
     // im Modal reicht EIN Eintrag. Einzige Ausnahme: die partielle
-    // Vertretung (Card 3), wo beide Lehrkraft-Zustände sichtbar bleiben.
+    // Vertretung, wo beide Lehrkraft-Zustände sichtbar bleiben.
     final lessons = <LessonEntry>[];
     for (final p in lessonBlock.periods) {
       final duplicate = lessons.any(
@@ -615,24 +607,9 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
           .toSet()
           .toList(),
       onHomeworkChanged: () => unawaited(_loadHomework()),
-      calendarEvents: widget.calendarEvents.where((event) {
-        final dayStart = DateTime(
-          widget.day.date.year,
-          widget.day.date.month,
-          widget.day.date.day,
-        );
-        final dayEnd = dayStart.add(const Duration(days: 1));
-        final eventEnd = event.end ?? event.start;
-        return event.start.isBefore(dayEnd) &&
-            (eventEnd.isAfter(dayStart) ||
-                event.start.isAtSameMomentAs(dayStart));
-      }).toList(),
+      calendarEvents: _eventsForDay(),
     );
   }
-
-  /// Anzeigename der Lehrkraft: vollen Namen aus dem Verzeichnis, ein
-  /// Präfix wie "A:KREP" bleibt dabei erhalten ("A: Helga Müller").
-  /// Wird von [ClassCard] intern aufgelöst und ist dort gekapselt.
 }
 
 /// Eine Zeile der Tagesansicht mit ihrem Zeitfenster. `time == null`
@@ -662,7 +639,7 @@ class _NowLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeText = DateFormat('HH:mm').format(now);
+    final timeText = _hhmm.format(now);
 
     return SizedBox(
       height: 1.5,
@@ -730,7 +707,7 @@ class _TimeColumn extends StatelessWidget {
   final List<IservCalendarEvent> dayEvents;
 
   static String _format(TimeOfDay time) =>
-      DateFormat('HH:mm').format(DateTime(0, 1, 1, time.hour, time.minute));
+      _hhmm.format(DateTime(0, 1, 1, time.hour, time.minute));
 
   @override
   Widget build(BuildContext context) {

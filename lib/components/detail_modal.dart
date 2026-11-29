@@ -16,18 +16,17 @@ import '../utils/teacher_photo.dart';
 import 'class_card.dart';
 import 'subject_name_label.dart';
 
-/// Öffnet die Detail-Modal (Bottom Sheet) für eine Unterrichtsstunde
-/// aus Tagesansicht oder Wochenmatrix.
+/// Öffnet die Detail-Modal (Bottom Sheet) für eine Unterrichtsstunde.
 void showLessonDetailModal(
   BuildContext context, {
   required DailyTimetable day,
   required int block,
   required List<LessonEntry> lessons,
-  BlockTime? time,
-  List<int>? periods,
+  required BlockTime time,
+  required List<int> periods,
+  required List<int> homeworkPeriods,
   TeacherLookup? teacherLookup,
   bool stripGroup = false,
-  List<int>? homeworkPeriods,
   VoidCallback? onHomeworkChanged,
   List<IservCalendarEvent> calendarEvents = const [],
 }) {
@@ -38,16 +37,12 @@ void showLessonDetailModal(
     builder: (sheetContext) {
       return _LessonDetailSheet(
         day: day,
-        block: block,
-        periods: periods ?? [block],
-        time:
-            time ??
-            BlockSchedule.timeFor(block) ??
-            BlockSchedule.fallbackTimeFor(block),
+        periods: periods,
+        time: time,
         lessons: lessons,
         teacherLookup: teacherLookup,
         stripGroup: stripGroup,
-        homeworkPeriods: homeworkPeriods ?? periods ?? [block],
+        homeworkPeriods: homeworkPeriods,
         onHomeworkChanged: onHomeworkChanged,
         calendarEvents: calendarEvents,
         onEditAlias: () {
@@ -70,7 +65,6 @@ void showLessonDetailModal(
 class _LessonDetailSheet extends StatelessWidget {
   const _LessonDetailSheet({
     required this.day,
-    required this.block,
     required this.periods,
     required this.time,
     required this.lessons,
@@ -83,7 +77,6 @@ class _LessonDetailSheet extends StatelessWidget {
   });
 
   final DailyTimetable day;
-  final int block;
   final List<int> periods;
   final BlockTime time;
   final List<LessonEntry> lessons;
@@ -93,7 +86,7 @@ class _LessonDetailSheet extends StatelessWidget {
   final VoidCallback? onHomeworkChanged;
   final List<IservCalendarEvent> calendarEvents;
 
-  /// Gruppen-Präfixe ("A:"/"B:") aus Lehrkraft-Anzeigen entfernen (Regel 5).
+  /// Gruppen-Präfixe ("A:"/"B:") aus Lehrkraft-Anzeigen entfernen.
   final bool stripGroup;
 
   static String _format(TimeOfDay time) =>
@@ -247,10 +240,10 @@ class _LessonDetailSheet extends StatelessWidget {
 /// Zeile mit Lehrkraft- bzw. Raum-Information (mit Icon).
 ///
 /// Die Lehrkraft wird über [teacherLookup] zum vollen Namen aufgelöst
-/// (Kürzel in Klammern); die E-Mail-Adresse aus dem Kollegium wird
-/// angezeigt und per Tap kopiert. Bei einer Vertretung stehen links die
-/// Vertretungslehrkraft (rot) und rechts der eigentliche Lehrer (durch-
-/// gestrichen) – beide per Tap mit Link zu ihrem Foto auf der Schulwebsite.
+/// (Kürzel in Klammern). Bei einer Vertretung stehen links die
+/// Vertretungslehrkraft (orange) und rechts die eigentliche Lehrkraft (rot
+/// durchgestrichen) – beide per Tap mit Link zu ihrem Foto auf der
+/// Schulwebsite.
 class _LessonInfo extends StatelessWidget {
   const _LessonInfo({
     required this.lesson,
@@ -261,7 +254,7 @@ class _LessonInfo extends StatelessWidget {
   final LessonEntry lesson;
   final TeacherLookup? teacherLookup;
 
-  /// Gruppen-Präfixe aus den Lehrkraft-Anzeigen entfernen (Regel 5).
+  /// Gruppen-Präfixe aus den Lehrkraft-Anzeigen entfernen.
   final bool stripGroup;
 
   @override

@@ -53,11 +53,14 @@ final RegExp _blockedRoom = RegExp(
   caseSensitive: false,
 );
 final RegExp _roomCode = RegExp(r'[A-Za-z]{1,3}\d{1,4}(?:[A-Za-z](?!\d))?');
+final RegExp _groupPrefix = RegExp(r'^([A-Za-z]):\s*');
+final RegExp _separators = RegExp(r'[\s/,;]');
+final RegExp _roomInfoCode = RegExp(r'^([A-Za-z]+)?(\d+)$');
 
 RoomText parseRoomText(String raw) {
   var text = raw.trim();
   var prefix = '';
-  final group = RegExp(r'^([A-Za-z]):\s*').firstMatch(text);
+  final group = _groupPrefix.firstMatch(text);
   if (group != null) {
     prefix = '${group.group(1)}:';
     text = text.substring(group.end);
@@ -77,7 +80,7 @@ RoomText parseRoomText(String raw) {
   final codes = _roomCode.allMatches(text).map((m) => m.group(0)!).toList();
   final onlyCodes =
       codes.isNotEmpty &&
-      text.replaceAll(_roomCode, '').replaceAll(RegExp(r'[\s/,;]'), '').isEmpty;
+      text.replaceAll(_roomCode, '').replaceAll(_separators, '').isEmpty;
   if (!onlyCodes) {
     final room = text.isEmpty ? (blocked ?? raw.trim()) : text;
     return RoomText(
@@ -99,7 +102,7 @@ RoomText parseRoomText(String raw) {
 RoomInfo? parseRoomInfo(String raw) {
   final room = raw.trim();
   if (room.isEmpty) return null;
-  final match = RegExp(r'^([A-Za-z]+)?(\d+)$').firstMatch(room);
+  final match = _roomInfoCode.firstMatch(room);
   if (match == null) return null;
   final building = match.group(1);
   final digits = match.group(2)!;
