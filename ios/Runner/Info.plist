@@ -41,6 +41,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Zum Fotografieren von Hausaufgaben und Abgaben.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Zum Anhängen von Bildern an Hausaufgaben und Abgaben.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
