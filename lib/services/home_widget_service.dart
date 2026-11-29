@@ -22,7 +22,9 @@ import 'widget_data.dart';
 
 const String _androidWidget = 'app.betterstundenplan.TimetableWidgetProvider';
 const String _dataKey = 'timetable';
-const String _loadingKey = 'loading';
+
+/// Beginn des laufenden Nachladens (Millisekunden als Text), leer = keins.
+const String _loadingKey = 'loadingSince';
 const String _workName = 'stundenplanWidget';
 
 /// Startbildschirm-Widget: schreibt dessen Daten und lädt sie stündlich
@@ -123,7 +125,10 @@ class HomeWidgetService {
   static Future<void> clear() => _quietly(() => _write(null));
 
   static Future<void> setLoading(bool loading) => _quietly(() async {
-    await HomeWidget.saveWidgetData<bool>(_loadingKey, loading);
+    await HomeWidget.saveWidgetData<String>(
+      _loadingKey,
+      loading ? '${DateTime.now().millisecondsSinceEpoch}' : null,
+    );
     await HomeWidget.updateWidget(qualifiedAndroidName: _androidWidget);
   });
 

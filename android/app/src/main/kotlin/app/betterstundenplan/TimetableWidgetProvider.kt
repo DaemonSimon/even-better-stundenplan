@@ -75,7 +75,7 @@ class TimetableWidgetProvider : HomeWidgetProvider() {
         views.setTextViewText(R.id.widget_title, day.getString("title") + demo)
         views.setTextViewText(
             R.id.widget_status,
-            if (prefs.getBoolean("loading", false)) "Lädt…"
+            if (isLoading(prefs)) "Lädt…"
             else status(data.optLong("fetchedAt")),
         )
 
@@ -123,6 +123,15 @@ class TimetableWidgetProvider : HomeWidgetProvider() {
             views.addView(R.id.widget_rows, line)
         }
         return views
+    }
+
+    /**
+     * Läuft gerade ein Nachladen? Wird die App dabei beendet, bleibt der
+     * Startzeitpunkt stehen – nach zwei Minuten gilt er daher als erledigt.
+     */
+    private fun isLoading(prefs: SharedPreferences): Boolean {
+        val since = prefs.getString("loadingSince", null)?.toLongOrNull() ?: return false
+        return System.currentTimeMillis() - since < 2 * 60 * 1000
     }
 
     private fun showMessage(views: RemoteViews, text: String) {
