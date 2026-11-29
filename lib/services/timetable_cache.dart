@@ -92,7 +92,10 @@ class TimetableDiskCache {
           data.addAll(existing);
         }
       }
-      data[weekKey] = _weekToJson(value);
+      data[weekKey] = {
+        ..._weekToJson(value),
+        'fetchedAt': DateTime.now().toIso8601String(),
+      };
 
       // Nur die neuesten Wochen behalten.
       final keys = data.keys.toList();
@@ -100,9 +103,24 @@ class TimetableDiskCache {
         data.remove(keys.removeAt(0));
       }
 
-      await file.writeAsString(jsonEncode(data));
+      // Erst daneben schreiben, dann umbenennen: App und Widget-Aktualisierung
+      // greifen auf dieselbe Datei zu.
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(jsonEncode(data));
+      await temporary.rename(file.path);
     } catch (_) {
       // Cache ist optional; Fehler ignorieren.
+    }
+  }
+
+  /// Zeitpunkt, zu dem die Woche zuletzt von der Schule geladen wurde.
+  Future<DateTime?> fetchedAt(String weekKey) async {
+    try {
+      final data = jsonDecode(await (await _file()).readAsString());
+      final value = (data as Map<String, dynamic>)[weekKey]?['fetchedAt'];
+      return value is String ? DateTime.parse(value) : null;
+    } catch (_) {
+      return null;
     }
   }
 

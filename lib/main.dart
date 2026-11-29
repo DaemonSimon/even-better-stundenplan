@@ -13,10 +13,12 @@ import 'pages/welcome_page.dart';
 import 'providers/teacher_directory_provider.dart';
 import 'services/demo_mode.dart';
 import 'services/session_manager.dart';
+import 'services/subject_suggestions.dart';
 import 'services/secure_storage.dart';
 import 'services/teacher_directory.dart';
 import 'routes.dart';
 import 'components/class_card.dart';
+import 'services/home_widget_service.dart';
 import 'services/homework_attachments.dart';
 import 'services/iserv_mapping.dart';
 
@@ -24,13 +26,12 @@ const Color _seedColor = Color(0xFFC59B31);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   Intl.defaultLocale = 'de_DE';
   await initializeDateFormatting('de_DE');
   await _purgeExpiredHomework();
   await DemoMode.restore();
+  await SubjectSuggestions.warmUp();
   final storage = SecureCredentialStorage();
   await storage.migrateFromSharedPreferences();
   final sessionManager = SessionManager(storage: storage);
@@ -43,10 +44,11 @@ void main() async {
   unawaited(teacherDirectory.load());
   DemoMode.active.addListener(() => unawaited(teacherDirectory.reset()));
 
+  unawaited(HomeWidgetService.init());
+
   // Willkommensbildschirm nur beim allerersten Start – wer schon
   // angemeldet ist (z. B. nach einem Update), bekommt ihn nicht.
-  final showWelcome =
-      !sessionManager.isLoggedIn && !await WelcomePage.isDone();
+  final showWelcome = !sessionManager.isLoggedIn && !await WelcomePage.isDone();
 
   runApp(
     MyApp(

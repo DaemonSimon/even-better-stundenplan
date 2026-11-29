@@ -58,6 +58,12 @@ class TeacherDirectoryProvider extends ChangeNotifier {
   /// Lädt das Verzeichnis (Platten-Cache, dann Netz). Idempotent.
   Future<void> load() => _inFlight ??= _doLoad();
 
+  /// Nur der gespeicherte Stand, ohne Netz (für das Startbildschirm-Widget).
+  Future<void> loadCached() async {
+    final cached = await _loadFromDisk();
+    if (cached != null) _entries = cached;
+  }
+
   /// Verwirft alle Einträge und lädt neu (Wechsel in den/aus dem Demo-Modus).
   Future<void> reset() async {
     await _inFlight;

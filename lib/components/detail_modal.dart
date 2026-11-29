@@ -7,6 +7,7 @@ import '../models/timetable.dart';
 import '../pages/calendar_day_page.dart';
 import '../pages/local_homework_page.dart';
 import '../routes.dart';
+import '../services/subject_names.dart';
 import '../services/iserv_calendar.dart';
 import '../services/teacher_directory.dart';
 import '../utils/block_schedule.dart';
@@ -54,7 +55,7 @@ void showLessonDetailModal(
           Navigator.of(sheetContext).pop();
           final route = DetailsRoute(
             lesson: lesson.lesson.trim(),
-            teacher: lesson.teacher.trim(),
+            teacher: aliasTeacher(lessons).trim(),
             room: lesson.room.trim(),
             date: DateFormat('dd.MM.yyyy').format(day.date),
             hour: '$block',
@@ -167,23 +168,17 @@ class _LessonDetailSheet extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: hasSubject
-                    ? SubjectNameLabel(
-                        raw: lesson.lesson,
-                        stripGroup: stripGroup,
-                        maxLines: 1,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Text(
-                        '—',
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                child: SubjectNameLabel(
+                  raw: lesson.lesson,
+                  stripGroup: stripGroup,
+                  teacher: aliasTeacher(lessons),
+                  emptyText: 'Ohne Fachnamen ✎',
+                  maxLines: 1,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 4),
@@ -238,7 +233,7 @@ class _LessonDetailSheet extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onEditAlias,
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Alias bearbeiten'),
+                  label: const Text('Umbenennen'),
                 ),
               ],
             ),
@@ -276,7 +271,8 @@ class _LessonInfo extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(color: cardGrey);
 
     final teacher = lesson.teacher.trim();
-    final room = lesson.room.trim();
+    final roomText = parseRoomText(lesson.room);
+    final room = lesson.room.trim().isEmpty ? '' : roomText.short;
 
     final rows = <Widget>[];
 
@@ -290,7 +286,7 @@ class _LessonInfo extends StatelessWidget {
               child: _TeacherLine(
                 name: _displayFor(substitute),
                 photoTap: _photoTap(context, substitute),
-                color: substituteRed,
+                color: replacementOrange,
               ),
             ),
             const SizedBox(width: 16),
@@ -323,7 +319,7 @@ class _LessonInfo extends StatelessWidget {
     if (room.isNotEmpty) {
       rows.add(
         InkWell(
-          onTap: () => showRoomInfoDialog(context, room),
+          onTap: () => showRoomInfoDialog(context, roomText.room),
           borderRadius: BorderRadius.circular(6),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
@@ -335,14 +331,54 @@ class _LessonInfo extends StatelessWidget {
                   color: scheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(room, style: muted)),
-                Icon(
-                  Icons.info_outline,
-                  size: 14,
-                  color: scheme.onSurfaceVariant,
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: room),
+                        if (roomText.isBlocked) ...[
+                          const TextSpan(text: '  '),
+                          TextSpan(
+                            text: roomText.blockedRoom,
+                            style: const TextStyle(
+                              color: substituteRed,
+                              decoration: TextDecoration.lineThrough,
+                              decorationColor: substituteRed,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    style: roomText.isBlocked
+                        ? muted?.copyWith(
+                            color: replacementOrange,
+                            fontWeight: FontWeight.w600,
+                          )
+                        : muted,
+                  ),
                 ),
               ],
             ),
+          ),
+        ),
+      );
+    }
+    if (room.isNotEmpty && roomText.blockedNote != null) {
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(left: 2, top: 4),
+          child: Row(
+            children: [
+              const SizedBox(width: 26),
+              Expanded(
+                child: Text(
+                  'Raumänderung: ${roomText.blockedNote}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: replacementOrange,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       );

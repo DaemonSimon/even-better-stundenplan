@@ -7,6 +7,8 @@ class SubjectNameLabel extends StatefulWidget {
     super.key,
     required this.raw,
     this.stripGroup = false,
+    this.teacher,
+    this.emptyText = '—',
     this.style,
     this.maxLines,
     this.overflow,
@@ -14,6 +16,12 @@ class SubjectNameLabel extends StatefulWidget {
 
   final String raw;
   final bool stripGroup;
+
+  /// Lehrkraft; unterscheidet Stunden ohne Fach.
+  final String? teacher;
+
+  /// Anzeige, solange eine Stunde ohne Fach keinen Namen hat.
+  final String emptyText;
   final TextStyle? style;
   final int? maxLines;
   final TextOverflow? overflow;
@@ -36,7 +44,8 @@ class _SubjectNameLabelState extends State<SubjectNameLabel> {
   void didUpdateWidget(SubjectNameLabel oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.raw != widget.raw ||
-        oldWidget.stripGroup != widget.stripGroup) {
+        oldWidget.stripGroup != widget.stripGroup ||
+        oldWidget.teacher != widget.teacher) {
       _name = _loadName();
     }
   }
@@ -47,8 +56,11 @@ class _SubjectNameLabelState extends State<SubjectNameLabel> {
     super.dispose();
   }
 
-  Future<String> _loadName() =>
-      SubjectNames.displayName(widget.raw, stripGroup: widget.stripGroup);
+  Future<String> _loadName() => SubjectNames.displayName(
+    widget.raw,
+    stripGroup: widget.stripGroup,
+    teacher: widget.teacher,
+  );
 
   void _reloadName() {
     if (!mounted) return;
@@ -57,15 +69,17 @@ class _SubjectNameLabelState extends State<SubjectNameLabel> {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = SubjectNames.fallbackDisplayName(
-      widget.raw,
-      stripGroup: widget.stripGroup,
-    );
+    final fallback = SubjectNames.hasNoSubject(widget.raw)
+        ? widget.emptyText
+        : SubjectNames.fallbackDisplayName(
+            widget.raw,
+            stripGroup: widget.stripGroup,
+          );
     return FutureBuilder<String>(
       future: _name,
       initialData: fallback,
       builder: (context, snapshot) => Text(
-        snapshot.data ?? fallback,
+        (snapshot.data ?? '').isEmpty ? fallback : snapshot.data!,
         maxLines: widget.maxLines,
         overflow: widget.overflow,
         style: widget.style,

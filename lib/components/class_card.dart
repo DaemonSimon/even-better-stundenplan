@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../models/timetable.dart';
 import '../services/teacher_directory.dart';
 import 'subject_name_label.dart';
+import '../utils/room_info.dart';
 import '../utils/block_schedule.dart';
 import '../utils/dashed_border.dart';
 
@@ -15,6 +16,10 @@ const Color cardBackground = Color(0xFF323642);
 
 /// Rot für die Vertretung auf der Karte.
 const Color substituteRed = Color(0xFFF23838);
+
+/// Was neu ist: Vertretungslehrkraft bzw. neuer Raum. Das Ersetzte steht
+/// rot durchgestrichen daneben.
+const Color replacementOrange = Color(0xFFFF9F1C);
 
 /// Kartenhintergrund bei einer Klausur – dunkelrot, damit weiße und graue
 /// Schrift lesbar bleiben.
@@ -138,8 +143,8 @@ class ClassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasSubject = block.subject.trim().isNotEmpty;
-    final room = _clean(block.room);
+    final roomText = parseRoomText(_clean(block.room));
+    final room = roomText.short;
 
     final hPadding = compact ? 10.0 : 16.0;
     final fontSize = compact ? 12.0 : 14.0;
@@ -153,26 +158,19 @@ class ClassCard extends StatelessWidget {
           hPadding,
           4,
         ),
-        child: hasSubject
-            ? SubjectNameLabel(
-                raw: block.subject,
-                stripGroup: stripGroup,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _cardWhite,
-                  fontSize: subjectSize,
-                  fontWeight: FontWeight.bold,
-                ),
-              )
-            : Text(
-                '—',
-                style: TextStyle(
-                  color: _cardWhite,
-                  fontSize: subjectSize,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+        child: SubjectNameLabel(
+          raw: block.subject,
+          stripGroup: stripGroup,
+          teacher: block.periods.first.teacher,
+          emptyText: '✎ Benennen',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: _cardWhite,
+            fontSize: subjectSize,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     ];
 
@@ -209,7 +207,7 @@ class ClassCard extends StatelessWidget {
                               Text(
                                 _name(p.substituteTeacher!),
                                 style: TextStyle(
-                                  color: substituteRed,
+                                  color: replacementOrange,
                                   fontWeight: FontWeight.w600,
                                   fontSize: fontSize,
                                 ),
@@ -238,7 +236,7 @@ class ClassCard extends StatelessWidget {
                 Text(
                   '${periods.map((period) => period.period).join('+')}. Std',
                   style: TextStyle(
-                    color: isSub ? substituteRed : cardGrey,
+                    color: isSub ? replacementOrange : cardGrey,
                     fontSize: fontSize,
                   ),
                 ),
@@ -276,20 +274,36 @@ class ClassCard extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Raumänderung: neuer Raum orange, der gesperrte Raum rot
+              // durchgestrichen.
               Flexible(
-                child: Text(
-                  room,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: room),
+                      if (roomText.isBlocked) ...[
+                        const TextSpan(text: '  '),
+                        TextSpan(
+                          text: roomText.blockedRoom,
+                          style: const TextStyle(
+                            color: substituteRed,
+                            fontWeight: FontWeight.w400,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: substituteRed,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: cardGrey,
+                    color: roomText.isBlocked ? replacementOrange : cardGrey,
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
-              const Icon(Icons.info_outline, size: 13, color: cardGrey),
             ],
           ),
         ),

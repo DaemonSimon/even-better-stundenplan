@@ -55,7 +55,9 @@ class _Cell {
   /// Enthält die Zelle eine Vertretung (`+`-Vertreter UND durchgestrichenes
   /// Original)?
   bool get hasSubstitution =>
-      substituteText != null && substituteText!.isNotEmpty && originalText != null;
+      substituteText != null &&
+      substituteText!.isNotEmpty &&
+      originalText != null;
 }
 
 /// Parsing-Logik für die Stundenplan-Seiten von virtueller-stundenplan.org.
@@ -95,6 +97,19 @@ class StundenplanParser {
   }
 
   /// Erkennt die Login-Seite, die bei abgelaufener Sitzung ausgeliefert wird.
+  /// Ausgewählte Klasse der Wochenseite (z. B. "ITA26-1"), sonst null.
+  String? selectedClass(String htmlString) {
+    try {
+      final option = html
+          .parse(htmlString)
+          .querySelector('select[name="Klasse"] option[selected]');
+      final value = (option?.attributes['value'] ?? option?.text ?? '').trim();
+      return value.isEmpty || value.startsWith('-') ? null : value;
+    } catch (_) {
+      return null;
+    }
+  }
+
   bool isLoginPage(String htmlString) {
     final lowered = htmlString.toLowerCase();
     return lowered.contains('schuelercode') && lowered.contains('formaction');
@@ -143,15 +158,13 @@ class StundenplanParser {
       // kombinieren.
       for (int i = 0; i < maxRows; i++) {
         for (int day = 0; day < _dayCount; day++) {
-          final row = _combineTableCell(
-            board: teachers, row: i, day: day,
-          );
+          final row = _combineTableCell(board: teachers, row: i, day: day);
           final rowLessons = _combineTableCell(
-            board: lessons, row: i, day: day,
+            board: lessons,
+            row: i,
+            day: day,
           );
-          final rowRooms = _combineTableCell(
-            board: rooms, row: i, day: day,
-          );
+          final rowRooms = _combineTableCell(board: rooms, row: i, day: day);
 
           final lessonEntries = _buildLessons(row, rowLessons, rowRooms, i + 1);
           if (lessonEntries.isNotEmpty) {
@@ -254,11 +267,7 @@ class StundenplanParser {
           ? ' '
           : (embeddedLesson ?? lesson);
 
-      final roomOut = _preferRoom([
-        substitute.room,
-        original.room,
-        room,
-      ]);
+      final roomOut = _preferRoom([substitute.room, original.room, room]);
 
       return LessonEntry(
         lesson: lessonOut,
@@ -275,7 +284,9 @@ class StundenplanParser {
     if (raw.isEmpty) return null;
 
     final parts = _teacherParts(raw);
-    final lessonOut = (parts.lesson ?? lesson).isEmpty ? ' ' : (parts.lesson ?? lesson);
+    final lessonOut = (parts.lesson ?? lesson).isEmpty
+        ? ' '
+        : (parts.lesson ?? lesson);
     final roomOut = _preferRoom([parts.room, room]);
     return LessonEntry(
       lesson: lessonOut,

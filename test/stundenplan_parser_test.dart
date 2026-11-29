@@ -11,9 +11,7 @@ void main() {
 
   group('StundenplanParser', () {
     test('parses a whole week Mo–Fr, dropping Sa/So', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_page5_real.html'),
-      );
+      final week = parser.parseWeeklyTimetable(fixture('week_page5_real.html'));
 
       expect(week.length, 5); // Mo, Di, Mi, Do, Fr
 
@@ -31,9 +29,7 @@ void main() {
     });
 
     test('parallel courses in one period stay side by side', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_page5_real.html'),
-      );
+      final week = parser.parseWeeklyTimetable(fixture('week_page5_real.html'));
 
       // Dienstag (Index 1), Stunde 5: zwei Kurse (A/B-Gruppen).
       final di5 = week[1].firstWhere((s) => s.period == 5);
@@ -46,24 +42,25 @@ void main() {
       expect(di5.lessons[1].room, 'B:C008');
     });
 
-    test('a room without a subject is still parsed as a lesson with a teacher', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_page5_real.html'),
-      );
+    test(
+      'a room without a subject is still parsed as a lesson with a teacher',
+      () {
+        final week = parser.parseWeeklyTimetable(
+          fixture('week_page5_real.html'),
+        );
 
-      // Freitag (Index 4), Stunde 7: "SWET, B004" (kein Fach) + "SYEP, B004".
-      final fr7 = week[4].firstWhere((s) => s.period == 7);
-      expect(fr7.lessons.length, 2);
-      expect(fr7.lessons[0].teacher, 'SWET');
-      expect(fr7.lessons[0].room, 'B004');
-      expect(fr7.lessons[1].teacher, 'SYEP');
-      expect(fr7.lessons[1].room, 'B004');
-    });
+        // Freitag (Index 4), Stunde 7: "SWET, B004" (kein Fach) + "SYEP, B004".
+        final fr7 = week[4].firstWhere((s) => s.period == 7);
+        expect(fr7.lessons.length, 2);
+        expect(fr7.lessons[0].teacher, 'SWET');
+        expect(fr7.lessons[0].room, 'B004');
+        expect(fr7.lessons[1].teacher, 'SYEP');
+        expect(fr7.lessons[1].room, 'B004');
+      },
+    );
 
     test('empty days and empty periods produce no slots', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_page5_real.html'),
-      );
+      final week = parser.parseWeeklyTimetable(fixture('week_page5_real.html'));
 
       // Montag (Index 0): Stunde 7 und 8 sind frei.
       final mo = week[0];
@@ -104,10 +101,13 @@ void main() {
       final fr = week[4];
       final p1 = fr.firstWhere((s) => s.period == 1);
       final p2 = fr.firstWhere((s) => s.period == 2);
-      expect(sameLessonList(
-        p1.lessons.map((e) => e).toList(),
-        p2.lessons.map((e) => e).toList(),
-      ), isTrue);
+      expect(
+        sameLessonList(
+          p1.lessons.map((e) => e).toList(),
+          p2.lessons.map((e) => e).toList(),
+        ),
+        isTrue,
+      );
     });
 
     test('combines teacher-only LK cells with separate Fach/Raum tables', () {
@@ -129,9 +129,7 @@ void main() {
     });
 
     test('a substitution becomes one entry keeping the original teacher', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_vertretung.html'),
-      );
+      final week = parser.parseWeeklyTimetable(fixture('week_vertretung.html'));
 
       // Montag (Index 0), Stunde 3: <del>BSMT</del> + BDET, Fach SP, Raum T3.
       final mo3 = week[0].firstWhere((s) => s.period == 3);
@@ -145,18 +143,14 @@ void main() {
     });
 
     test('a substitution double hour stays identical for collapsing', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_vertretung.html'),
-      );
+      final week = parser.parseWeeklyTimetable(fixture('week_vertretung.html'));
       final mo3 = week[0].firstWhere((s) => s.period == 3);
       final mo4 = week[0].firstWhere((s) => s.period == 4);
       expect(sameLessonList(mo3.lessons, mo4.lessons), isTrue);
     });
 
     test('substitution in a parallel course keeps both tracks', () {
-      final week = parser.parseWeeklyTimetable(
-        fixture('week_vertretung.html'),
-      );
+      final week = parser.parseWeeklyTimetable(fixture('week_vertretung.html'));
 
       // Dienstag (Index 1), Stunde 8: A normal, B vertreten (B:SYEP -> B:KREP).
       final di8 = week[1].firstWhere((s) => s.period == 8);
@@ -172,5 +166,14 @@ void main() {
       expect(di8.lessons[1].room, 'B:C008');
       expect(di8.lessons[1].isSubstitution, isTrue);
     });
+  });
+
+  test('reads the selected class of the weekly page', () {
+    const page =
+        '<select name="Klasse"><option value="">- bitte auswählen -</option>'
+        '<option value="ITA25-1">ITA25-1</option>'
+        '<option value="ITA26-1" selected="">ITA26-1</option></select>';
+    expect(StundenplanParser().selectedClass(page), 'ITA26-1');
+    expect(StundenplanParser().selectedClass('<p>leer</p>'), isNull);
   });
 }

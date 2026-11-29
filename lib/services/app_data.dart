@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'home_widget_service.dart';
 import 'iserv_logout.dart';
 import 'session_manager.dart';
 
@@ -26,6 +27,7 @@ Future<bool> deleteAllAppData(SessionManager sessionManager) async {
 
   await step(logoutFromIserv);
   await step(sessionManager.logout);
+  await step(HomeWidgetService.clear);
   await step(() => const FlutterSecureStorage().deleteAll());
   await step(() => FlutterLocalNotificationsPlugin().cancelAll());
   await step(() async {

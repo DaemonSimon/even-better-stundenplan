@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../components/subject_suggestion_chips.dart';
 import '../services/subject_names.dart';
 import '../utils/subject_colors.dart';
 
@@ -33,6 +35,8 @@ class _DetailsPageState extends State<DetailsPage> {
   bool _editingFach = false;
   bool _editingLehrer = false;
   bool _editingRaum = false;
+
+  bool get _noSubject => SubjectNames.hasNoSubject(widget.lesson);
 
   @override
   void initState() {
@@ -71,7 +75,11 @@ class _DetailsPageState extends State<DetailsPage> {
 
   Future<String> getEditedName(String field, String original) async {
     if (field == 'fach') {
-      return SubjectNames.displayName(original, stripGroup: true);
+      return SubjectNames.displayName(
+        original,
+        stripGroup: true,
+        teacher: widget.teacher,
+      );
     }
     final prefs = await SharedPreferences.getInstance();
     final prefixed = prefs.getString(_aliasKey(field, original));
@@ -94,7 +102,11 @@ class _DetailsPageState extends State<DetailsPage> {
   ) async {
     if (isEditing) {
       if (field == 'fach') {
-        await SubjectNames.saveAlias(original, controller.text);
+        await SubjectNames.saveAlias(
+          original,
+          controller.text,
+          teacher: widget.teacher,
+        );
       } else {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_aliasKey(field, original), controller.text);
@@ -128,10 +140,11 @@ class _DetailsPageState extends State<DetailsPage> {
         title: const Text("Details"),
       ),
       body: CustomScrollView(
+        physics: const NeverScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
             // entspricht margin 16 + padding 24/32
-            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             sliver: SliverFillRemaining(
               hasScrollBody: false,
               child: Column(
@@ -141,6 +154,7 @@ class _DetailsPageState extends State<DetailsPage> {
                       _buildFieldRow(
                         icon: Icons.book,
                         label: 'Fach',
+                        hint: _noSubject ? 'Name eingeben' : null,
                         controller: _fachController,
                         isEditing: _editingFach,
                         iconColor: SubjectColors.forSubject(widget.lesson),
@@ -177,6 +191,21 @@ class _DetailsPageState extends State<DetailsPage> {
                       ),
                     ],
                   ),
+                  // Vorschläge nur für Stunden ohne Fach im Plan.
+                  if (_noSubject)
+                    SizedBox(
+                      width: double.infinity,
+                      child: SubjectSuggestionChips(
+                        raw: widget.lesson,
+                        teacher: widget.teacher,
+                        date: DateFormat('dd.MM.yyyy').parse(widget.date),
+                        onChosen: (name) => setState(() {
+                          _fachController.text = name;
+                          _editingFach = false;
+                        }),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
                   const Spacer(),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -207,6 +236,7 @@ class _DetailsPageState extends State<DetailsPage> {
     required bool isEditing,
     required VoidCallback onToggle,
     Color? iconColor,
+    String? hint,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
@@ -230,7 +260,8 @@ class _DetailsPageState extends State<DetailsPage> {
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
+                          hintText: hint,
                           contentPadding: EdgeInsets.zero,
                           isDense: true,
                           enabledBorder: UnderlineInputBorder(

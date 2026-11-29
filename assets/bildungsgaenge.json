@@ -1,0 +1,3616 @@
+{
+ "stand": "2026-11-29",
+ "quelle": "https://bbs-papenburg.de/new/bildungsangebote.php",
+ "klassen": {
+  "ITA": [
+   "B7VTI1"
+  ],
+  "WIT": [
+   "BSEF"
+  ],
+  "EEG": [
+   "BSEEG"
+  ],
+  "EBT": [
+   "BSEBT"
+  ],
+  "EME": [
+   "BSEMA"
+  ],
+  "MIM": [
+   "BSMIN"
+  ],
+  "MAF": [
+   "BSMAF"
+  ],
+  "MFM": [
+   "BSMFB"
+  ],
+  "MKM": [
+   "BSMKM"
+  ],
+  "MKO": [
+   "BSMM1"
+  ],
+  "MLM": [
+   "BSRLB"
+  ],
+  "MTP": [
+   "BSMPP"
+  ],
+  "FLA": [
+   "BSFFK"
+  ],
+  "FML": [
+   "BSFM"
+  ],
+  "HTI": [
+   "BSHTI"
+  ],
+  "KFR": [
+   "BSKFR"
+  ],
+  "BBZ": [
+   "BSBBZ"
+  ],
+  "BMA": [
+   "BSBMA"
+  ],
+  "BST": [
+   "BSBSB"
+  ],
+  "BZI": [
+   "BSBZI"
+  ],
+  "WBA": [
+   "BSWBA"
+  ],
+  "WIK": [
+   "BSWIK"
+  ],
+  "WKG": [
+   "BSWKG"
+  ],
+  "WKB": [
+   "BSWKM"
+  ],
+  "WE": [
+   "BSWKE"
+  ],
+  "GAZ": [
+   "BSGMF"
+  ],
+  "GZA": [
+   "BSGZM"
+  ],
+  "BFB": [
+   "B1B1"
+  ],
+  "BFE": [
+   "B1EEG"
+  ],
+  "BFF": [
+   "B1F1"
+  ],
+  "BFG": [
+   "B1SDG1"
+  ],
+  "BFH": [
+   "B1H1"
+  ],
+  "BFMI": [
+   "B1MIM1"
+  ],
+  "BFMK": [
+   "B1MKM1"
+  ],
+  "BFR": [
+   "B1R1"
+  ],
+  "BFW": [
+   "B1WDW1"
+  ],
+  "BESP": [
+   "BIVV1"
+  ],
+  "BEST": [
+   "BITV1",
+   "BITE2"
+  ],
+  "FOT": [
+   "FOT11T",
+   "FOTSS2V"
+  ],
+  "FOW": [
+   "FOW1T",
+   "FOW2V"
+  ],
+  "FOG": [
+   "FOVVGE1T",
+   "FOVGE2V"
+  ],
+  "FSE": [
+   "F2ETK1T"
+  ],
+  "FSM": [
+   "F2MAK1T"
+  ],
+  "FSW": [
+   "F2WBB"
+  ],
+  "GYT": [
+   "FGT1V"
+  ],
+  "GYW": [
+   "FGW1V"
+  ],
+  "GYG": [
+   "FGG1V"
+  ]
+ },
+ "bildungsgaenge": [
+  {
+   "id": "BSWBA",
+   "name": "Bankkaufleute",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Betrieb & Rolle",
+     "original": "Lernfeld 1: Die eigene Rolle im Betrieb und im Wirtschaftsleben mitgestalten",
+     "jahr": 1
+    },
+    {
+     "name": "Privatkonten",
+     "original": "Lernfeld 2: Konten für Privatkunden führen und den Zahlungsverkehr abwickeln",
+     "jahr": 1
+    },
+    {
+     "name": "Firmenkonten",
+     "original": "Lernfeld 3: Konten für Geschäfts- und Firmenkunden führen und den Zahlungsverkehr abwickeln",
+     "jahr": 1
+    },
+    {
+     "name": "Sparen",
+     "original": "Lernfeld 4: Kunden über Anlagen auf Konten und staatlich gefördertes Sparen beraten",
+     "jahr": 1
+    },
+    {
+     "name": "Kredite",
+     "original": "Lernfeld 5: Allgemein-Verbraucherdarlehensverträge abschließen",
+     "jahr": 1
+    },
+    {
+     "name": "VWL",
+     "original": "Lernfeld 6: Marktmodelle anwenden",
+     "jahr": 2
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Lernfeld 7: Wertströme und Geschäftsprozesse erfassen und dokumentieren",
+     "jahr": 2
+    },
+    {
+     "name": "Wertpapiere",
+     "original": "Lernfeld 8: Kunden über die Anlage in Finanzinstrumenten beraten",
+     "jahr": 2
+    },
+    {
+     "name": "Baufinanzierung",
+     "original": "Lernfeld 9: Baufinanzierungen abschließen",
+     "jahr": 2
+    },
+    {
+     "name": "Wirtschaftspolitik",
+     "original": "Lernfeld 10: Gesamtwirtschaftliche Einflüsse analysieren und beurteilen",
+     "jahr": 3
+    },
+    {
+     "name": "Controlling",
+     "original": "Lernfeld 11: Wertschöpfungsprozesse erfolgsorientiert steuern",
+     "jahr": 3
+    },
+    {
+     "name": "Vorsorge",
+     "original": "Lernfeld 12: Kunden über Produkte der Vorsorge und Absicherung informieren",
+     "jahr": 3
+    },
+    {
+     "name": "Firmenkredite",
+     "original": "Lernfeld 13: Finanzierungen für Geschäfts- und Firmenkunden abschließen",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSBBZ",
+   "name": "Bauzeichner/in",
+   "faecher": [
+    {
+     "name": "Bauplanung",
+     "original": "Lernfeld 1: Mitwirken bei der Bauplanung",
+     "jahr": 1
+    },
+    {
+     "name": "Aufmaß",
+     "original": "Lernfeld 2: Aufnehmen eines Bauwerkes",
+     "jahr": 1
+    },
+    {
+     "name": "Grundstück",
+     "original": "Lernfeld 3: Erschließen eines Baugrundstückes",
+     "jahr": 1
+    },
+    {
+     "name": "Gründung",
+     "original": "Lernfeld 4: Planen einer Gründung",
+     "jahr": 1
+    },
+    {
+     "name": "Keller",
+     "original": "Lernfeld 5: Planen eines Kellergeschosses",
+     "jahr": 1
+    },
+    {
+     "name": "Stahlbeton",
+     "original": "Lernfeld 6: Konstruieren eines Stahlbetonbalkens",
+     "jahr": 2
+    },
+    {
+     "name": "Treppen",
+     "original": "Lernfeld 7: Konstruieren von Treppen",
+     "jahr": 2
+    },
+    {
+     "name": "Decken",
+     "original": "Lernfeld 8: Planen einer Geschossdecke",
+     "jahr": 2
+    },
+    {
+     "name": "Dachtragwerk",
+     "original": "Lernfeld 9: Entwerfen eines Dachtragwerkes",
+     "jahr": 2
+    },
+    {
+     "name": "Bauantrag",
+     "original": "Lernfeld 10: Erstellen eines Bauantrages",
+     "jahr": 3
+    },
+    {
+     "name": "Außenwand",
+     "original": "Lernfeld 11: Entwickeln einer Außenwand",
+     "jahr": 3
+    },
+    {
+     "name": "Hallen",
+     "original": "Lernfeld 12: Planen einer Halle",
+     "jahr": 3
+    },
+    {
+     "name": "Dachaufbau",
+     "original": "Lernfeld 13: Konstruieren eines Dachaufbaues",
+     "jahr": 3
+    },
+    {
+     "name": "Innenausbau",
+     "original": "Lernfeld 14: Ausbauen eines Geschosses",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "FGG1V",
+   "name": "Berufliches Gymnasium Gesundheit und Soziales",
+   "faecher": [
+    {
+     "name": "Gesundheit/Pflege",
+     "original": "Gesundheit/Pflege (Profilfach)"
+    },
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Spanisch",
+     "original": "Spanisch (optional)"
+    },
+    {
+     "name": "Geschichte"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Religion"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Biologie"
+    },
+    {
+     "name": "BWL/VWL",
+     "original": "Betriebs-/Volkswirtschaft"
+    },
+    {
+     "name": "Informatik",
+     "original": "Berufliche Informatik"
+    },
+    {
+     "name": "Praxis",
+     "original": "Praxis (schwerpunktbezogen)"
+    }
+   ]
+  },
+  {
+   "id": "FGT1V",
+   "name": "Berufliches Gymnasium Technik",
+   "faecher": [
+    {
+     "name": "Technik",
+     "original": "Technik (Profilfach)"
+    },
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Spanisch",
+     "original": "Spanisch (optional)"
+    },
+    {
+     "name": "Geschichte"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Religion"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Naturwissenschaften",
+     "original": "Naturwissenschaft"
+    },
+    {
+     "name": "BWL/VWL",
+     "original": "Betriebs-/Volkswirtschaft"
+    },
+    {
+     "name": "Informatik",
+     "original": "Informationsverarbeitung"
+    },
+    {
+     "name": "Praxis"
+    }
+   ]
+  },
+  {
+   "id": "FGW1V",
+   "name": "Berufliches Gymnasium Wirtschaft",
+   "faecher": [
+    {
+     "name": "BRC",
+     "original": "BRC (Profilfach)"
+    },
+    {
+     "name": "VWL",
+     "original": "Volkswirtschaft"
+    },
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Spanisch",
+     "original": "Spanisch (optional)"
+    },
+    {
+     "name": "Geschichte"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Religion"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Naturwissenschaften",
+     "original": "Naturwissenschaft"
+    },
+    {
+     "name": "Informatik",
+     "original": "Informationsverarbeitung"
+    },
+    {
+     "name": "Praxis"
+    }
+   ]
+  },
+  {
+   "id": "BIVV1",
+   "name": "Berufseinstiegsschule Sprache und Integration",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch als Zweitsprache"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik (Grundlagen)"
+    },
+    {
+     "name": "Politik",
+     "original": "Politik (Einführung in die Kultur und Lebenswelt)"
+    },
+    {
+     "name": "Praxis",
+     "original": "Praxis (Einführung in das Berufs- und Arbeitsleben)"
+    }
+   ]
+  },
+  {
+   "id": "BITV1",
+   "name": "Berufseinstiegsschule Technik Klasse 1",
+   "faecher": [
+    {
+     "name": "Metalltechnik"
+    },
+    {
+     "name": "Bautechnik"
+    },
+    {
+     "name": "Holztechnik"
+    }
+   ]
+  },
+  {
+   "id": "BITE2",
+   "name": "Berufseinstiegsschule Technik Klasse 2",
+   "faecher": [
+    {
+     "name": "Metalltechnik"
+    },
+    {
+     "name": "Bautechnik"
+    },
+    {
+     "name": "Holztechnik"
+    }
+   ]
+  },
+  {
+   "id": "B1MAM1",
+   "name": "BFS dual Anlagenmechanik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Bauelemente mit handgeführten Werkzeugen fertigen"
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Bauelemente mit Maschinen fertigen"
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 3: Baugruppen herstellen und montieren"
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Technische Systeme instand halten"
+    }
+   ]
+  },
+  {
+   "id": "B1B1",
+   "name": "BFS dual Bautechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    }
+   ]
+  },
+  {
+   "id": "B1EEG",
+   "name": "BFS dual Elektrotechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Elektro-Grundlagen",
+     "original": "Lernfeld 1: Elektrotechnische Systeme analysieren, Funktionen prüfen und Fehler beheben"
+    },
+    {
+     "name": "Installation",
+     "original": "Lernfeld 2: Elektrische Systeme planen und installieren"
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "Lernfeld 3: Steuerungen und Regelungen analysieren und realisieren"
+    },
+    {
+     "name": "IT-Systeme",
+     "original": "Lernfeld 4: Informationssysteme bereitstellen"
+    }
+   ]
+  },
+  {
+   "id": "B1R1",
+   "name": "BFS dual Fahrzeugtechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Wartung",
+     "original": "Lernfeld 1: Fahrzeuge und Systeme nach Vorgaben warten und inspizieren"
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 2: Einfache Baugruppen und Systeme prüfen, demontieren, austauschen und montieren"
+    },
+    {
+     "name": "Fehlersuche",
+     "original": "Lernfeld 3: Funktionsstörungen identifizieren und beseitigen"
+    },
+    {
+     "name": "Umrüsten",
+     "original": "Lernfeld 4: Umrüstarbeiten nach Kundenwünschen durchführen"
+    }
+   ]
+  },
+  {
+   "id": "B1F1",
+   "name": "BFS dual Farbtechnik und Raumgestaltung",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    }
+   ]
+  },
+  {
+   "id": "B1SDG1",
+   "name": "BFS dual Gesundheit",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Gesundheitswesen",
+     "original": "Im Beruf und Gesundheitswesen orientieren"
+    },
+    {
+     "name": "Patientenempfang",
+     "original": "Patienten empfangen und begleiten"
+    },
+    {
+     "name": "Hygiene",
+     "original": "Praxishygiene und Schutz vor Infektionskrankheiten organisieren"
+    },
+    {
+     "name": "Bewegungsapparat",
+     "original": "Diagnostik und Therapie von Erkrankungen des Bewegungsapparates assistieren"
+    },
+    {
+     "name": "Notfälle",
+     "original": "Zwischenfällen vorbeugen und in Notfallsituationen Hilfe leisten"
+    },
+    {
+     "name": "Verdauung",
+     "original": "Patienten bei diagnostischen und therapeutischen Maßnahmen der Erkrankungen des Verdauungssystems begleiten"
+    },
+    {
+     "name": "Urogenitalsystem",
+     "original": "Patienten bei diagnostischen und therapeutischen Maßnahmen der Erkrankungen des Urogenitaltraktes begleiten"
+    },
+    {
+     "name": "Kariestherapie",
+     "original": "Patienten bei Kariestherapie begleiten"
+    },
+    {
+     "name": "Endodontie",
+     "original": "Patienten bei endodontischen Behandlungen begleiten"
+    },
+    {
+     "name": "Haarpflege",
+     "original": "Haare und Kopfhaut pflegen"
+    },
+    {
+     "name": "Frisurenberatung",
+     "original": "Frisuren empfehlen"
+    },
+    {
+     "name": "Frisuren",
+     "original": "Frisuren erstellen"
+    }
+   ]
+  },
+  {
+   "id": "B1H1",
+   "name": "BFS dual Holztechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Holz-Grundlagen",
+     "original": "Lernfeld 1: Einfache Produkte aus Holz herstellen"
+    },
+    {
+     "name": "Holzwerkstoffe",
+     "original": "Lernfeld 2: Zusammengesetzte Produkte aus Holz und Holzwerkstoffen"
+    },
+    {
+     "name": "Werkstoffe",
+     "original": "Lernfeld 3: Produkte aus unterschiedlichen Werkstoffen herstellen"
+    },
+    {
+     "name": "Kleinmöbel",
+     "original": "Lernfeld 4: Kleinmöbel herstellen"
+    }
+   ]
+  },
+  {
+   "id": "B1MIM1",
+   "name": "BFS dual Industriemechanik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen"
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen"
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen"
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme"
+    }
+   ]
+  },
+  {
+   "id": "B1MKM1",
+   "name": "BFS dual Konstruktionstechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen"
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen"
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen"
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme"
+    }
+   ]
+  },
+  {
+   "id": "B1EMA",
+   "name": "BFS dual Mechatronik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Mechatronische Systeme",
+     "original": "Lernfeld 1: Analysieren von Funktionszusammenhängen in mechatronischen Systemen"
+    },
+    {
+     "name": "Mechanik",
+     "original": "Lernfeld 2: Herstellen mechanischer Teilsysteme"
+    },
+    {
+     "name": "Elektroinstallation",
+     "original": "Lernfeld 3: Installieren elektrischer Betriebsmittel unter Beachtung sicherheitstechnischer Aspekte"
+    },
+    {
+     "name": "Elektronik",
+     "original": "Lernfeld 4: Untersuchen der Energie- und Informationsflüsse in elektrischen Baugruppen"
+    },
+    {
+     "name": "Informatik",
+     "original": "Lernfeld 5: Kommunizieren mit Hilfe von Datenverarbeitungssystemen"
+    }
+   ]
+  },
+  {
+   "id": "B1WDW1",
+   "name": "BFS dual Wirtschaft",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Praxis",
+     "original": "Berufsbezogener Lernbereich Praxis"
+    },
+    {
+     "name": "Coaching",
+     "original": "Beratung und Coaching im beruflichen Kontext"
+    },
+    {
+     "name": "Berufsorientierung",
+     "original": "Eine berufliche Perspektive entwickeln"
+    },
+    {
+     "name": "Arbeitsplatz",
+     "original": "Den Arbeitsplatz gestalten"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik im beruflichen Kontext"
+    }
+   ]
+  },
+  {
+   "id": "BSWKE",
+   "name": "Einzelhandelskaufleute, Verkäufer/innen",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Niederländisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Unternehmen",
+     "original": "Lernfeld 1: Das Einzelhandelsunternehmen repräsentieren"
+    },
+    {
+     "name": "Verkauf",
+     "original": "Lernfeld 2: Verkaufsgespräche kundenorientiert führen"
+    },
+    {
+     "name": "Kasse",
+     "original": "Lernfeld 3: Kunden im Servicebereich Kasse betreuen"
+    },
+    {
+     "name": "Warenpräsentation",
+     "original": "Lernfeld 4: Waren präsentieren"
+    },
+    {
+     "name": "Werbung",
+     "original": "Lernfeld 5: Werben und den Verkauf fördern"
+    },
+    {
+     "name": "Einkauf",
+     "original": "Lernfeld 6: Waren beschaffen"
+    },
+    {
+     "name": "Lager",
+     "original": "Lernfeld 7: Waren annehmen, lagern und pflegen"
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Lernfeld 8: Geschäftsprozesse erfassen und kontrollieren"
+    },
+    {
+     "name": "Preise",
+     "original": "Lernfeld 9: Preispolitische Maßnahmen vorbereiten und durchführen"
+    },
+    {
+     "name": "Besondere Verkäufe",
+     "original": "Lernfeld 10: Besondere Verkaufssituationen bewältigen"
+    },
+    {
+     "name": "Controlling",
+     "original": "Lernfeld 11: Geschäftsprozesse erfolgsorientiert steuern"
+    },
+    {
+     "name": "Marketing",
+     "original": "Lernfeld 12: Mit Marketingkonzepten Kunden gewinnen und binden"
+    },
+    {
+     "name": "Personal",
+     "original": "Lernfeld 13: Personaleinsatz planen und Mitarbeiter führen"
+    },
+    {
+     "name": "Unternehmensführung",
+     "original": "Lernfeld 14: Ein Einzelhandelsunternehmen leiten und entwickeln"
+    }
+   ]
+  },
+  {
+   "id": "BSEEG",
+   "name": "Elektroniker/in Energie- und Gebäudetechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Elektro-Grundlagen",
+     "original": "Lernfeld 1: Elektrotechnische Systeme analysieren, Funktionen prüfen und Fehler beheben",
+     "jahr": 1
+    },
+    {
+     "name": "Installation",
+     "original": "Lernfeld 2: Elektrische Systeme planen und installieren",
+     "jahr": 1
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "Lernfeld 3: Steuerungen und Regelungen analysieren und realisieren",
+     "jahr": 1
+    },
+    {
+     "name": "IT-Systeme",
+     "original": "Lernfeld 4: Informationstechnische Systeme bereitstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Energieversorgung",
+     "original": "Lernfeld 5: Elektroenergieversorgung und Sicherheit von Anlagen und Geräten konzipieren",
+     "jahr": 2
+    },
+    {
+     "name": "Messen & Prüfen",
+     "original": "Lernfeld 6: Elektrotechnische Systeme analysieren und prüfen",
+     "jahr": 2
+    },
+    {
+     "name": "SPS",
+     "original": "Lernfeld 7: Steuerungen und Regelungen für Systeme programmieren und realisieren",
+     "jahr": 2
+    },
+    {
+     "name": "Energiewandlung",
+     "original": "Lernfeld 8: Energiewandlungssysteme auswählen und integrieren",
+     "jahr": 2
+    },
+    {
+     "name": "Gebäudekommunikation",
+     "original": "Lernfeld 9: Kommunikation von Systemen in Wohn- und Zweckbauten planen und realisieren",
+     "jahr": 3
+    },
+    {
+     "name": "Haustechnik",
+     "original": "Lernfeld 10: Elektrische Geräte und Anlagen der Haustechnik planen, in Betrieb nehmen und übergeben",
+     "jahr": 3
+    },
+    {
+     "name": "Energietechnik",
+     "original": "Lernfeld 11: Energietechnische Systeme errichten, in Betrieb nehmen und instand halten",
+     "jahr": 3
+    },
+    {
+     "name": "Anlagenplanung",
+     "original": "Lernfeld 12: Energie- und gebäudetechnische Anlagen planen und realisieren",
+     "jahr": 4
+    },
+    {
+     "name": "Anlagen anpassen",
+     "original": "Lernfeld 13: Energie- und gebäudetechnische Systeme in Stand anpassen und dokumentieren",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSEBT",
+   "name": "Elektroniker/in für Betriebstechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Elektro-Grundlagen",
+     "original": "Lernfeld 1: Elektrotechnische Systeme analysieren und Funktionen prüfen",
+     "jahr": 1
+    },
+    {
+     "name": "Installation",
+     "original": "Lernfeld 2: Elektrische Installationen planen und ausführen",
+     "jahr": 1
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "Lernfeld 3: Steuerungen analysieren und anpassen",
+     "jahr": 1
+    },
+    {
+     "name": "IT-Systeme",
+     "original": "Lernfeld 4: Informationstechnische Systeme bereitstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Energieversorgung",
+     "original": "Lernfeld 5: Elektroenergieversorgung und Sicherheit von Betriebsmitteln gewährleisten",
+     "jahr": 2
+    },
+    {
+     "name": "Messen & Prüfen",
+     "original": "Lernfeld 6: Geräte und Baugruppen in Anlagen analysieren und prüfen",
+     "jahr": 2
+    },
+    {
+     "name": "SPS",
+     "original": "Lernfeld 7: Steuerungen für Anlagen programmieren und realisieren",
+     "jahr": 2
+    },
+    {
+     "name": "Gebäudetechnik",
+     "original": "Lernfeld 9: Gebäudetechnische Anlagen ausführen und in Betrieb nehmen",
+     "jahr": 3
+    },
+    {
+     "name": "Energietechnik",
+     "original": "Lernfeld 10: Energietechnische Anlagen errichten in Stand halten",
+     "jahr": 3
+    },
+    {
+     "name": "Automatisierung",
+     "original": "Lernfeld 11: Automatisierte Anlagen in Betrieb nehmen und in Stand halten",
+     "jahr": 3
+    },
+    {
+     "name": "Anlagenplanung",
+     "original": "Lernfeld 12: Elektrotechnische Anlagen planen und realisieren",
+     "jahr": 4
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 13: Elektrotechnische Anlagen in Stand halten und ändern",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "FOVVGE1T",
+   "name": "Fachoberschule Gestaltung Klasse 11",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Gestaltung",
+     "original": "Grundlagen der Gestaltung (Typografie, Farbtheorie sowie Kunst- und Designgeschichte)"
+    }
+   ]
+  },
+  {
+   "id": "FOVGE2V",
+   "name": "Fachoberschule Gestaltung Klasse 12",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Naturwissenschaften",
+     "original": "Naturwissenschaft"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Gestaltungselemente",
+     "original": "12.1 Mit Gestaltungselementen experimentieren"
+    },
+    {
+     "name": "Gestaltung planen",
+     "original": "12.2 Gestalterische Prozesse planen"
+    },
+    {
+     "name": "Gestaltung umsetzen",
+     "original": "12.3 Gestalterische Prozesse realisieren"
+    },
+    {
+     "name": "Präsentation",
+     "original": "12.4 Gestaltungsprodukte präsentieren"
+    },
+    {
+     "name": "EDV",
+     "original": "12.5 EDV berufsbezogen nutzen"
+    }
+   ]
+  },
+  {
+   "id": "FOT11T",
+   "name": "Fachoberschule Technik Klasse 11",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "Technik",
+     "original": "Grundlagen technischer Prozesse und Systeme"
+    }
+   ]
+  },
+  {
+   "id": "FOTSS2V",
+   "name": "Fachoberschule Technik Klasse 12",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Naturwissenschaften",
+     "original": "Naturwissenschaft"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Systemanalyse",
+     "original": "12.1 Komplexe technische Systeme analysieren"
+    },
+    {
+     "name": "Konstruktion",
+     "original": "12.2 Technische Systeme entwerfen"
+    },
+    {
+     "name": "Umsetzung",
+     "original": "12.3 Planungen realisieren"
+    },
+    {
+     "name": "Optimierung",
+     "original": "12.4 Technische Systeme optimieren"
+    },
+    {
+     "name": "Produktion",
+     "original": "12.5 Produktionsprozesse wirtschaftlich gestalten"
+    },
+    {
+     "name": "Projekt",
+     "original": "12.6 Ein technisches Projekt planen, durchführen, dokumentieren und evaluieren"
+    }
+   ]
+  },
+  {
+   "id": "FOW1T",
+   "name": "Fachoberschule Wirtschaft Klasse 11",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Fremdsprache/Kommunikation"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Religion",
+     "original": "Religion/WuN"
+    },
+    {
+     "name": "BWL",
+     "original": "Unternehmensstrukturen, Werte und Wertströme"
+    }
+   ]
+  },
+  {
+   "id": "FOW2V",
+   "name": "Fachoberschule Wirtschaft Klasse 12",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Naturwissenschaften",
+     "original": "Naturwissenschaft"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Projekte",
+     "original": "12.1 Projekte planen, durchführen und auswerten"
+    },
+    {
+     "name": "Marketing",
+     "original": "12.2 Marktorientierte Absatzentscheidungen unter Einsatz kaufmännischer Steuerungsinstrumente treffen"
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "12.3 Betriebliche Leistungen kundenorientiert erstellen und dokumentieren"
+    },
+    {
+     "name": "Wirtschaftspolitik",
+     "original": "12.4 Ergebnisse wirtschaftspolitischer Entscheidungsprozesse nationaler und internationaler Akteure beurteilen"
+    },
+    {
+     "name": "Datenbanken & Excel",
+     "original": "12.5 Datenbankmanagementsysteme und Tabellenkalkulationsprogramme anwenden"
+    }
+   ]
+  },
+  {
+   "id": "F2WBB",
+   "name": "Fachschule Betriebswirtschaft",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch / Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Englisch / Kommunikation"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik / Naturwissenschaft"
+    },
+    {
+     "name": "Naturwissenschaften",
+     "original": "Mathematik / Naturwissenschaft"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Unternehmen",
+     "original": "Modul 1: Das Unternehmen im systemischen Kontext"
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Modul 2: Betriebliche Werteströme beurteilen"
+    },
+    {
+     "name": "Wirtschaftsrecht",
+     "original": "Modul 3: Wirtschaftsrechtliche Sachverhalte prüfen"
+    },
+    {
+     "name": "VWL",
+     "original": "Modul 4: Mikro- und Makroökonomie"
+    },
+    {
+     "name": "Personal",
+     "original": "Modul 5: Personalwirtschaft"
+    },
+    {
+     "name": "Informatik",
+     "original": "Modul 6: Berufliche Informatik"
+    },
+    {
+     "name": "Beschaffung & Produktion",
+     "original": "Modul 7: Beschaffungs- und Leistungserstellung"
+    },
+    {
+     "name": "KLR",
+     "original": "Modul 8: Kosten- und Leistungsrechnung"
+    },
+    {
+     "name": "Marketing",
+     "original": "Modul 9: Marketing"
+    },
+    {
+     "name": "Finanzierung",
+     "original": "Modul 10: Investition und Finanzierung"
+    },
+    {
+     "name": "Gründung",
+     "original": "Modul 11: Unternehmerische Selbstständigkeit"
+    },
+    {
+     "name": "Wahlangebot",
+     "original": "Modul 12: Optionale Lernangebote"
+    }
+   ]
+  },
+  {
+   "id": "F2ETK1T",
+   "name": "Fachschule Elektrotechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch / Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Englisch / Kommunikation"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Naturwissenschaften"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Projektarbeit",
+     "original": "Projekte planen, realisieren und auswerten"
+    },
+    {
+     "name": "Technik erweitern",
+     "original": "Technische Lösungen erweitern"
+    },
+    {
+     "name": "Technik entwickeln",
+     "original": "Technische Lösungen entwickeln"
+    },
+    {
+     "name": "Optimierung",
+     "original": "Technische Lösungen oder Prozesse optimieren"
+    },
+    {
+     "name": "Produktion",
+     "original": "Produktionsprozesse planen und steuern"
+    },
+    {
+     "name": "Führung",
+     "original": "Führungsaufgaben und Personalverantwortung übernehmen"
+    },
+    {
+     "name": "Qualität",
+     "original": "Qualität prüfen und verbessern"
+    },
+    {
+     "name": "BWL & Nachhaltigkeit",
+     "original": "Ökonomisch und nachhaltig handeln"
+    }
+   ]
+  },
+  {
+   "id": "F2MAK1T",
+   "name": "Fachschule Maschinentechnik",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch / Kommunikation"
+    },
+    {
+     "name": "Englisch",
+     "original": "Englisch / Kommunikation"
+    },
+    {
+     "name": "Mathe",
+     "original": "Mathematik"
+    },
+    {
+     "name": "Naturwissenschaften"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Projektarbeit",
+     "original": "Modul 1: Projekte planen, realisieren und auswerten"
+    },
+    {
+     "name": "Technik erweitern",
+     "original": "Modul 2: Technische Lösungen erweitern"
+    },
+    {
+     "name": "Technik entwickeln",
+     "original": "Modul 3: Technische Lösungen entwickeln"
+    },
+    {
+     "name": "Optimierung",
+     "original": "Modul 4: Technische Lösungen oder Prozesse optimieren"
+    },
+    {
+     "name": "Produktion",
+     "original": "Modul 5: Produktionsprozesse planen und steuern"
+    },
+    {
+     "name": "Führung",
+     "original": "Modul 6: Führungsaufgaben und Personalverantwortung übernehmen"
+    },
+    {
+     "name": "Qualität",
+     "original": "Modul 7: Qualität prüfen und verbessern"
+    },
+    {
+     "name": "BWL & Nachhaltigkeit",
+     "original": "Modul 8: Ökonomisch und nachhaltig handeln"
+    }
+   ]
+  },
+  {
+   "id": "BSFFK",
+   "name": "Fahrzeuglackierer/in",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Metall vorbereiten",
+     "original": "Lernfeld 1: Metallische Untergründe bearbeiten",
+     "jahr": 1
+    },
+    {
+     "name": "Kunststoff vorbereiten",
+     "original": "Lernfeld 2: Nichtmetallische Untergründe bearbeiten",
+     "jahr": 1
+    },
+    {
+     "name": "Oberflächen",
+     "original": "Lernfeld 3: Oberflächen und Objekte herstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Gestaltung",
+     "original": "Lernfeld 4: Oberflächen gestalten",
+     "jahr": 1
+    },
+    {
+     "name": "Erstlackierung",
+     "original": "Lernfeld 5: Erstbeschichtungen ausführen",
+     "jahr": 2
+    },
+    {
+     "name": "Instandsetzung",
+     "original": "Lernfeld 6: Instandsetzungsmaßnahmen durchführen",
+     "jahr": 2
+    },
+    {
+     "name": "Reparaturlackierung",
+     "original": "Lernfeld 7: Reparaturlackierungen ausführen",
+     "jahr": 2
+    },
+    {
+     "name": "Objektgestaltung",
+     "original": "Lernfeld 8: Objekte gestalten",
+     "jahr": 2
+    },
+    {
+     "name": "Lackiertechnik",
+     "original": "Lernfeld 9: Lackierverfahren anwenden",
+     "jahr": 3
+    },
+    {
+     "name": "Effektlackierung",
+     "original": "Lernfeld 10: Design- und Effektlackierungen ausführen",
+     "jahr": 3
+    },
+    {
+     "name": "Aufbereitung",
+     "original": "Lernfeld 11: Oberflächen aufbereiten",
+     "jahr": 3
+    },
+    {
+     "name": "Werbetechnik",
+     "original": "Lernfeld 12: Mobile Werbeträger gestalten",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSMFB",
+   "name": "Feinwerkmechaniker/in",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch / Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik",
+     "original": "Politik (inkl. Wirtschaft und Sozialkunde)"
+    },
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen",
+     "jahr": 1
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen",
+     "jahr": 1
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme",
+     "jahr": 1
+    },
+    {
+     "name": "Drehen & Fräsen",
+     "original": "Lernfeld 5: Herstellen von Dreh- und Frästeilen",
+     "jahr": 2
+    },
+    {
+     "name": "CNC",
+     "original": "Lernfeld 6: Programmieren und Fertigen auf numerisch gesteuerten Werkzeugmaschinen",
+     "jahr": 2
+    },
+    {
+     "name": "Teilsysteme",
+     "original": "Lernfeld 7: Herstellen technischer Teilsysteme",
+     "jahr": 2
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "Lernfeld 8: Planen und in Betrieb nehmen steuerungstechnischer Systeme",
+     "jahr": 2
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 9: Instandhalten von Funktionseinheiten",
+     "jahr": 2
+    },
+    {
+     "name": "Feinbearbeitung",
+     "original": "Lernfeld 10: Feinbearbeiten von Flächen",
+     "jahr": 3
+    },
+    {
+     "name": "Kunststoff",
+     "original": "Lernfeld 11: Herstellen von Bauteilen und Baugruppen aus Kunststoff",
+     "jahr": 3
+    },
+    {
+     "name": "CAD/CAM",
+     "original": "Lernfeld 12: Planen und Organisieren rechnergestützter Fertigung",
+     "jahr": 3
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 13: Instandhalten technischer Systeme",
+     "jahr": 3
+    },
+    {
+     "name": "Schweißen",
+     "original": "Lernfeld 14a: Fertigen von Schweißkonstruktionen",
+     "jahr": 3
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 15a: Montieren, Demontieren und in Betrieb nehmen technischer Systeme",
+     "jahr": 3
+    },
+    {
+     "name": "Automatisierung",
+     "original": "Lernfeld 16a: Programmieren automatisierter Systeme und Anlagen",
+     "jahr": 3
+    },
+    {
+     "name": "Feinmechanik",
+     "original": "Lernfeld 14b: Herstellen von feinmechanischen Systemen",
+     "jahr": 3
+    },
+    {
+     "name": "Abtragen",
+     "original": "Lernfeld 14c: Herstellen von Werkstücken durch Abtragen",
+     "jahr": 3
+    },
+    {
+     "name": "Stanztechnik",
+     "original": "Lernfeld 15c: Herstellen von Werkzeugen der Stanztechnik",
+     "jahr": 3
+    },
+    {
+     "name": "Formentechnik",
+     "original": "Lernfeld 16c: Herstellen von Werkzeugen der Formentechnik",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSKFR",
+   "name": "Friseur/in",
+   "faecher": [
+    {
+     "name": "Ausbildung",
+     "original": "Lernfeld 1: In Ausbildung und Beruf orientieren",
+     "jahr": 1
+    },
+    {
+     "name": "Kundenbetreuung",
+     "original": "Lernfeld 2: Kunden empfangen und betreuen",
+     "jahr": 1
+    },
+    {
+     "name": "Haarpflege",
+     "original": "Lernfeld 3: Haare und Kopfhaut pflegen",
+     "jahr": 1
+    },
+    {
+     "name": "Frisurenberatung",
+     "original": "Lernfeld 4: Frisuren empfehlen",
+     "jahr": 1
+    },
+    {
+     "name": "Haare schneiden",
+     "original": "Lernfeld 5: Haare schneiden",
+     "jahr": 2
+    },
+    {
+     "name": "Frisuren",
+     "original": "Lernfeld 6: Frisuren erstellen",
+     "jahr": 2
+    },
+    {
+     "name": "Dauerwelle",
+     "original": "Lernfeld 7: Haare dauerhaft umformen",
+     "jahr": 2
+    },
+    {
+     "name": "Tönen",
+     "original": "Lernfeld 8: Haare tönen",
+     "jahr": 2
+    },
+    {
+     "name": "Färben",
+     "original": "Lernfeld 9: Haare färben und blondieren",
+     "jahr": 3
+    },
+    {
+     "name": "Nägel",
+     "original": "Lernfeld 10: Hände und Nägel pflegen und gestalten",
+     "jahr": 3
+    },
+    {
+     "name": "Make-up",
+     "original": "Lernfeld 11: Haut dekorativ gestalten",
+     "jahr": 3
+    },
+    {
+     "name": "Betriebsprozesse",
+     "original": "Lernfeld 12: Betriebliche Prozesse mitgestalten",
+     "jahr": 3
+    },
+    {
+     "name": "Komplexe Dienstleistungen",
+     "original": "Lernfeld 13: Komplexe Friseurdienstleistungen durchführen",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSWIK",
+   "name": "Industriekaufleute",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Wirtschaftsprozesse",
+     "original": "Grundlagen und Prozesse des Wirtschaftens"
+    },
+    {
+     "name": "Geschäftsprozesse",
+     "original": "Lernfeld 2: Marktorientierte Geschäftsprozesse eines Industriebetriebes erfassen",
+     "jahr": 1
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Lernfeld 3: Buchführung/Werteströme und Werte erfassen und dokumentieren",
+     "jahr": 1
+    },
+    {
+     "name": "KLR",
+     "original": "Lernfeld 4: Kosten- und Leistunsrechnung/Wertschöpfungsprozesse analysieren",
+     "jahr": 1
+    },
+    {
+     "name": "Produktion",
+     "original": "Lernfeld 5: Leistungserstellungsprozesse planen, steuern und kontrollieren",
+     "jahr": 2
+    },
+    {
+     "name": "Beschaffung",
+     "original": "Lernfeld 6: Beschaffungsprozesse planen, steuern und kontrollieren",
+     "jahr": 2
+    },
+    {
+     "name": "Personal",
+     "original": "Lernfeld 7: Personalprozesse planen, steuern und kontrollieren",
+     "jahr": 2
+    },
+    {
+     "name": "Jahresabschluss",
+     "original": "Lernfeld 8: Jahresabschluss analysieren und bewerten",
+     "jahr": 2
+    },
+    {
+     "name": "Weltwirtschaft",
+     "original": "Lernfeld 9: Das Unternehmen im gesamt- und weltwirtschaftlichen Zusammenhang einordnen",
+     "jahr": 3
+    },
+    {
+     "name": "Absatz",
+     "original": "Lernfeld 10: Absatzprozesse planen, steuern und kontrollieren",
+     "jahr": 3
+    },
+    {
+     "name": "Finanzierung",
+     "original": "Lernfeld 11: Investitions- und Finanzierungsprozesse planen",
+     "jahr": 3
+    },
+    {
+     "name": "Wirtschaftspolitik",
+     "original": "Lernfeld 12a: Konjunktur- und Wirtschaftspolitik",
+     "jahr": 3
+    },
+    {
+     "name": "Unternehmensstrategie",
+     "original": "Lernfeld 12b: Unternehmensstrategien und Unternehmensprojekte",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSMIN",
+   "name": "Industriemechaniker/in",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen",
+     "jahr": 1
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen",
+     "jahr": 1
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme",
+     "jahr": 1
+    },
+    {
+     "name": "Zerspanung",
+     "original": "Lernfeld 5: Fertigen von Einzelteilen mit Werkzeugmaschinen",
+     "jahr": 2
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "Lernfeld 6: Installieren und Inbetriebnehmen steuerungstechnischer Systeme",
+     "jahr": 2
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 7: Montieren von technischen Teilsystemen",
+     "jahr": 2
+    },
+    {
+     "name": "CNC",
+     "original": "Lernfeld 8: Fertigen auf numerisch gesteuerten Werkzeugmaschinen",
+     "jahr": 2
+    },
+    {
+     "name": "Instandsetzung",
+     "original": "Lernfeld 9: Instandsetzen von technischen Systemen",
+     "jahr": 2
+    },
+    {
+     "name": "Inbetriebnahme",
+     "original": "Lernfeld 10: Herstellen und Inbetriebnehmen von technischen Systemen",
+     "jahr": 3
+    },
+    {
+     "name": "Qualitätssicherung",
+     "original": "Lernfeld 11: Überwachen der Produkt- und Prozessqualität",
+     "jahr": 3
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 12: Instandhalten von technischen Systemen",
+     "jahr": 3
+    },
+    {
+     "name": "Automatisierung",
+     "original": "Lernfeld 13: Sicherstellen der Betriebsfähigkeit automatisierter Systeme",
+     "jahr": 3
+    },
+    {
+     "name": "Projekte",
+     "original": "Lernfeld 14: Planen und Realisieren technischer Systeme",
+     "jahr": 4
+    },
+    {
+     "name": "Optimierung",
+     "original": "Lernfeld 15: Optimieren von technischen Systemen",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "B7VTI1",
+   "name": "Informationstechnische Assistenten (ITA)",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Sport",
+     "jahr": 2
+    },
+    {
+     "name": "Technische Doku",
+     "original": "LF 1: Technische Dokumente erstellen und verwalten",
+     "jahr": 1
+    },
+    {
+     "name": "Mikrocontroller",
+     "original": "LF 2: Rechner in technische Prozesse einbinden",
+     "jahr": 1
+    },
+    {
+     "name": "PC-Technik",
+     "original": "LF 3: PC‐Systeme planen, einrichten und administrieren",
+     "jahr": 1
+    },
+    {
+     "name": "Datenbanken",
+     "original": "LF 4: Datenbanken planen, erstellen und pflegen",
+     "jahr": 1
+    },
+    {
+     "name": "Netzwerktechnik",
+     "original": "LF 5: Rechnernetze nach Vorgaben einrichten",
+     "jahr": 2
+    },
+    {
+     "name": "Programmieren",
+     "original": "LF 6: Software für technische Anwendungen entwickeln",
+     "jahr": 2
+    },
+    {
+     "name": "Elektrotechnik",
+     "original": "LF 7: Energieversorgung für informationstechnische Systeme sicherstellen",
+     "jahr": 2
+    },
+    {
+     "name": "Projektarbeit",
+     "original": "LF 8: Projekte planen, durchführen und auswerten",
+     "jahr": 2
+    },
+    {
+     "name": "Mathe",
+     "original": "Ergänzungsbildungsgang zum Erwerb der Fachhochschulreife: Mathematik"
+    },
+    {
+     "name": "Physik",
+     "original": "Ergänzungsbildungsgang zum Erwerb der Fachhochschulreife: Physik"
+    }
+   ]
+  },
+  {
+   "id": "BSEF",
+   "name": "IT-Berufe (Fachinformatiker)",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Betrieb & Rolle",
+     "original": "Lernfeld 1: Das Unternehmen und die eigene Rolle im Betrieb beschreiben",
+     "jahr": 1
+    },
+    {
+     "name": "Arbeitsplätze",
+     "original": "Lernfeld 2: Arbeitsplätze nach Kundenwunsch ausstatten",
+     "jahr": 1
+    },
+    {
+     "name": "Netzwerke",
+     "original": "Lernfeld 3: Clients in Netzwerke einbinden",
+     "jahr": 1
+    },
+    {
+     "name": "IT-Sicherheit",
+     "original": "Lernfeld 4: Schutzbedarfsanalyse im eigenen Arbeitsbereich durchführen",
+     "jahr": 1
+    },
+    {
+     "name": "Programmieren",
+     "original": "Lernfeld 5: Software zur Verwaltung von Daten anpassen",
+     "jahr": 2
+    },
+    {
+     "name": "Service & Support",
+     "original": "Lernfeld 6: Serviceanfragen bearbeiten",
+     "jahr": 2
+    },
+    {
+     "name": "Cyber-physische Systeme",
+     "original": "Lernfeld 7: Cyber-physische Systeme ergänzen",
+     "jahr": 2
+    },
+    {
+     "name": "Datenbanken",
+     "original": "Lernfeld 8: Daten systemübergreifend bereitstellen",
+     "jahr": 2
+    },
+    {
+     "name": "Netzwerkdienste",
+     "original": "Lernfeld 9: Netzwerke und Dienste bereitstellen",
+     "jahr": 2
+    },
+    {
+     "name": "Oberflächen",
+     "original": "Lernfeld 10: Benutzerschnittstellen gestalten und entwickeln",
+     "jahr": 3
+    },
+    {
+     "name": "Anwendungsentwicklung",
+     "original": "Lernfeld 11: Funktionalität in Anwendungen realisieren",
+     "jahr": 3
+    },
+    {
+     "name": "Kundenprojekte",
+     "original": "Lernfeld 12: Kundenspezifische Anwendungsentwicklung durchführen",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSWKM",
+   "name": "Kaufleute für Büromanagement",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Betrieb & Rolle",
+     "original": "Lernfeld 1: Die eigene Rolle im Betrieb mitgestalten und den Betrieb präsentieren",
+     "jahr": 1
+    },
+    {
+     "name": "Büroorganisation",
+     "original": "Lernfeld 2: Büroprozesse gestalten und Arbeitsvorgänge organisieren",
+     "jahr": 1
+    },
+    {
+     "name": "Aufträge",
+     "original": "Lernfeld 3: Aufträge bearbeiten",
+     "jahr": 1
+    },
+    {
+     "name": "Beschaffung",
+     "original": "Lernfeld 4: Sachgüter und Dienstleitungen beschaffen und Verträge schließen",
+     "jahr": 1
+    },
+    {
+     "name": "Kundenbindung",
+     "original": "Lernfeld 5: Kunden akquirieren und binden",
+     "jahr": 2
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Lernfeld 6: Wertströme erfassen und beurteilen",
+     "jahr": 2
+    },
+    {
+     "name": "Kommunikation",
+     "original": "Lernfeld 7: Gesprächssituationen bewältigen",
+     "jahr": 2
+    },
+    {
+     "name": "Personal",
+     "original": "Lernfeld 8: Personalwirtschaftliche Aufgaben wahrnehmen",
+     "jahr": 2
+    },
+    {
+     "name": "Finanzierung",
+     "original": "Lernfeld 9: Liquidität sichern und Finanzierung vorbereiten",
+     "jahr": 3
+    },
+    {
+     "name": "Controlling",
+     "original": "Lernfeld 10: Wertschöpfungsprozesse erfolgsorientiert steuern",
+     "jahr": 3
+    },
+    {
+     "name": "Geschäftsprozesse",
+     "original": "Lernfeld 11: Geschäftsprozesse darstellen und optimieren",
+     "jahr": 3
+    },
+    {
+     "name": "Veranstaltungen",
+     "original": "Lernfeld 12: Veranstaltungen und Geschäftsreisen organisieren",
+     "jahr": 3
+    },
+    {
+     "name": "Projekt",
+     "original": "Lernfeld 13: Ein Projekt planen und durchführen",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSWGW",
+   "name": "Kaufleute im Gesundheitswesen",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Betrieb",
+     "original": "Lernfeld 1: Den Betrieb erkunden und darstellen"
+    },
+    {
+     "name": "Ausbildung",
+     "original": "Lernfeld 2: Die Berufsausbildung selbstverantwortlich mitgestalten"
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Lernfeld 3: Geschäftsprozesse erfassen und auswerten"
+    },
+    {
+     "name": "Marketing",
+     "original": "Lernfeld 4: Märkte analysieren und Marketinginstrumente anwenden"
+    },
+    {
+     "name": "Beschaffung",
+     "original": "Lernfeld 5: Dienstleistungen und Güter beschaffen und verwalten"
+    },
+    {
+     "name": "Dienstleistungen",
+     "original": "Lernfeld 6: Dienstleistungen anbieten"
+    },
+    {
+     "name": "Dokumentation",
+     "original": "Lernfeld 7: Dienstleistungen dokumentieren"
+    },
+    {
+     "name": "Abrechnung",
+     "original": "Lernfeld 8: Dienstleistungen abrechnen"
+    },
+    {
+     "name": "Controlling",
+     "original": "Lernfeld 9: Geschäftsprozesse erfolgsorientiert steuern"
+    },
+    {
+     "name": "Personal",
+     "original": "Lernfeld 10: Personalwirtschaftliche Aufgaben wahrnehmen"
+    },
+    {
+     "name": "Finanzierung",
+     "original": "Lernfeld 11: Investitionen finanzieren"
+    }
+   ]
+  },
+  {
+   "id": "BSWKG",
+   "name": "Kaufleute im Groß- und Außenhandelsmanagement",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Betrieb & Rolle",
+     "original": "Lernfeld 1: Das Unternehmen präsentieren und die eigene Rolle mitgestalten"
+    },
+    {
+     "name": "Aufträge",
+     "original": "Lernfeld 2: Aufträge kundenorientiert bearbeiten"
+    },
+    {
+     "name": "Beschaffung",
+     "original": "Lernfeld 3: Beschaffungsprozesse durchführen"
+    },
+    {
+     "name": "Rechnungswesen",
+     "original": "Lernfeld 4: Werteströme erfassen und dokumentieren"
+    },
+    {
+     "name": "Kaufverträge",
+     "original": "Lernfeld 5: Kaufverträge erfüllen"
+    },
+    {
+     "name": "Marketing",
+     "original": "Lernfeld 6: Ein Marketingskonzepet entwickeln"
+    },
+    {
+     "name": "Außenhandel",
+     "original": "Lernfeld 7: Außenhandelsgeschäfte anbahnen"
+    },
+    {
+     "name": "Bilanz & Auswertung",
+     "original": "Lernfeld 8: Werteströme auswerten"
+    },
+    {
+     "name": "Digitale Werkzeuge",
+     "original": "Lernfeld 9: Geschäftsprozesse mit digitalen Werkzeugen unterstützen"
+    },
+    {
+     "name": "KLR",
+     "original": "Lernfeld 10: Kosten- und Leistungsrechnung durchführen"
+    },
+    {
+     "name": "Lager",
+     "original": "Lernfeld 11: Waren lagern"
+    },
+    {
+     "name": "Logistik",
+     "original": "Lernfeld 12: Warentransporte abwicklen"
+    },
+    {
+     "name": "Projekt",
+     "original": "Lernfeld 13: Ein Projekt im Großhandel planen und durchführen"
+    }
+   ]
+  },
+  {
+   "id": "BSRMN",
+   "name": "Kfz-Mechatroniker/in Nutzfahrzeuge",
+   "faecher": [
+    {
+     "name": "Wartung",
+     "original": "Lernfeld 1: Fahrzeuge und Systeme nach Vorgaben warten und inspizieren",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 2: Einfache Baugruppen und Systeme prüfen, demontieren, austauschen und montieren",
+     "jahr": 1
+    },
+    {
+     "name": "Fehlersuche",
+     "original": "Lernfeld 3: Funktionsstörungen identifizieren und beseitigen",
+     "jahr": 1
+    },
+    {
+     "name": "Umrüsten",
+     "original": "Lernfeld 4: Umrüstarbeiten nach Kundenwünschen durchführen",
+     "jahr": 1
+    },
+    {
+     "name": "Inspektion",
+     "original": "Lernfeld 5: Inspektionen und Zusatzarbeiten durchführen",
+     "jahr": 2
+    },
+    {
+     "name": "Bordnetz",
+     "original": "Lernfeld 6: Funktionsstörungen an Bordnetz-, Ladestrom- und Startsystemen diagnostizieren und beheben",
+     "jahr": 2
+    },
+    {
+     "name": "Verschleißteile",
+     "original": "Lernfeld 7: Verschleißbehaftete Baugruppen und Systeme instand setzen",
+     "jahr": 2
+    },
+    {
+     "name": "Motormanagement",
+     "original": "Lernfeld 8: Mechatronische Systeme des Antriebsmanagements diagnostizieren",
+     "jahr": 2
+    },
+    {
+     "name": "Komfortsysteme",
+     "original": "Lernfeld 9: Serviceaufgaben an Komfort- und Sicherheitssystemen durchführen",
+     "jahr": 3
+    },
+    {
+     "name": "Fahrwerk & Bremsen",
+     "original": "Lernfeld 10: Schäden an Fahrwerks- und Bremssystemen instand setzen",
+     "jahr": 3
+    },
+    {
+     "name": "Vernetzte Systeme",
+     "original": "Lernfeld 11: Vernetzte Antriebs-, Komfort- und Sicherheitssysteme diagnostizieren und instand setzen",
+     "jahr": 3
+    },
+    {
+     "name": "Prüfungen & Abnahmen",
+     "original": "Lernfeld 12: Fahrzeuge für Sicherheitsprüfungen und Abnahmen vorbereiten",
+     "jahr": 4
+    },
+    {
+     "name": "Antrieb",
+     "original": "Lernfeld 13: Antriebskomponenten reparieren",
+     "jahr": 4
+    },
+    {
+     "name": "Nachrüsten",
+     "original": "Lernfeld 14: Systeme und Komponenten aus-, um- und nachrüsten",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSRMP",
+   "name": "Kfz-Mechatroniker/in Pkw",
+   "faecher": [
+    {
+     "name": "Wartung",
+     "original": "Lernfeld 1: Fahrzeuge und Systeme nach Vorgaben warten und inspizieren",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 2: Einfache Baugruppen und Systeme prüfen, demontieren, austauschen und montieren",
+     "jahr": 1
+    },
+    {
+     "name": "Fehlersuche",
+     "original": "Lernfeld 3: Funktionsstörungen identifizieren und beseitigen",
+     "jahr": 1
+    },
+    {
+     "name": "Umrüsten",
+     "original": "Lernfeld 4: Umrüstarbeiten nach Kundenwünschen durchführen",
+     "jahr": 1
+    },
+    {
+     "name": "Inspektion",
+     "original": "Lernfeld 5: Inspektionen und Zusatzarbeiten durchführen",
+     "jahr": 2
+    },
+    {
+     "name": "Bordnetz",
+     "original": "Lernfeld 6: Funktionsstörungen an Bordnetz-, Ladestrom- und Startsystemen diagnostizieren und beheben",
+     "jahr": 2
+    },
+    {
+     "name": "Verschleißteile",
+     "original": "Lernfeld 7: Verschleißbehaftete Baugruppen und Systeme instand setzen",
+     "jahr": 2
+    },
+    {
+     "name": "Motormanagement",
+     "original": "Lernfeld 8: Mechatronische Systeme des Antriebsmanagements diagnostizieren",
+     "jahr": 2
+    },
+    {
+     "name": "Komfortsysteme",
+     "original": "Lernfeld 9: Serviceaufgaben an Komfort- und Sicherheitssystemen durchführen",
+     "jahr": 3
+    },
+    {
+     "name": "Fahrwerk & Bremsen",
+     "original": "Lernfeld 10: Schäden an Fahrwerks- und Bremssystemen instand setzen",
+     "jahr": 3
+    },
+    {
+     "name": "Vernetzte Systeme",
+     "original": "Lernfeld 11: Vernetzte Antriebs-, Komfort- und Sicherheitssysteme diagnostizieren und instand setzen",
+     "jahr": 3
+    },
+    {
+     "name": "Prüfungen & Abnahmen",
+     "original": "Lernfeld 12: Fahrzeuge für Sicherheitsprüfungen und Abnahmen vorbereiten",
+     "jahr": 4
+    },
+    {
+     "name": "Antrieb",
+     "original": "Lernfeld 13: Antriebskomponenten reparieren",
+     "jahr": 4
+    },
+    {
+     "name": "Nachrüsten",
+     "original": "Lernfeld 14: Systeme und Komponenten aus-, um- und nachrüsten",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSMKM",
+   "name": "Konstruktionsmechaniker/in",
+   "faecher": [
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen",
+     "jahr": 1
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen",
+     "jahr": 1
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme",
+     "jahr": 1
+    },
+    {
+     "name": "Blech",
+     "original": "Lernfeld 5: Herstellen von Baugruppen aus Blechen",
+     "jahr": 2
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 6: Montieren und Demontieren von Baugruppen",
+     "jahr": 2
+    },
+    {
+     "name": "Umformen",
+     "original": "Lernfeld 7: Umformen von Profilen",
+     "jahr": 2
+    },
+    {
+     "name": "Profile",
+     "original": "Lernfeld 8: Herstellen von Baugruppen von Profilen",
+     "jahr": 2
+    },
+    {
+     "name": "Blechkonstruktionen",
+     "original": "Lernfeld 9: Herstellen von Konstruktionen aus Blechbauteilen",
+     "jahr": 3
+    },
+    {
+     "name": "Profilkonstruktionen",
+     "original": "Lernfeld 10: Herstellen von Konstruktionen aus Profilen",
+     "jahr": 3
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 11: Montieren und Demontieren von Metallkonstruktionen",
+     "jahr": 3
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 12: Instandhalten von Produkten der Konstruktionstechnik",
+     "jahr": 4
+    },
+    {
+     "name": "Fertigung",
+     "original": "Lernfeld 13: Herstellen von Produkten der Konstruktionstechnik",
+     "jahr": 4
+    },
+    {
+     "name": "Anpassen",
+     "original": "Lernfeld 14: Ändern und Anpassen von Produkten der Konstruktionstechnik",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSRLB",
+   "name": "Land- und Baumaschinenmechatroniker/in",
+   "faecher": [
+    {
+     "name": "Wartung",
+     "original": "LF 1: Warten und Pflegen von Fahrzeugen oder Systemen",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "LF 2: Demontieren, Instandsetzen und Montieren von fahrzeugtechnischen Baugruppen oder Systemen",
+     "jahr": 1
+    },
+    {
+     "name": "Elektrik",
+     "original": "LF 3: Prüfen und Instandsetzen elektrischer und elektronischer Systeme",
+     "jahr": 1
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "LF 4: Prüfen und Instandsetzen von Steuerungs- und Regelungssystemen",
+     "jahr": 1
+    },
+    {
+     "name": "Metallbearbeitung",
+     "original": "LF 5: Herstellen von Bauteilen für Maschinen, Geräte und Anlagen",
+     "jahr": 2
+    },
+    {
+     "name": "Motoren",
+     "original": "LF 6: Instandhalten von Verbrennungsmotoren",
+     "jahr": 2
+    },
+    {
+     "name": "Fahrzeugelektrik",
+     "original": "LF 7: Prüfen und Instandsetzen von fahrzeugelektrischen Systemen",
+     "jahr": 2
+    },
+    {
+     "name": "Hydraulik",
+     "original": "LF 8: Prüfen und Instandsetzen von hydraulischen Steuerungs- und Regelungssystemen",
+     "jahr": 2
+    },
+    {
+     "name": "Kraftübertragung",
+     "original": "LF 9: Prüfen und Instandsetzen von Kraftübertragungssystemen an Maschinen und Geräten",
+     "jahr": 3
+    },
+    {
+     "name": "Fahrwerke",
+     "original": "LF 10: Instandhalten von Fahrwerken an Maschinen und Geräten",
+     "jahr": 3
+    },
+    {
+     "name": "Komplexe Steuerungen",
+     "original": "LF 11: Prüfen und Instandsetzen von komplexen Steuerungs- und Regelungssystemen",
+     "jahr": 3
+    },
+    {
+     "name": "Maschinen instand halten",
+     "original": "LF 12: Instandhalten von Maschinen, Geräten und Anlagen",
+     "jahr": 4
+    },
+    {
+     "name": "Übergabe",
+     "original": "LF 13: In- und Außerbetriebnehmen und Übergeben von Maschinen, Geräten und Anlagen",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSFM",
+   "name": "Maler/in und Lackierer/in",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Beschichten",
+     "original": "Lernfeld 1: Oberflächen vorbereiten und beschichten",
+     "jahr": 1
+    },
+    {
+     "name": "Untergründe",
+     "original": "Lernfeld 2: Nichtmetallische Untergründe bearbeiten",
+     "jahr": 1
+    },
+    {
+     "name": "Metall",
+     "original": "Lernfeld 3: Metallische Untergründe bearbeiten",
+     "jahr": 1
+    },
+    {
+     "name": "Gestaltung",
+     "original": "Lernfeld 4: Oberflächen gestalten",
+     "jahr": 1
+    },
+    {
+     "name": "Renovieren",
+     "original": "Lernfeld 5: Überholungs- und Erneuerungsbeschichtungen ausführen",
+     "jahr": 2
+    },
+    {
+     "name": "Trockenbau",
+     "original": "Lernfeld 6: Trockenbauelemente verarbeiten",
+     "jahr": 2
+    },
+    {
+     "name": "Putz",
+     "original": "Lernfeld 7: Putzoberflächen erstellen und instand setzen",
+     "jahr": 2
+    },
+    {
+     "name": "Tapezieren",
+     "original": "Lernfeld 8: Oberflächen bekleiden und gestalten",
+     "jahr": 2
+    },
+    {
+     "name": "Spezialbeschichtung",
+     "original": "Lernfeld 9: Schutz- und Spezialbeschichtungen ausführen",
+     "jahr": 3
+    },
+    {
+     "name": "Wärmedämmung",
+     "original": "Lernfeld 10: Wärmedämmmaßnahmen ausführen",
+     "jahr": 3
+    },
+    {
+     "name": "Fassaden",
+     "original": "Lernfeld 11: Fassaden beschichten und gestalten",
+     "jahr": 3
+    },
+    {
+     "name": "Innenräume",
+     "original": "Lernfeld 12: Innenräume bekleiden und gestalten",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSMAF",
+   "name": "Maschinen- und Anlagenführer/in Metall",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen",
+     "jahr": 1
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen",
+     "jahr": 1
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme",
+     "jahr": 1
+    },
+    {
+     "name": "Zerspanung",
+     "original": "Lernfeld 5: Fertigen von Einzelteilen mit Werkzeugmaschinen",
+     "jahr": 2
+    },
+    {
+     "name": "Steuerungstechnik",
+     "original": "Lernfeld 6: Installieren und Inbetriebnehmen steuerungstechnischer Maschinen",
+     "jahr": 2
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 7: Montieren von technischen Teilsystemen",
+     "jahr": 2
+    },
+    {
+     "name": "CNC",
+     "original": "Lernfeld 8: Fertigen auf numerisch gesteuerten Werkzeugmaschinen",
+     "jahr": 2
+    },
+    {
+     "name": "Instandsetzung",
+     "original": "Lernfeld 9: Instandsetzen von technischen Systemen",
+     "jahr": 2
+    }
+   ]
+  },
+  {
+   "id": "BSBMA",
+   "name": "Maurer/in",
+   "faecher": [
+    {
+     "name": "Baustelle",
+     "original": "Lernfeld 1: Einrichten einer Baustelle",
+     "jahr": 1
+    },
+    {
+     "name": "Gründung",
+     "original": "Lernfeld 2: Erschließen und Gründen eines Bauwerks",
+     "jahr": 1
+    },
+    {
+     "name": "Mauern",
+     "original": "Lernfeld 3: Mauern eines einschaligen Baukörpers",
+     "jahr": 1
+    },
+    {
+     "name": "Stahlbeton",
+     "original": "Lernfeld 4: Herstellen eines Stahlbetonbauteils",
+     "jahr": 1
+    },
+    {
+     "name": "Holzkonstruktion",
+     "original": "Lernfeld 5: Herstellen einer Holzkonstruktion",
+     "jahr": 1
+    },
+    {
+     "name": "Beschichten",
+     "original": "Lernfeld 6: Beschichten und Bekleiden eines Bauteiles",
+     "jahr": 1
+    },
+    {
+     "name": "Wände",
+     "original": "Lernfeld 7: Mauern einer einschaligen Wand",
+     "jahr": 2
+    },
+    {
+     "name": "Zweischalige Wand",
+     "original": "Lernfeld 8: Mauern einer zweischaligen Wand",
+     "jahr": 2
+    },
+    {
+     "name": "Decken",
+     "original": "Lernfeld 9: Herstellen einer Massivdecke",
+     "jahr": 2
+    },
+    {
+     "name": "Putz",
+     "original": "Lernfeld 10: Putzen einer Wand",
+     "jahr": 2
+    },
+    {
+     "name": "Trockenbau",
+     "original": "Lernfeld 11: Herstellen einer Wand in Trockenbauweise",
+     "jahr": 2
+    },
+    {
+     "name": "Estrich",
+     "original": "Lernfeld 12: Herstellen von Estrich",
+     "jahr": 2
+    },
+    {
+     "name": "Treppen",
+     "original": "Lernfeld 13: Herstellen einer geraden Treppe",
+     "jahr": 3
+    },
+    {
+     "name": "Bögen",
+     "original": "Lernfeld 14: Überdecken einer Öffnung mit einem Bogen",
+     "jahr": 3
+    },
+    {
+     "name": "Naturstein",
+     "original": "Lernfeld 15: Herstellen einer Natursteinmauer",
+     "jahr": 3
+    },
+    {
+     "name": "Besondere Bauteile",
+     "original": "Lernfeld 16: Mauern besonderer Bauteile",
+     "jahr": 3
+    },
+    {
+     "name": "Sanierung",
+     "original": "Lernfeld 17: Instandsetzen und Sanieren eines Bauteiles",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSEMA",
+   "name": "Mechatroniker/in",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Mechatronische Systeme",
+     "original": "Lernfeld 1: Analysieren von Funktionszusammenhängen in mechatronischen Systemen",
+     "jahr": 1
+    },
+    {
+     "name": "Mechanik",
+     "original": "Lernfeld 2: Herstellen mechatronischer Teilsysteme",
+     "jahr": 1
+    },
+    {
+     "name": "Elektroinstallation",
+     "original": "Lernfeld 3: Installieren elektrischer Betriebsmittel unter Beachtung sicherheitstechnischer Aspekte",
+     "jahr": 1
+    },
+    {
+     "name": "Elektro & Hydraulik",
+     "original": "Lernfeld 4: Untersuchen der Energie- und Informationsflüsse in elektrischen und hydraulischen Baugruppen",
+     "jahr": 1
+    },
+    {
+     "name": "Informatik",
+     "original": "Lernfeld 5: Kommunizieren mit Hilfe von Datenverarbeitungssystemen",
+     "jahr": 1
+    },
+    {
+     "name": "Arbeitsplanung",
+     "original": "Lernfeld 6: Planen und Organisieren von Arbeitsabläufen",
+     "jahr": 2
+    },
+    {
+     "name": "Teilsysteme",
+     "original": "Lernfeld 7: Realisieren mechatronischer Teilsysteme",
+     "jahr": 2
+    },
+    {
+     "name": "Systementwurf",
+     "original": "Lernfeld 8: Design und Erstellen mechatronischer Systeme",
+     "jahr": 2
+    },
+    {
+     "name": "Informationsfluss",
+     "original": "Lernfeld 9: Untersuchen des Informationsflusses in komplexen mechatronischen Systemen",
+     "jahr": 3
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 10: Planen der Montage und Demontage",
+     "jahr": 3
+    },
+    {
+     "name": "Inbetriebnahme",
+     "original": "Lernfeld 11: Inbetriebnahme, Fehlersuche und Instandsetzung",
+     "jahr": 3
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 12: Vorbeugende Instandhaltung",
+     "jahr": 4
+    },
+    {
+     "name": "Kundenübergabe",
+     "original": "Lernfeld 13: Übergabe von mechatronischen Systemen an Kunden",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSGMF",
+   "name": "Medizinische/r Fachangestellte/r",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Religion"
+    },
+    {
+     "name": "Sport"
+    },
+    {
+     "name": "Gesundheitswesen",
+     "original": "Lernfeld 1: Im Beruf und Gesundheitswesen orientieren"
+    },
+    {
+     "name": "Patientenempfang",
+     "original": "Lernfeld 2: Patienten empfangen und begleiten"
+    },
+    {
+     "name": "Hygiene",
+     "original": "Lernfeld 3: Praxishygiene und Schutz vor Infektionskrankheiten organisieren"
+    },
+    {
+     "name": "Bewegungsapparat",
+     "original": "Lernfeld 4: Bei Diagnostik und Therapie von Erkrankungen des Bewegungsapparates assistieren"
+    },
+    {
+     "name": "Notfälle",
+     "original": "Lernfeld 5: Zwischenfällen vorbeugen und in Notfallsituationen Hilfe leisten"
+    },
+    {
+     "name": "Warenwirtschaft",
+     "original": "Lernfeld 6: Waren beschaffen und verwalten"
+    },
+    {
+     "name": "Praxisorganisation",
+     "original": "Lernfeld 7: Praxisabläufe im Team organisieren"
+    },
+    {
+     "name": "Urogenitalsystem",
+     "original": "Lernfeld 8: Patienten bei diagnostischen und therapeutischen Maßnahmen der Erkrankungen des Urogenitalsystems begleiten"
+    },
+    {
+     "name": "Verdauung",
+     "original": "Lernfeld 9: Patienten bei diagnostischen und therapeutischen Maßnahmen der Erkrankungen des Verdauungssystems begleiten"
+    },
+    {
+     "name": "Wundversorgung",
+     "original": "Lernfeld 10: Patienten bei kleinen chirurgischen Behandlungen begleiten und Wunden versorgen"
+    },
+    {
+     "name": "Prävention",
+     "original": "Lernfeld 11: Patienten bei der Prävention begleiten"
+    },
+    {
+     "name": "Berufsperspektiven",
+     "original": "Lernfeld 12: Berufliche Perspektiven entwickeln"
+    },
+    {
+     "name": "Labor",
+     "original": "Zusatzqualifikation: Labortechnische Maßnahmen planen, organisieren und durchführen"
+    }
+   ]
+  },
+  {
+   "id": "BSMM1",
+   "name": "Metallbauer/in Konstruktionstechnik",
+   "faecher": [
+    {
+     "name": "Handwerkzeuge",
+     "original": "Lernfeld 1: Fertigen von Bauelementen mit handgeführten Werkzeugen",
+     "jahr": 1
+    },
+    {
+     "name": "Maschinen",
+     "original": "Lernfeld 2: Fertigen von Bauelementen mit Maschinen",
+     "jahr": 1
+    },
+    {
+     "name": "Baugruppen",
+     "original": "Lernfeld 3: Herstellen von einfachen Baugruppen",
+     "jahr": 1
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 4: Warten technischer Systeme",
+     "jahr": 1
+    },
+    {
+     "name": "Blech",
+     "original": "Lernfeld 5: Herstellen von Blechbauteilen",
+     "jahr": 2
+    },
+    {
+     "name": "Profile",
+     "original": "Lernfeld 6: Herstellen von Konstruktionen aus Profilen",
+     "jahr": 2
+    },
+    {
+     "name": "Umformen",
+     "original": "Lernfeld 7: Herstellen von Umformteilen",
+     "jahr": 2
+    },
+    {
+     "name": "Montage",
+     "original": "Lernfeld 8: Demontieren und montieren von Baugruppen in der Werkstatt",
+     "jahr": 2
+    },
+    {
+     "name": "Stahlbau",
+     "original": "Lernfeld 9: Herstellen von Stahl- und Metallbaukonstruktionen",
+     "jahr": 3
+    },
+    {
+     "name": "Türen & Tore",
+     "original": "Lernfeld 10: Herstellen von Türen, Toren und Gittern",
+     "jahr": 3
+    },
+    {
+     "name": "Fenster & Fassaden",
+     "original": "Lernfeld 11: Herstellen von Fenstern, Fassaden und Glasanbauten",
+     "jahr": 3
+    },
+    {
+     "name": "Treppen & Geländer",
+     "original": "Lernfeld 12: Herstellen von Treppen und Geländern",
+     "jahr": 4
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 13: Instandhalten von Systemen des Metall und Stahlbaus",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSBSB",
+   "name": "Straßenbauer/in",
+   "faecher": [
+    {
+     "name": "Baustelle",
+     "original": "Lernfeld 1: Einrichten einer Baustelle",
+     "jahr": 1
+    },
+    {
+     "name": "Gründung",
+     "original": "Lernfeld 2: Erschließen und Gründen eines Bauwerks",
+     "jahr": 1
+    },
+    {
+     "name": "Mauern",
+     "original": "Lernfeld 3: Mauern eines einschaligen Baukörpers",
+     "jahr": 1
+    },
+    {
+     "name": "Stahlbeton",
+     "original": "Lernfeld 4: Herstellen eines Stahlbetonbauteils",
+     "jahr": 1
+    },
+    {
+     "name": "Holzkonstruktion",
+     "original": "Lernfeld 5: Herstellen einer Holzkonstruktion",
+     "jahr": 1
+    },
+    {
+     "name": "Beschichten",
+     "original": "Lernfeld 6: Beschichten und Bekleiden eines Baukörpers",
+     "jahr": 1
+    },
+    {
+     "name": "Straßenbau",
+     "original": "Lernfeld 7: Bauen einer Erschließungsstraße",
+     "jahr": 2
+    },
+    {
+     "name": "Erdbau",
+     "original": "Lernfeld 8: Herstellen eines Erddammes",
+     "jahr": 2
+    },
+    {
+     "name": "Rohrleitungen",
+     "original": "Lernfeld 9: Einbauen einer Rohrleitung",
+     "jahr": 2
+    },
+    {
+     "name": "Pflastern",
+     "original": "Lernfeld 10: Pflastern einer Fläche mit künstlichen Steinen",
+     "jahr": 2
+    },
+    {
+     "name": "Asphalt",
+     "original": "Lernfeld 11: Bauen einer Asphaltstraße",
+     "jahr": 3
+    },
+    {
+     "name": "Naturstein-Pflaster",
+     "original": "Lernfeld 12: Herstellen einer Pflasterdecke aus Naturstein",
+     "jahr": 3
+    },
+    {
+     "name": "Betonstraße",
+     "original": "Lernfeld 13: Einbauen einer Fahrbahndecke aus Beton",
+     "jahr": 3
+    },
+    {
+     "name": "Straßensanierung",
+     "original": "Lernfeld 14: Instandsetzen einer Straße",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSMPP",
+   "name": "Technische/r Produktdesigner/in",
+   "faecher": [
+    {
+     "name": "Deutsch"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Technische Systeme",
+     "original": "Lernfeld 1: Technische Systeme analysieren und erfassen",
+     "jahr": 1
+    },
+    {
+     "name": "CAD",
+     "original": "Lernfeld 2: Bauteile und Baugruppen nach Vorgabe computerunterstützt erstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Werkstoffe & Fertigung",
+     "original": "Lernfeld 3: Auswirkungen ausgewählter Fertigungsverfahren und Werkstoffe auf die Bauteilkonstruktion berücksichtigen",
+     "jahr": 1
+    },
+    {
+     "name": "Kundenaufträge",
+     "original": "Lernfeld 4: Aufträge kundenorientiert ausführen",
+     "jahr": 1
+    },
+    {
+     "name": "Umformteile",
+     "original": "Lernfeld 5: Bauteile aus metallischen Werkstoffen unter Berücksichtigung von Umformverfahren im Kontext von Baugruppen entwickeln",
+     "jahr": 2
+    },
+    {
+     "name": "Kunststoffteile",
+     "original": "Lernfeld 6: Bauteile aus Kunststoffen unter Berücksichtigung von Ur- und Umformverfahren im Kontext von Baugruppen entwickeln",
+     "jahr": 2
+    },
+    {
+     "name": "Zerspanung",
+     "original": "Lernfeld 7: Bauteile unter Berücksichtigung von trennenden Fertigungsverfahren im Kontext von Baugruppen entwickeln",
+     "jahr": 2
+    },
+    {
+     "name": "Gussteile",
+     "original": "Lernfeld 8: Bauteile aus metallischen Werkstoffen unter Berücksichtigung von Urformverfahren im Kontext von Baugruppen entwickeln",
+     "jahr": 2
+    },
+    {
+     "name": "3D-Baugruppen",
+     "original": "Lernfeld 9: 3D-Datensätze von Baugruppen unter Berücksichtigung von Fügeverfahren und Montagetechniken erstellen und modifizieren",
+     "jahr": 3
+    },
+    {
+     "name": "3D-Design",
+     "original": "Lernfeld 10: 3D-Datensätze von Bauteilen nach Designvorgaben erstellen und modifizieren",
+     "jahr": 3
+    },
+    {
+     "name": "Normteile",
+     "original": "Lernfeld 11: 3D-Datensätze von Baugruppen unter Verwendung von Normteilen sowie Kaufteilen erstellen und modifizieren",
+     "jahr": 3
+    },
+    {
+     "name": "3D-Konstruktion",
+     "original": "Lernfeld 12: 3D-Datensätze von komplex aufgebauten Baugruppen aus Designideen erstellen und modifizieren",
+     "jahr": 4
+    },
+    {
+     "name": "Produktentwicklung",
+     "original": "Lernfeld 13: Produktentwicklung kundenorientiert ausführen",
+     "jahr": 4
+    }
+   ]
+  },
+  {
+   "id": "BSHTI",
+   "name": "Tischler/in",
+   "faecher": [
+    {
+     "name": "Deutsch",
+     "original": "Deutsch/Kommunikation"
+    },
+    {
+     "name": "Englisch"
+    },
+    {
+     "name": "Politik"
+    },
+    {
+     "name": "Holz-Grundlagen",
+     "original": "Lernfeld 1: Einfache Produkte aus Holz herstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Holzwerkstoffe",
+     "original": "Lernfeld 2: Zusammengesetzte Produkte aus Holz und Holzwerkstoffen herstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Werkstoffe",
+     "original": "Lernfeld 3: Produkte aus unterschiedlichen Werkstoffen herstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Kleinmöbel",
+     "original": "Lernfeld 4: Kleinmöbel herstellen",
+     "jahr": 1
+    },
+    {
+     "name": "Einzelmöbel",
+     "original": "Lernfeld 5: Einzelmöbel herstellen",
+     "jahr": 2
+    },
+    {
+     "name": "Systemmöbel",
+     "original": "Lernfeld 6: Systemmöbel herstellen",
+     "jahr": 2
+    },
+    {
+     "name": "Einbaumöbel",
+     "original": "Lernfeld 7: Einbaumöbel herstellen und montieren",
+     "jahr": 2
+    },
+    {
+     "name": "Innenausbau",
+     "original": "Lernfeld 8: Raumbezogene Elemente des Innenausbaus herstellen und montieren",
+     "jahr": 2
+    },
+    {
+     "name": "Innenausbau 2",
+     "original": "Lernfeld 9: Bauelemente des Innenausbaus herstellen und montieren",
+     "jahr": 3
+    },
+    {
+     "name": "Fenster & Türen",
+     "original": "Lernfeld 10: Baukörper abschließende Bauelemente herstellen und montieren",
+     "jahr": 3
+    },
+    {
+     "name": "Instandhaltung",
+     "original": "Lernfeld 11: Erzeugnisse warten und instand halten",
+     "jahr": 3
+    },
+    {
+     "name": "Arbeitsauftrag",
+     "original": "Lernfeld 12: Einen Arbeitsauftrag aus dem Tätigkeitsfeld ausführen",
+     "jahr": 3
+    }
+   ]
+  },
+  {
+   "id": "BSGZM",
+   "name": "Zahnmedizinische/r Fachangestellte/r",
+   "faecher": [
+    {
+     "name": "Gesundheitswesen",
+     "original": "Lernfeld 1: Im Beruf und Gesundheitswesen orientieren"
+    },
+    {
+     "name": "Patientenempfang",
+     "original": "Lernfeld 2: Patienten empfangen und begleiten"
+    },
+    {
+     "name": "Hygiene",
+     "original": "Lernfeld 3: Praxishygiene organisieren"
+    },
+    {
+     "name": "Kariestherapie",
+     "original": "Lernfeld 4: Kariestherapie begleiten"
+    },
+    {
+     "name": "Endodontie",
+     "original": "Lernfeld 5: Endodontische Behandlungen begleiten"
+    },
+    {
+     "name": "Praxisorganisation",
+     "original": "Lernfeld 6: Praxisabläufe organisieren"
+    },
+    {
+     "name": "Notfälle",
+     "original": "Lernfeld 7: Zwischenfällen vorbeugen und in Notfallsituationen Hilfe leisten"
+    },
+    {
+     "name": "Chirurgie",
+     "original": "Lernfeld 8: Chirurgische Behandlungen begleiten"
+    },
+    {
+     "name": "Warenwirtschaft",
+     "original": "Lernfeld 9: Waren beschaffen und verwalten"
+    },
+    {
+     "name": "Parodontologie & Röntgen",
+     "original": "Lernfeld 10: Behandlungen von Erkrankungen der Mundhöhle und des Zahnhalteapparates begleiten; Röntgen und Strahlenschutzmaßnahmen vorbereiten"
+    },
+    {
+     "name": "Prophylaxe",
+     "original": "Lernfeld 11: Prophylaxemaßnahmen planen und durchführen"
+    },
+    {
+     "name": "Prothetik",
+     "original": "Lernfeld 12: Prothetische Behandlungen begleiten"
+    },
+    {
+     "name": "Praxisprozesse",
+     "original": "Lernfeld 13: Praxisprozesse mitgestalten"
+    }
+   ]
+  },
+  {
+   "id": "BSBZI",
+   "name": "Zimmerer/Zimmerin",
+   "faecher": [
+    {
+     "name": "Baustelle",
+     "original": "Lernfeld 1: Einrichten einer Baustelle",
+     "jahr": 1
+    },
+    {
+     "name": "Gründung",
+     "original": "Lernfeld 2: Erschließen und Gründen eines Bauwerks",
+     "jahr": 1
+    },
+    {
+     "name": "Mauern",
+     "original": "Lernfeld 3: Mauern eines einschaligen Baukörpers",
+     "jahr": 1
+    },
+    {
+     "name": "Stahlbeton",
+     "original": "Lernfeld 4: Herstellen eines Stahlbetonbauteils",
+     "jahr": 1
+    },
+    {
+     "name": "Holzkonstruktion",
+     "original": "Lernfeld 5: Herstellen einer Holzkonstruktion",
+     "jahr": 1
+    },
+    {
+     "name": "Beschichten",
+     "original": "Lernfeld 6: Beschichten und Bekleiden eines Baukörpers",
+     "jahr": 1
+    },
+    {
+     "name": "Dachstuhl",
+     "original": "Lernfeld 7: Abbinden und Richten eines Satteldaches",
+     "jahr": 2
+    },
+    {
+     "name": "Holzwände",
+     "original": "Lernfeld 8: Errichten einer tragenden Holzwand",
+     "jahr": 2
+    },
+    {
+     "name": "Trennwände",
+     "original": "Lernfeld 9: Einziehen einer leichten Trennwand",
+     "jahr": 2
+    },
+    {
+     "name": "Holzdecken",
+     "original": "Lernfeld 10: Einbauen einer Holzbalkendecke",
+     "jahr": 3
+    },
+    {
+     "name": "Holztreppen",
+     "original": "Lernfeld 11: Herstellen einer geraden Holztreppe",
+     "jahr": 3
+    },
+    {
+     "name": "Walmdach",
+     "original": "Lernfeld 12: Schiften am gleich geneigten Walmdach",
+     "jahr": 3
+    },
+    {
+     "name": "Walmdach 2",
+     "original": "Lernfeld 13: Schiften am ungleich geneigten Walmdach",
+     "jahr": 3
+    },
+    {
+     "name": "Gauben",
+     "original": "Lernfeld 14: Einbauen einer Gaube und eines Dachflächenfensters",
+     "jahr": 3
+    },
+    {
+     "name": "Hallenbau",
+     "original": "Lernfeld 15: Fertigen eines Hallenbinders",
+     "jahr": 3
+    },
+    {
+     "name": "Wendeltreppen",
+     "original": "Lernfeld 16: Konstruieren einer gewendelten Holztreppe",
+     "jahr": 3
+    },
+    {
+     "name": "Fachwerk",
+     "original": "Lernfeld 17: Sanieren eines Fachwerkhauses",
+     "jahr": 3
+    },
+    {
+     "name": "Energiehaus",
+     "original": "Lernfeld 18: Warten eines Niedrigenergiehauses",
+     "jahr": 3
+    }
+   ]
+  }
+ ]
+}

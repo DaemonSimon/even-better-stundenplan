@@ -2,7 +2,7 @@ name: better_stundenplan
 description: "A not-shit client for \"Virtueller Stundenplan\""
 publish_to: 'none'
 
-version: 1.5.2+15
+version: 1.5.3+16
 
 environment:
   sdk: ^3.10.4
@@ -31,6 +31,8 @@ dependencies:
   open_filex: ^4.7.0
   flutter_custom_tabs: ^2.6.0
   flutter_custom_tabs_platform_interface: ^2.5.0
+  home_widget: ^0.10.0
+  workmanager: ^0.10.10
 
 dev_dependencies:
   flutter_test:

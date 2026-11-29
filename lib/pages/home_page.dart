@@ -14,6 +14,7 @@ import '../services/app_data.dart';
 import '../services/app_settings.dart';
 import '../services/connectivity_monitor.dart';
 import '../services/group_preference.dart';
+import '../services/home_widget_service.dart';
 import '../services/iserv_calendar.dart';
 import '../services/iserv_session.dart';
 import '../services/session_manager.dart';
@@ -115,7 +116,12 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Beim Verlassen der App das Widget auf den neuesten Stand bringen.
+    if (state == AppLifecycleState.paused) {
+      unawaited(HomeWidgetService.publish());
+    }
     if (state != AppLifecycleState.resumed) return;
+    unawaited(HomeWidgetService.schedule());
     unawaited(_refreshOnResume());
   }
 
@@ -217,6 +223,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       onSettingsChanged: _onSettingsChanged,
       onLogout: () async {
         await widget.sessionManager.logout();
+        await HomeWidgetService.clear();
         if (mounted) context.go('/authenticate');
       },
       onDeleteAllData: () async {

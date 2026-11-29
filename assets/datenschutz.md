@@ -1,6 +1,6 @@
 # Datenschutzerklärung – Better Stundenplan
 
-Stand: 27. November 2026
+Stand: 29. November 2026
 
 ## Wer ist verantwortlich?
 
@@ -16,7 +16,9 @@ Der Entwickler betreibt keinen Server und erhält keine deiner Daten. Es gibt ke
 
 - Zugangsdaten für virtueller-stundenplan.org (E-Mail und Schülercode) und, falls du IServ nutzt, Account, Passwort und Sitzungs-Cookies. Sie werden verschlüsselt auf deinem Gerät gespeichert (Android Keystore bzw. iOS-Schlüsselbund) und nur für die Anmeldung an die jeweilige Seite gesendet.
 - Stundenplan, IServ-Aufgaben, Anhänge und Kalendertermine: werden von den Seiten geladen und für die Offline-Nutzung auf dem Gerät gespeichert.
+- Startbildschirm-Widget (optional): zeigt Fächer, Namen der Lehrkräfte, Räume und Vertretungen aus dem gespeicherten Stundenplan. Solange ein Widget auf dem Startbildschirm liegt, meldet sich die App an Schultagen etwa stündlich im Hintergrund bei virtueller-stundenplan.org an und lädt den Plan neu. Wer dein Gerät sehen kann, sieht auch das Widget. Entfernst du es, endet das Nachladen.
 - Lokale Hausaufgaben, Fotos, die du anhängst, Aliasse und Einstellungen: bleiben auf dem Gerät.
+- Deine Klasse (z. B. "ITA26-1") liest die App aus dem Stundenplan, um den Bildungsgang zu erkennen und Fachkürzel auszuschreiben. Sie wird nur auf dem Gerät gespeichert.
 - Namen und Kürzel der Lehrkräfte: stammen von der öffentlichen Kollegiumsseite der Schule und werden zwischengespeichert. Tippst du auf eine Lehrkraft und wählst "Foto ansehen", öffnet sich diese Seite in deinem Browser (als Ansicht über der App). Dabei wird der Name der Lehrkraft als Teil der Adresse an den Browser übergeben, damit er ihn markieren kann.
 
 Die Kamera oder Galerie wird nur genutzt, wenn du selbst ein Foto hinzufügst. Benachrichtigungen werden lokal auf dem Gerät geplant.

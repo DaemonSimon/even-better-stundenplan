@@ -520,7 +520,7 @@ void main() {
   });
 
   testWidgets(
-    'full substitution card shows red substitute and struck original',
+    'full substitution card shows orange substitute and struck original',
     (tester) async {
       final repository = fixtureRepository(
         sessionManager,
@@ -552,7 +552,7 @@ void main() {
 
       // Vertreter und durchgestrichene Originallehrkraft sind rot.
       final subText = tester.widget<Text>(find.text('Birgit Deut'));
-      expect(subText.style?.color, substituteRed);
+      expect(subText.style?.color, replacementOrange);
       final oldText = tester.widget<Text>(find.text('Bernd Smit'));
       expect(oldText.style?.color, substituteRed);
       expect(oldText.style?.decoration, TextDecoration.lineThrough);
@@ -680,7 +680,7 @@ void main() {
     final substitute = tester.widget<Text>(find.text('Birgit Deut (BDET)'));
     final original = tester.widget<Text>(find.text('Bernd Smit (BSMT)'));
 
-    expect(substitute.style?.color, substituteRed);
+    expect(substitute.style?.color, replacementOrange);
     expect(original.style?.decoration, TextDecoration.lineThrough);
   });
 

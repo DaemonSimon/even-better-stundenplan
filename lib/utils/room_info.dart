@@ -10,6 +10,90 @@ class RoomInfo {
   final String? room;
 }
 
+/// Raumangabe aus dem Stundenplan, aufgeschlüsselt. Die Seite hängt
+/// mehrere Räume und Sperrvermerke ohne Leerzeichen aneinander, z. B.
+/// "C104B003(gesperrt:Prüfung)": Raum B003 ist wegen einer Prüfung
+/// gesperrt, der Unterricht findet in C104 statt.
+class RoomText {
+  const RoomText({
+    required this.room,
+    this.otherRooms = const [],
+    this.blockedRoom,
+    this.blockedReason,
+  });
+
+  /// Raum, in dem der Unterricht stattfindet (mit Gruppen-Präfix, falls
+  /// vorhanden).
+  final String room;
+
+  /// Weitere Räume derselben Stunde.
+  final List<String> otherRooms;
+
+  /// Gesperrter Raum (z. B. "B003") und Grund (z. B. "Prüfung").
+  final String? blockedRoom;
+  final String? blockedReason;
+
+  bool get isBlocked => blockedRoom != null;
+
+  /// Kurzform für Karte und Widget: "C104" bzw. "C104 / C103".
+  String get short => [room, ...otherRooms].join(' / ');
+
+  /// Hinweis zum gesperrten Raum, z. B. "B003 gesperrt: Prüfung".
+  String? get blockedNote {
+    if (blockedRoom == null) return null;
+    final reason = blockedReason?.trim() ?? '';
+    return reason.isEmpty
+        ? '$blockedRoom gesperrt'
+        : '$blockedRoom gesperrt: $reason';
+  }
+}
+
+final RegExp _blockedRoom = RegExp(
+  r'([A-Za-z]{1,3}\d{1,4}[A-Za-z]?)\s*\(\s*gesperrt\s*:?\s*([^)]*)\)',
+  caseSensitive: false,
+);
+final RegExp _roomCode = RegExp(r'[A-Za-z]{1,3}\d{1,4}(?:[A-Za-z](?!\d))?');
+
+RoomText parseRoomText(String raw) {
+  var text = raw.trim();
+  var prefix = '';
+  final group = RegExp(r'^([A-Za-z]):\s*').firstMatch(text);
+  if (group != null) {
+    prefix = '${group.group(1)}:';
+    text = text.substring(group.end);
+  }
+
+  String? blocked;
+  String? reason;
+  final match = _blockedRoom.firstMatch(text);
+  if (match != null) {
+    blocked = match.group(1);
+    reason = match.group(2);
+    text = text.replaceRange(match.start, match.end, ' ').trim();
+  }
+
+  // Nur wenn der Rest ausschließlich aus Raumkürzeln besteht, aufteilen –
+  // sonst (z. B. "Sporthalle") den Text unverändert lassen.
+  final codes = _roomCode.allMatches(text).map((m) => m.group(0)!).toList();
+  final onlyCodes =
+      codes.isNotEmpty &&
+      text.replaceAll(_roomCode, '').replaceAll(RegExp(r'[\s/,;]'), '').isEmpty;
+  if (!onlyCodes) {
+    final room = text.isEmpty ? (blocked ?? raw.trim()) : text;
+    return RoomText(
+      room: '$prefix$room',
+      blockedRoom: blocked,
+      blockedReason: reason,
+    );
+  }
+  return RoomText(
+    room: '$prefix${codes.first}',
+    otherRooms: codes.skip(1).toList(),
+    blockedRoom: blocked,
+    blockedReason: reason,
+  );
+}
+
 /// Parst ein Raum-Kürzel: führende Buchstaben = Gebäude,
 /// erste Ziffer = Etage, restliche Ziffern = Raumnummer.
 RoomInfo? parseRoomInfo(String raw) {

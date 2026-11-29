@@ -44,4 +44,15 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('alias:fach:DE'), isNull);
   });
+
+  test('kennt weitere Kürzel', () async {
+    expect(await SubjectNames.displayName('ET'), 'Elektrotechnik');
+    expect(
+      await SubjectNames.displayName('A:ET', stripGroup: true),
+      'Elektrotechnik',
+    );
+    expect(await SubjectNames.displayName('BWL'), 'Betriebswirtschaft');
+    expect(await SubjectNames.displayName('NL'), 'Niederländisch');
+    expect(await SubjectNames.displayName('XYZ'), 'XYZ');
+  });
 }

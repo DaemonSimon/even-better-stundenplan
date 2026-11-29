@@ -11,6 +11,7 @@ import 'connectivity_monitor.dart';
 import 'session_manager.dart';
 import 'stundenplan_api.dart';
 import 'stundenplan_parser.dart';
+import 'subject_suggestions.dart';
 import 'timetable_cache.dart';
 
 /// Ergebnis des Wochen-Abrufs.
@@ -149,6 +150,21 @@ class StundenplanRepository extends ChangeNotifier {
     }
   }
 
+  /// Lädt eine Woche sofort von der Schule (am Cache vorbei) und meldet
+  /// sich bei abgelaufener Sitzung neu an. Für die Widget-Aktualisierung im
+  /// Hintergrund; `false`, wenn nichts geladen werden konnte.
+  Future<bool> fetchNow(DateTime monday) async {
+    final weekKey = DateFormat('dd.MM.yyyy').format(monday);
+    var result = await _tryFetchWeek(monday, weekKey);
+    if (result is _FetchAuthExpired &&
+        await _sessionManager.tryReAuthenticate()) {
+      result = await _tryFetchWeek(monday, weekKey);
+    }
+    if (result is! _FetchSuccess) return false;
+    await _cache.put(weekKey, result.week);
+    return true;
+  }
+
   bool _sameWeek(WeeklyTimetable a, WeeklyTimetable b) =>
       jsonEncode([for (final d in a.days) d.toJson()]) ==
       jsonEncode([for (final d in b.days) d.toJson()]);
@@ -243,6 +259,9 @@ class StundenplanRepository extends ChangeNotifier {
       if (!_parser.hasTimetableStructure(response.body)) {
         return _FetchFailed();
       }
+      // Bildungsgang für die Fachnamen aus der gewählten Klasse ableiten.
+      final klasse = _parser.selectedClass(response.body);
+      if (klasse != null) unawaited(SubjectSuggestions.rememberClass(klasse));
       // Server hat geantwortet: Verbindung steht.
       _connectivity.reportSuccess();
 
