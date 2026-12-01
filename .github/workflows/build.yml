@@ -74,6 +74,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      new_version: ${{ steps.check.outputs.new }}
 
     steps:
     - name: Checkout repository
@@ -89,6 +92,18 @@ jobs:
       run: |
         version=$(grep '^version:' pubspec.yaml | sed 's/version: //' | sed 's/+.*//')
         echo "VERSION=${version}" >> $GITHUB_ENV
+
+    # Nur neue Versionen gehen zu Google Play: Play nimmt jeden
+    # Versionscode nur einmal an.
+    - name: Check whether this version is new
+      id: check
+      run: |
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null; then
+          echo "new=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "new=true" >> "$GITHUB_OUTPUT"
+        fi
 
     - name: Rename artifacts
       run: |
@@ -107,8 +122,46 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: v${{ env.VERSION }}
-        release_name: Release ${{ env.VERSION }}
+        name: Release ${{ env.VERSION }}
         draft: false
         prerelease: false
         fail_on_unmatched_files: true
         files: artifacts/*
+
+  # Lädt jede neue Version in den geschlossenen Test (Track "Alpha").
+  # Braucht das Secret PLAY_SERVICE_ACCOUNT_JSON; ohne wird übersprungen.
+  google-play:
+    needs: release
+    if: needs.release.outputs.new_version == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+    - name: Check for Play credentials
+      env:
+        PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      run: |
+        if [ -n "$PLAY_JSON" ]; then
+          echo "HAS_PLAY_KEY=true" >> "$GITHUB_ENV"
+        else
+          echo "::notice::PLAY_SERVICE_ACCOUNT_JSON fehlt – Upload zu Google Play übersprungen."
+        fi
+
+    - name: Download artifacts
+      if: env.HAS_PLAY_KEY == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: release-artifacts
+        path: artifacts
+
+    - name: Upload to Google Play (closed testing)
+      if: env.HAS_PLAY_KEY == 'true'
+      uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      with:
+        serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        packageName: app.betterstundenplan
+        releaseFiles: artifacts/bundle/release/app-release.aab
+        track: alpha
+        status: completed
+        releaseName: ${{ needs.release.outputs.version }}
