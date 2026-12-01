@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/timetable.dart';
-import 'subject_suggestions.dart';
 
 /// Lehrkraft, unter der der Name einer Stunde ohne Fach gespeichert wird.
 /// Bei mehreren Lehrkräften (Teamteaching) immer dieselbe – die erste in
@@ -97,9 +96,8 @@ class SubjectNames {
     final subject = _baseSubject(raw);
     final field = _lernfeld.firstMatch(subject.toUpperCase());
     if (field != null) {
-      final number = int.parse(field.group(1)!);
-      final name =
-          SubjectSuggestions.lernfeldName(number) ?? 'Lernfeld $number';
+      // Nur ausschreiben, nie durch einen geratenen Fachnamen ersetzen.
+      final name = 'Lernfeld ${int.parse(field.group(1)!)}';
       return switch (field.group(2)) {
         'P' => '$name (Praxis)',
         'T' => '$name (Theorie)',
@@ -175,11 +173,42 @@ class SubjectNames {
     final key = aliasKey(raw, teacher: teacher);
     final alias = value.trim();
     if (alias.isEmpty || (!hasNoSubject(raw) && alias == defaultName(raw))) {
-      await prefs.remove(key);
+      await _remove(prefs, raw, teacher: teacher);
     } else {
       await prefs.setString(key, alias);
     }
     revision.value++;
+  }
+
+  /// Hat die Stunde einen selbst vergebenen Namen?
+  static Future<bool> hasAlias(String raw, {String? teacher}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (hasNoSubject(raw)) {
+      return teacher != null &&
+          prefs.containsKey(aliasKey(raw, teacher: teacher));
+    }
+    return prefs.containsKey(aliasKey(raw)) ||
+        prefs.containsKey('alias:fach:${raw.trim()}') ||
+        prefs.containsKey(raw.trim());
+  }
+
+  /// Entfernt den eigenen Namen, damit wieder der Name aus dem Plan gilt.
+  static Future<void> resetAlias(String raw, {String? teacher}) async {
+    await _remove(await SharedPreferences.getInstance(), raw, teacher: teacher);
+    revision.value++;
+  }
+
+  /// Entfernt auch Namen älterer Versionen – sonst kämen sie beim nächsten
+  /// Anzeigen über die Übernahme in [displayName] zurück.
+  static Future<void> _remove(
+    SharedPreferences prefs,
+    String raw, {
+    String? teacher,
+  }) async {
+    await prefs.remove(aliasKey(raw, teacher: teacher));
+    if (hasNoSubject(raw)) return;
+    await prefs.remove('alias:fach:${raw.trim()}');
+    await prefs.remove(raw.trim());
   }
 
   /// Alle vergebenen Fachnamen (für die Vorschläge).

@@ -36,6 +36,10 @@ class _DetailsPageState extends State<DetailsPage> {
   bool _editingLehrer = false;
   bool _editingRaum = false;
 
+  /// Felder mit selbst vergebenem Namen (zeigen beim Bearbeiten
+  /// "Zurücksetzen").
+  final Set<String> _custom = {};
+
   bool get _noSubject => SubjectNames.hasNoSubject(widget.lesson);
 
   @override
@@ -65,12 +69,59 @@ class _DetailsPageState extends State<DetailsPage> {
       getEditedName('lehrer', widget.teacher),
       getEditedName('raum', widget.room),
     ]);
+    final custom = await _customFields();
     if (!mounted) return;
     setState(() {
       _fachController.text = results[0];
       _lehrerController.text = results[1];
       _raumController.text = results[2];
+      _custom
+        ..clear()
+        ..addAll(custom);
     });
+  }
+
+  Future<Set<String>> _customFields() async {
+    final prefs = await SharedPreferences.getInstance();
+    bool saved(String field, String original) =>
+        prefs.containsKey(_aliasKey(field, original)) ||
+        prefs.containsKey(original);
+    return {
+      if (await SubjectNames.hasAlias(widget.lesson, teacher: widget.teacher))
+        'fach',
+      if (saved('lehrer', widget.teacher)) 'lehrer',
+      if (saved('raum', widget.room)) 'raum',
+    };
+  }
+
+  /// Verwirft alle eigenen Namen dieser Stunde; danach gelten wieder die
+  /// Werte aus dem Plan.
+  Future<void> _resetAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_custom.contains('fach')) {
+      await SubjectNames.resetAlias(widget.lesson, teacher: widget.teacher);
+    }
+    for (final (field, original) in [
+      ('lehrer', widget.teacher),
+      ('raum', widget.room),
+    ]) {
+      if (!_custom.contains(field)) continue;
+      await prefs.remove(_aliasKey(field, original));
+      await prefs.remove(original);
+    }
+    if (!mounted) return;
+    setState(() {
+      _editingFach = false;
+      _editingLehrer = false;
+      _editingRaum = false;
+    });
+    await _loadEditedNames();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Namen aus dem Stundenplan wiederhergestellt'),
+      ),
+    );
   }
 
   Future<String> getEditedName(String field, String original) async {
@@ -111,7 +162,12 @@ class _DetailsPageState extends State<DetailsPage> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_aliasKey(field, original), controller.text);
       }
+      final custom = await _customFields();
+      _custom
+        ..clear()
+        ..addAll(custom);
     }
+    if (!mounted) return;
     setState(() {
       switch (field) {
         case 'fach':
@@ -138,6 +194,13 @@ class _DetailsPageState extends State<DetailsPage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         title: const Text("Details"),
+        actions: [
+          IconButton(
+            tooltip: 'Namen zurücksetzen',
+            icon: const Icon(Icons.restart_alt),
+            onPressed: _custom.isEmpty ? null : _resetAll,
+          ),
+        ],
       ),
       body: CustomScrollView(
         physics: const NeverScrollableScrollPhysics(),
@@ -201,6 +264,7 @@ class _DetailsPageState extends State<DetailsPage> {
                         onChosen: (name) => setState(() {
                           _fachController.text = name;
                           _editingFach = false;
+                          _custom.add('fach');
                         }),
                       ),
                     ),

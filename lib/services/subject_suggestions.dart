@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'subject_names.dart';
-
 /// Ein Fach oder Lernfeld aus der Stundentafel eines Bildungsgangs.
 class Fach {
   const Fach({required this.name, this.original, this.jahr});
@@ -61,54 +59,18 @@ class SubjectSuggestions {
 
   static List<Bildungsgang>? _cache;
   static Map<String, List<String>> _classes = const {};
-  static Bildungsgang? _selected;
-
-  /// Lädt Liste und Auswahl vorab, damit Lernfeld-Kürzel (z. B. "L03T")
-  /// ohne Warten aufgelöst werden. Fehler werden ignoriert.
-  static Future<void> warmUp() async {
-    try {
-      final courses = await load();
-      final id = (await selection()).id;
-      _selected = _find(courses, id);
-    } catch (error) {
-      debugPrint('Bildungsgänge: $error');
-    }
-  }
-
-  static Bildungsgang? _find(List<Bildungsgang> courses, String? id) {
-    for (final course in courses) {
-      if (course.id == id) return course;
-    }
-    return null;
-  }
 
   @visibleForTesting
   static void useForTesting(
-    List<Bildungsgang> courses,
-    String? id, {
+    List<Bildungsgang> courses, {
     Map<String, List<String>> classes = const {},
   }) {
     _cache = courses;
     _classes = classes;
-    _selected = _find(courses, id);
   }
 
-  static final RegExp _fieldNumber = RegExp(
-    r'^(?:LF|Lernfeld|Modul)\s*0*(\d+)[a-z]?\s*:',
-  );
   static final RegExp _classCode = RegExp(r'^([A-Z]+)(\d{2})');
   static final RegExp _whitespace = RegExp(r'\s+');
-
-  /// Kurzer Name von Lernfeld [number] im gewählten Bildungsgang, sonst null.
-  static String? lernfeldName(int number) {
-    for (final fach in _selected?.faecher ?? const <Fach>[]) {
-      final match = _fieldNumber.firstMatch(fach.original ?? '');
-      if (match != null && int.parse(match.group(1)!) == number) {
-        return fach.name;
-      }
-    }
-    return null;
-  }
 
   static Future<List<Bildungsgang>> load({AssetBundle? bundle}) async {
     final cached = _cache;
@@ -174,11 +136,6 @@ class SubjectSuggestions {
     } else {
       await prefs.setInt(_yearKey, jahr);
     }
-    final courses = _cache;
-    final changed = courses != null && _selected?.id != id;
-    if (courses != null) _selected = _find(courses, id);
-    // Lernfeld-Namen hängen vom Bildungsgang ab: Anzeigen neu laden.
-    if (changed) SubjectNames.revision.value++;
   }
 
   /// Fächer des Bildungsgangs (passend zum Jahr), ohne die Namen, die es im

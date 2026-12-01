@@ -15,7 +15,6 @@ import 'secure_storage.dart';
 import 'session_manager.dart';
 import 'stundenplan_repository.dart';
 import 'subject_names.dart';
-import 'subject_suggestions.dart';
 import 'teacher_directory.dart';
 import 'timetable_cache.dart';
 import 'widget_data.dart';
@@ -156,7 +155,6 @@ Future<void> _prepareBackground() async {
   Intl.defaultLocale = 'de_DE';
   await initializeDateFormatting('de_DE');
   await DemoMode.restore();
-  await SubjectSuggestions.warmUp();
 }
 
 /// Aktualisieren-Knopf sowie Hinzufügen/Entfernen des Widgets.

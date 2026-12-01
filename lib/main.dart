@@ -14,7 +14,6 @@ import 'providers/teacher_directory_provider.dart';
 import 'services/demo_mode.dart';
 import 'services/school_account.dart';
 import 'services/session_manager.dart';
-import 'services/subject_suggestions.dart';
 import 'services/secure_storage.dart';
 import 'services/teacher_directory.dart';
 import 'routes.dart';
@@ -32,7 +31,6 @@ void main() async {
   await initializeDateFormatting('de_DE');
   await _purgeExpiredHomework();
   await DemoMode.restore();
-  await SubjectSuggestions.warmUp();
   final storage = SecureCredentialStorage();
   await storage.migrateFromSharedPreferences();
   SchoolAccount.update(await storage.getEmail());

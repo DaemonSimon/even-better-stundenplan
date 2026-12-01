@@ -47,27 +47,50 @@ void main() {
     expect(names, isNot(contains('Datenbanken')));
   });
 
-  test('learning field codes become names of the chosen course', () async {
-    SubjectSuggestions.useForTesting(courses, 'B7VTI1');
-    expect(await SubjectNames.displayName('L03T'), 'PC-Technik (Theorie)');
-    expect(await SubjectNames.displayName('L01P'), 'Technische Doku (Praxis)');
+  test('learning field codes are spelled out, never replaced', () async {
+    SubjectSuggestions.useForTesting(courses);
+    await SubjectSuggestions.saveSelection('B7VTI1', 1);
+    expect(await SubjectNames.displayName('L03T'), 'Lernfeld 3 (Theorie)');
+    expect(await SubjectNames.displayName('L01P'), 'Lernfeld 1 (Praxis)');
     expect(
       await SubjectNames.displayName('A:L07P', stripGroup: true),
-      'Elektrotechnik (Praxis)',
+      'Lernfeld 7 (Praxis)',
     );
+    expect(await SubjectNames.displayName('L12'), 'Lernfeld 12');
     expect(await SubjectNames.displayName('EN'), 'Englisch');
-
-    // Ohne Bildungsgang wenigstens lesbar.
-    SubjectSuggestions.useForTesting(courses, null);
-    expect(await SubjectNames.displayName('L03T'), 'Lernfeld 3 (Theorie)');
   });
+
+  test(
+    'reset brings back the name from the plan, also for old aliases',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'alias:fach:A:EN': 'Englisch alt',
+        'MA': 'Mathe ganz alt',
+      });
+      expect(await SubjectNames.hasAlias('A:EN'), isTrue);
+      await SubjectNames.resetAlias('A:EN');
+      expect(await SubjectNames.hasAlias('A:EN'), isFalse);
+      expect(
+        await SubjectNames.displayName('A:EN', stripGroup: true),
+        'Englisch',
+      );
+
+      await SubjectNames.saveAlias('MA', '');
+      expect(await SubjectNames.displayName('MA'), 'Mathe');
+
+      await SubjectNames.saveAlias('', 'Elektrotechnik', teacher: 'SWET');
+      expect(await SubjectNames.hasAlias('', teacher: 'SWET'), isTrue);
+      await SubjectNames.resetAlias('', teacher: 'SWET');
+      expect(await SubjectNames.displayName('', teacher: 'SWET'), isEmpty);
+    },
+  );
 
   test('class from the timetable gives course and year', () {
     final classes = {
       for (final e in (data['klassen'] as Map<String, dynamic>).entries)
         e.key: [for (final id in e.value as List<dynamic>) '$id'],
     };
-    SubjectSuggestions.useForTesting(courses, null, classes: classes);
+    SubjectSuggestions.useForTesting(courses, classes: classes);
     final now = DateTime(2026, 11, 29);
     expect(SubjectSuggestions.fromClass('ITA26-1', now), (
       id: 'B7VTI1',
