@@ -192,7 +192,7 @@ jobs:
         serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         packageName: app.betterstundenplan
         releaseFiles: artifacts/bundle/release/app-release.aab
-        track: alpha
+        tracks: alpha
         status: completed
         releaseName: ${{ needs.release.outputs.version }}
         whatsNewDirectory: whatsnew
