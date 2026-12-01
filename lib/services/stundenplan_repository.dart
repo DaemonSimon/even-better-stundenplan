@@ -45,11 +45,13 @@ class StundenplanRepository extends ChangeNotifier {
     StundenplanParser? parser,
     TimetableCache? cache,
     ConnectivityMonitor? connectivity,
+    DateTime Function()? clock,
   }) : _sessionManager = sessionManager,
        _api = api ?? StundenplanApi(),
        _parser = parser ?? StundenplanParser(),
        _cache = cache ?? TimetableCache(),
-       _connectivity = connectivity ?? ConnectivityMonitor.instance {
+       _connectivity = connectivity ?? ConnectivityMonitor.instance,
+       _clock = clock ?? DateTime.now {
     _connectivity.addListener(_onConnectivityChanged);
   }
 
@@ -58,6 +60,10 @@ class StundenplanRepository extends ChangeNotifier {
   final StundenplanParser _parser;
   final TimetableCache _cache;
   final ConnectivityMonitor _connectivity;
+  final DateTime Function() _clock;
+
+  /// So lange gilt eine vorab geladene Folgewoche als aktuell genug.
+  static const Duration prefetchMaxAge = Duration(hours: 3);
 
   bool _reauthRunning = false;
 
@@ -110,6 +116,7 @@ class StundenplanRepository extends ChangeNotifier {
     switch (fetched) {
       case _FetchSuccess(:final week):
         await _cache.put(weekKey, week);
+        unawaited(_prefetchFollowingWeek(weekStart));
         return _wrapResult(week, weeklyMode, dateString);
 
       case _FetchAuthExpired():
@@ -139,6 +146,7 @@ class StundenplanRepository extends ChangeNotifier {
         case _FetchSuccess(:final week):
           await _cache.put(weekKey, week);
           if (!_sameWeek(week, shown)) notifyListeners();
+          unawaited(_prefetchFollowingWeek(weekStart));
         case _FetchAuthExpired():
           unawaited(_silentReauthenticate(weekKey, weekStart));
         case _FetchFailed():
@@ -229,9 +237,41 @@ class StundenplanRepository extends ChangeNotifier {
       if (refetched is _FetchSuccess) {
         await _cache.put(weekKey, refetched.week);
         notifyListeners();
+        unawaited(_prefetchFollowingWeek(weekStart));
       }
     } finally {
       _reauthRunning = false;
+    }
+  }
+
+  /// Lädt nach der laufenden Woche still die nächste vorab. Sonst gibt es
+  /// beim ersten Öffnen in einer neuen Woche (z. B. Montagmorgen) nichts im
+  /// Cache, und die App muss auf die Schulseite warten. Nur für die laufende
+  /// Woche, damit Blättern keine Kette von Abrufen auslöst; höchstens alle
+  /// [prefetchMaxAge], um die Schulseite zu schonen.
+  Future<void> _prefetchFollowingWeek(DateTime weekStart) async {
+    final now = _clock();
+    final thisMonday = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday - 1),
+    );
+    if (weekStart.year != thisMonday.year ||
+        weekStart.month != thisMonday.month ||
+        weekStart.day != thisMonday.day) {
+      return;
+    }
+
+    final next = DateTime(weekStart.year, weekStart.month, weekStart.day + 7);
+    final key = DateFormat('dd.MM.yyyy').format(next);
+    if (!_refreshing.add(key)) return;
+    try {
+      final last = await _cache.fetchedAt(key);
+      if (last != null && now.difference(last) < prefetchMaxAge) return;
+      final fetched = await _tryFetchWeek(next, key);
+      if (fetched is _FetchSuccess) await _cache.put(key, fetched.week);
+    } finally {
+      _refreshing.remove(key);
     }
   }
 

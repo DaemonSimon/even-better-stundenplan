@@ -31,8 +31,15 @@ class TimetableCache {
 
   Future<WeeklyTimetable?> getFromDisk(String weekKey) => _disk.load(weekKey);
 
+  /// Wann die Woche zuletzt von der Schule geladen wurde (Speicher, sonst
+  /// Platte); null, wenn sie nie geladen wurde.
+  Future<DateTime?> fetchedAt(String weekKey) async {
+    return _memory[weekKey]?.loadedAt ?? await _disk.fetchedAt(weekKey);
+  }
+
   Future<void> put(String weekKey, WeeklyTimetable value) async {
-    _memory[weekKey] = _CacheEntry(value: value, fetchedAt: DateTime.now());
+    final now = DateTime.now();
+    _memory[weekKey] = _CacheEntry(value: value, fetchedAt: now, loadedAt: now);
 
     // Älteste Einträge entfernen, falls die Obergrenze überschritten wird.
     while (_memory.length > maxEntries) {
@@ -45,10 +52,15 @@ class TimetableCache {
   /// Legt eine von der Platte geladene (also veraltete) Woche in den
   /// Speicher, damit sie nicht bei jedem Aufruf neu gelesen wird. Sie gilt
   /// nicht als frisch und löst daher weiterhin eine Aktualisierung aus.
-  void rememberStale(String weekKey, WeeklyTimetable value) {
+  void rememberStale(
+    String weekKey,
+    WeeklyTimetable value, {
+    DateTime? loadedAt,
+  }) {
     _memory[weekKey] = _CacheEntry(
       value: value,
       fetchedAt: DateTime.fromMillisecondsSinceEpoch(0),
+      loadedAt: loadedAt,
     );
   }
 
@@ -56,16 +68,27 @@ class TimetableCache {
   /// beim nächsten Aufruf aber im Hintergrund neu geladen.
   void markAllStale() {
     for (final key in _memory.keys.toList()) {
-      rememberStale(key, _memory[key]!.value);
+      final entry = _memory[key]!;
+      rememberStale(key, entry.value, loadedAt: entry.loadedAt);
     }
   }
 }
 
 class _CacheEntry {
-  const _CacheEntry({required this.value, required this.fetchedAt});
+  const _CacheEntry({
+    required this.value,
+    required this.fetchedAt,
+    this.loadedAt,
+  });
 
   final WeeklyTimetable value;
+
+  /// Bis wann der Eintrag als frisch gilt (Epoch = veraltet).
   final DateTime fetchedAt;
+
+  /// Wann die Woche tatsächlich von der Schule geladen wurde; null bei
+  /// Einträgen, die nur von der Platte stammen.
+  final DateTime? loadedAt;
 }
 
 /// Plattenbasierter Cache als JSON-Datei mit begrenzter Anzahl Wochen.

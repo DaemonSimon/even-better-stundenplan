@@ -58,6 +58,9 @@ class _NoopDiskCache extends TimetableDiskCache {
 
   @override
   Future<WeeklyTimetable?> load(String weekKey) async => null;
+
+  @override
+  Future<DateTime?> fetchedAt(String weekKey) async => null;
 }
 
 /// Simuliert einen Parse-Fehler (z. B. geändertes HTML-Layout).
@@ -227,6 +230,63 @@ void main() {
         expect(week.days.single.date.day, 13);
       },
     );
+
+    group('prefetch of the following week', () {
+      late List<String> requested;
+      late MockClient client;
+
+      setUp(() {
+        requested = [];
+        client = MockClient((request) async {
+          requested.add(request.url.queryParameters['KlaBuDatum']!);
+          return http.Response(fixture('week_page5_real.html'), 200);
+        });
+      });
+
+      StundenplanRepository repositoryAt(
+        DateTime now, {
+        TimetableCache? cache,
+      }) => StundenplanRepository(
+        sessionManager: sessionManager,
+        api: StundenplanApi(client: client),
+        cache: cache ?? TimetableCache(disk: _NoopDiskCache()),
+        clock: () => now,
+      );
+
+      test('loading the current week also loads the next one', () async {
+        // Mittwoch, 12.08.2026: laufende Woche beginnt am 10.08.
+        final repository = repositoryAt(DateTime(2026, 8, 12, 7));
+
+        await repository.getTimetable('10.08.2026', weeklyMode: true);
+        await pumpEventQueue();
+
+        expect(requested, ['10.08.2026', '17.08.2026']);
+      });
+
+      test('other weeks do not trigger a chain of prefetches', () async {
+        final repository = repositoryAt(DateTime(2026, 8, 12, 7));
+
+        await repository.getTimetable('24.08.2026', weeklyMode: true);
+        await pumpEventQueue();
+
+        expect(requested, ['24.08.2026']);
+      });
+
+      test('a recently loaded next week is not fetched again', () async {
+        final now = DateTime(2026, 8, 12, 7);
+        final cache = TimetableCache(disk: _NoopDiskCache());
+        final repository = repositoryAt(now, cache: cache);
+
+        await repository.getTimetable('10.08.2026', weeklyMode: true);
+        await pumpEventQueue();
+        repository.refresh();
+        await repository.getTimetable('10.08.2026', weeklyMode: true);
+        await pumpEventQueue();
+
+        // Zweiter Abruf aktualisiert nur die laufende Woche.
+        expect(requested, ['10.08.2026', '17.08.2026', '10.08.2026']);
+      });
+    });
 
     group('offline-first', () {
       late ConnectivityMonitor connectivity;
