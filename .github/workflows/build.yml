@@ -196,3 +196,48 @@ jobs:
         status: completed
         releaseName: ${{ needs.release.outputs.version }}
         whatsNewDirectory: whatsnew
+
+  # Unsignierte iPhone-App fürs Release. Eigener Job nach dem Release:
+  # Hat GitHub gerade keinen freien Mac, scheitert nur dieser Teil, und
+  # Android-Release und Play-Upload sind trotzdem durch.
+  ios-release:
+    needs: release
+    if: needs.release.outputs.new_version == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+
+    steps:
+    - name: Clone repository
+      uses: actions/checkout@v4
+
+    - name: Set up Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: stable
+        flutter-version: 3.47.9
+
+    - run: flutter pub get
+
+    - name: Build iOS app (unsigned)
+      run: flutter build ios --release --no-codesign
+
+    # Eine .ipa ist ein ZIP mit dem Ordner Payload/Runner.app.
+    - name: Package unsigned IPA
+      run: |
+        mkdir -p Payload
+        cp -R build/ios/iphoneos/Runner.app Payload/
+        zip -qry "better_stundenplan-${VERSION}-ios-unsigned.ipa" Payload
+
+    - name: Attach IPA to release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v${{ env.VERSION }}
+        fail_on_unmatched_files: true
+        files: better_stundenplan-${{ env.VERSION }}-ios-unsigned.ipa
+        append_body: true
+        body: |
+          **iPhone:** `better_stundenplan-${{ env.VERSION }}-ios-unsigned.ipa` ist nicht signiert. Installieren nur über Sideloading (z. B. AltStore, SideStore, Sideloadly), dabei wird sie mit der eigenen Apple-ID signiert.
