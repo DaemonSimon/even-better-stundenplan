@@ -79,6 +79,16 @@ class WelcomePage extends StatelessWidget {
                     'gespeichert und nur zur Anmeldung an die jeweilige '
                     'Schulseite gesendet. Der Entwickler erhält keine Daten.',
               ),
+              const SizedBox(height: 8),
+              Text(
+                'Inoffizielle App eines Schülerprojekts. Nicht verbunden mit '
+                'der BBS Papenburg, dem Betreiber von Virtueller Stundenplan '
+                'oder der IServ GmbH.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 32),
               FilledButton(
                 onPressed: () => _finish(context, '/authenticate'),

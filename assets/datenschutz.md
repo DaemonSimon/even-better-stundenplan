@@ -1,12 +1,14 @@
 # Datenschutzerklärung – Better Stundenplan
 
-Stand: 29. November 2026
+Stand: 30. November 2026
 
 ## Wer ist verantwortlich?
 
-Entwickler: DaemonSimon (GitHub)
-Kontakt für Datenschutzfragen: https://github.com/DaemonSimon/even-better-stundenplan/issues
-Bitte schreibe dort keine Passwörter oder anderen persönlichen Daten hinein.
+Entwickler: Eike Ossevorth
+Kontakt für Datenschutzfragen: eike.ossevorth@gmail.com
+Alternativ: https://github.com/DaemonSimon/even-better-stundenplan/issues (öffentlich – bitte schreibe dort keine Passwörter oder anderen persönlichen Daten hinein).
+
+Better Stundenplan ist eine inoffizielle App eines Schülerprojekts und nicht mit der BBS Papenburg, dem Betreiber von Virtueller Stundenplan oder der IServ GmbH verbunden.
 
 ## Kurz gesagt
 
@@ -31,7 +33,7 @@ Die App verbindet sich per HTTPS mit:
 - bbs-papenburg.eu (IServ)
 - start.bbs-papenburg.de (Kollegium)
 
-Diese Seiten sehen dabei wie bei einem Besuch im Browser deine IP-Adresse und die Anfrage. Für sie gelten die Datenschutzerklärungen ihrer Betreiber. Öffnest du Links oder Dateien, werden sie an den Browser bzw. die App übergeben, die du dafür nutzt.
+Diese Seiten sehen dabei wie bei einem Besuch im Browser deine IP-Adresse und die Anfrage. Für sie gelten die Datenschutzerklärungen ihrer Betreiber. Öffnest du Links oder Dateien, werden sie an den Browser bzw. die App übergeben, die du dafür nutzt. Zum Abgeben einer IServ-Aufgabe öffnet die App die Aufgabe in deinem Browser; was du dort hochlädst oder eingibst, geht direkt vom Browser an IServ, die App bekommt davon nichts mit.
 
 ## Speicherdauer und Löschen
 
@@ -44,7 +46,7 @@ Die App legt keine eigenen Benutzerkonten an. Deine Schulkonten verwaltet deine 
 
 ## Kinder und Jugendliche
 
-Die App richtet sich an Schülerinnen und Schüler ab 16 Jahren. Der Entwickler erhebt von niemandem Daten.
+Die App richtet sich an Schülerinnen und Schüler ab 13 Jahren. Der Entwickler erhebt von niemandem Daten.
 
 ## Deine Rechte
 
@@ -56,4 +58,4 @@ Du hast nach der DSGVO und je nach Wohnort nach weiteren Gesetzen (z. B. in Kali
 
 # Privacy Policy (English summary)
 
-The developer (DaemonSimon, contact via the GitHub issue tracker above) runs no server and receives no data. No ads, no analytics, no tracking, no sale or sharing of personal information. Your login credentials are stored encrypted on your device and sent over HTTPS only to the school services you sign in to. Timetables, assignments, files, photos and settings stay on your device. You can delete everything under Settings > Datenschutz & Rechtliches > "Alle App-Daten löschen" or by uninstalling the app. The app is intended for students aged 16 and older.
+This is an unofficial app, not affiliated with BBS Papenburg, Virtueller Stundenplan or IServ GmbH. The developer (Eike Ossevorth, eike.ossevorth@gmail.com) runs no server and receives no data. No ads, no analytics, no tracking, no sale or sharing of personal information. Your login credentials are stored encrypted on your device and sent over HTTPS only to the school services you sign in to. Timetables, assignments, files, photos and settings stay on your device. You can delete everything under Settings > Datenschutz & Rechtliches > "Alle App-Daten löschen" or by uninstalling the app. The app is intended for students aged 13 and older.

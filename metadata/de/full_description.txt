@@ -1,12 +1,14 @@
-<p>Für Schülerinnen und Schüler der BBS Papenburg. Du brauchst deinen eigenen Zugang zu virtueller-stundenplan.org.</p>
+Dein Stundenplan der BBS Papenburg, übersichtlich auf dem Handy.
 
-<p><strong>Funktionen:</strong></p>
-<ul>
-  <li>Stundenplan nach Tagen mit Vertretungen und Raumänderungen</li>
-  <li>Eigene Hausaufgaben mit Fotos und Erinnerungen</li>
-  <li>Optional: Aufgaben, Dateien und Kalendertermine aus IServ</li>
-  <li>Offline nutzbar</li>
-  <li>Eigene Namen für Fächer, Lehrkräfte und Räume</li>
-</ul>
+Funktionen:
+• Stundenplan nach Tagen mit Vertretungen und Raumänderungen
+• Eigene Hausaufgaben mit Fotos und Erinnerungen
+• Optional: Aufgaben, Dateien und Kalendertermine aus IServ
+• Offline nutzbar
+• Eigene Namen für Fächer, Lehrkräfte und Räume
 
-<p><strong>Datenschutz:</strong> Kein eigener Server, keine Werbung, kein Tracking. Zugangsdaten werden verschlüsselt auf deinem Gerät gespeichert und nur an die Seiten gesendet, bei denen du dich anmeldest.</p>
+Du brauchst deinen eigenen Zugang zu virtueller-stundenplan.org.
+
+Datenschutz: Kein eigener Server, keine Werbung, kein Tracking. Zugangsdaten werden verschlüsselt auf deinem Gerät gespeichert und nur an die Seiten gesendet, bei denen du dich anmeldest.
+
+Hinweis: Inoffizielle App eines Schülerprojekts. Nicht verbunden mit der BBS Papenburg, dem Betreiber von Virtueller Stundenplan oder der IServ GmbH. IServ ist eine Marke der IServ GmbH.

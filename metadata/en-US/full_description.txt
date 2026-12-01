@@ -1,5 +1,7 @@
 <p>For students of BBS Papenburg (Germany). You need your own virtueller-stundenplan.org login.</p>
 
+<p><strong>Note:</strong> Unofficial app made by a student. Not affiliated with BBS Papenburg, the operator of Virtueller Stundenplan or IServ GmbH. IServ is a trademark of IServ GmbH.</p>
+
 <p><strong>Features:</strong></p>
 <ul>
   <li>Daily timetable with substitutions and room changes</li>

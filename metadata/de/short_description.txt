@@ -1,1 +1,1 @@
-App für den Stundenplan der BBS Papenburg
+Inoffizielle App: Stundenplan, Hausaufgaben & IServ für die BBS Papenburg
