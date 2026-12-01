@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'homework_image_viewer.dart';
 import '../pages/legal_page.dart';
 import '../pages/iserv_task_page.dart';
-import '../pages/iserv_web_page.dart';
+import '../utils/open_iserv_in_browser.dart';
 import '../services/iserv_task_detail.dart';
 
 import '../services/homework_attachments.dart';
@@ -1039,6 +1039,7 @@ class _TaskCard extends StatelessWidget {
                             File(path),
                             width: 84,
                             height: 84,
+                            cacheWidth: thumbnailCacheWidth(context, 84),
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const SizedBox(
                               width: 84,
@@ -1059,8 +1060,8 @@ class _TaskCard extends StatelessWidget {
   }
 }
 
-/// Öffnet einen Link: IServ-Seiten direkt in der App (angemeldet),
-/// alles andere im Browser.
+/// Öffnet einen Link: IServ-Aufgaben auf der eigenen Detailseite, andere
+/// IServ-Seiten als Custom Tab, alles andere im Browser.
 Future<void> _openLink(
   BuildContext context,
   IservSession session,
@@ -1077,11 +1078,7 @@ Future<void> _openLink(
     return;
   }
   if (session.isIservUrl(url)) {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => IservWebPage(url: url, session: session, title: title),
-      ),
-    );
+    await openIservInBrowser(context, url);
     return;
   }
   final uri = Uri.tryParse(url);
@@ -1344,6 +1341,7 @@ class _AttachmentPreview extends StatelessWidget {
               File(path),
               width: 72,
               height: 72,
+              cacheWidth: thumbnailCacheWidth(context, 72),
               fit: BoxFit.cover,
             ),
           ),

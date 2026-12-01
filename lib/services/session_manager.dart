@@ -26,6 +26,16 @@ class SessionManager extends ChangeNotifier {
 
   String? get sessionId => _sessionId;
 
+  /// Übernimmt die gespeicherte Sitzung ohne Netzwerk-Anfrage, damit die
+  /// App sofort starten kann. Ob sie noch gültig ist, prüft die Startseite
+  /// gleich danach mit [checkAuthentication].
+  Future<void> restoreSession() async {
+    final storedSessionId = await _storage.getSessionId();
+    final hasSession = storedSessionId != null && storedSessionId.isNotEmpty;
+    _sessionId = hasSession ? storedSessionId : null;
+    _setLoggedIn(hasSession);
+  }
+
   /// Prüft, ob die gespeicherte Sitzung noch gültig ist.
   /// Eine gültige Sitzung liefert die Stundenplan-Seite; abgelaufene
   /// Sitzungen werden per Redirect zur Login-Seite geschickt.

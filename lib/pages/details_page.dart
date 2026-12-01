@@ -202,11 +202,17 @@ class _DetailsPageState extends State<DetailsPage> {
           ),
         ],
       ),
+      // Scrollbar, damit bei großer Schrift oder im geteilten Bildschirm
+      // nichts abgeschnitten wird; passt alles, bleibt die untere Zeile unten.
       body: CustomScrollView(
-        physics: const NeverScrollableScrollPhysics(),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: EdgeInsets.fromLTRB(
+              32,
+              24,
+              32,
+              24 + MediaQuery.paddingOf(context).bottom,
+            ),
             sliver: SliverFillRemaining(
               hasScrollBody: false,
               child: Column(

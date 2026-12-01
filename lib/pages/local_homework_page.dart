@@ -179,7 +179,12 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
               ),
             )
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                16 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 for (final task in _homework)
                   Card(
@@ -232,6 +237,10 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
                                           File(task.imagePaths[index]),
                                           width: 100,
                                           height: 100,
+                                          cacheWidth: thumbnailCacheWidth(
+                                            context,
+                                            100,
+                                          ),
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, _, _) =>
                                               const SizedBox(
@@ -365,6 +374,7 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
                       File(image.path),
                       width: 64,
                       height: 64,
+                      cacheWidth: thumbnailCacheWidth(context, 64),
                       fit: BoxFit.cover,
                     ),
                 ],

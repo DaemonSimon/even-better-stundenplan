@@ -4,6 +4,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'max_width_frame.dart';
+
+/// Breite in Pixeln, auf die ein Vorschaubild beim Laden verkleinert wird.
+/// Fotos sind bis zu 2000 px breit; in voller Größe dekodiert belegt jedes
+/// Vorschaubild über 15 MB Speicher. Etwas Reserve (1,5×), damit auch
+/// Querformat-Fotos bei `BoxFit.cover` scharf bleiben.
+int thumbnailCacheWidth(BuildContext context, double size) =>
+    (size * MediaQuery.devicePixelRatioOf(context) * 1.5).round();
+
 class HomeworkImageViewer extends StatefulWidget {
   const HomeworkImageViewer({super.key, required this.path});
 
@@ -28,9 +37,7 @@ class _HomeworkImageViewerState extends State<HomeworkImageViewer> {
 
   @override
   void dispose() {
-    unawaited(
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
-    );
+    unawaited(applyDefaultOrientation());
     super.dispose();
   }
 

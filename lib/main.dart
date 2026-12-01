@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +17,7 @@ import 'services/secure_storage.dart';
 import 'services/teacher_directory.dart';
 import 'routes.dart';
 import 'components/class_card.dart';
+import 'components/max_width_frame.dart';
 import 'services/home_widget_service.dart';
 import 'services/homework_attachments.dart';
 import 'services/iserv_mapping.dart';
@@ -26,16 +26,27 @@ const Color _seedColor = Color(0xFFC59B31);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Hochformat nur auf Handys: Auf Tablets und aufgeklappten Foldables
+  // ignoriert Android 16 die Sperre ohnehin.
+  await applyDefaultOrientation();
   Intl.defaultLocale = 'de_DE';
   await initializeDateFormatting('de_DE');
   await _purgeExpiredHomework();
   await DemoMode.restore();
   final storage = SecureCredentialStorage();
-  await storage.migrateFromSharedPreferences();
-  SchoolAccount.update(await storage.getEmail());
   final sessionManager = SessionManager(storage: storage);
-  await sessionManager.checkAuthentication();
+  try {
+    await storage.migrateFromSharedPreferences();
+    SchoolAccount.update(await storage.getEmail());
+    // Ohne Netzwerk-Anfrage: Die Startseite prüft die Sitzung direkt nach
+    // dem ersten Bild. So hängt die App bei schlechtem Netz nicht bis zu
+    // 20 Sekunden im Startbildschirm.
+    await sessionManager.restoreSession();
+  } catch (error) {
+    // Keystore nicht lesbar: abgemeldet starten statt im Startbildschirm
+    // hängen zu bleiben.
+    debugPrint('Gespeicherte Anmeldung nicht lesbar: $error');
+  }
 
   // Kollegiums-Verzeichnis (Kürzel -> volle Namen) im Hintergrund laden.
   final teacherDirectory = TeacherDirectoryProvider(
@@ -140,16 +151,18 @@ class _MyAppState extends State<MyApp> {
         return MaterialApp.router(
           routerConfig: _router,
           // Im Demo-Modus deutlich machen, dass die Daten erfunden sind.
-          builder: (context, child) => ValueListenableBuilder<bool>(
-            valueListenable: DemoMode.active,
-            child: child,
-            builder: (context, demo, child) => demo
-                ? Banner(
-                    message: 'DEMO',
-                    location: BannerLocation.topStart,
-                    child: child,
-                  )
-                : child!,
+          builder: (context, child) => MaxWidthFrame(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: DemoMode.active,
+              child: child,
+              builder: (context, demo, child) => demo
+                  ? Banner(
+                      message: 'DEMO',
+                      location: BannerLocation.topStart,
+                      child: child,
+                    )
+                  : child!,
+            ),
           ),
           title: "Better Stundenplan",
           // Material-Texte (Datumsauswahl, Tooltips, "Abbrechen" …) auf

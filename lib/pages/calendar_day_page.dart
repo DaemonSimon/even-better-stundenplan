@@ -26,7 +26,12 @@ class CalendarDayPage extends StatelessWidget {
       body: dayEvents.isEmpty
           ? const Center(child: Text('Keine Kalendereinträge für diesen Tag'))
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                16 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 for (final event in dayEvents)
                   Card(

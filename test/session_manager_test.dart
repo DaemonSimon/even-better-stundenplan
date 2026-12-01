@@ -152,6 +152,37 @@ void main() {
       expect(storage.sessionId, 'stored');
     });
 
+    test('restoreSession uses the stored session without network', () async {
+      // Läuft vor dem ersten Bild: darf den Start nicht blockieren.
+      final storage = InMemoryCredentialStorage()..sessionId = 'stored';
+      var requests = 0;
+      final manager = SessionManager(
+        storage: storage,
+        client: MockClient((_) async {
+          requests++;
+          return http.Response('', 200);
+        }),
+      );
+
+      await manager.restoreSession();
+
+      expect(requests, 0);
+      expect(manager.isLoggedIn, isTrue);
+      expect(manager.sessionId, 'stored');
+    });
+
+    test('restoreSession stays logged out without stored session', () async {
+      final manager = SessionManager(
+        storage: InMemoryCredentialStorage(),
+        client: MockClient((_) async => http.Response('', 200)),
+      );
+
+      await manager.restoreSession();
+
+      expect(manager.isLoggedIn, isFalse);
+      expect(manager.sessionId, isNull);
+    });
+
     test('checkAuthentication fails without stored session', () async {
       final storage = InMemoryCredentialStorage();
       final manager = SessionManager(

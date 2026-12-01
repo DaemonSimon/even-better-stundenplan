@@ -6,7 +6,7 @@ import 'package:open_filex/open_filex.dart';
 import '../services/iserv_offline_store.dart';
 import '../services/iserv_session.dart';
 import '../services/iserv_task_detail.dart';
-import 'iserv_web_page.dart';
+import '../utils/open_iserv_in_browser.dart';
 
 /// Eigene Detailseite einer IServ-Aufgabe: Titel, Lehrkraft, Termine,
 /// Beschreibung, Dateien und Abgabestatus – im Stil der App statt der
@@ -64,17 +64,7 @@ class _IservTaskPageState extends State<IservTaskPage> {
     if (mounted && cached.isNotEmpty) setState(() => _cachedUrls = cached);
   }
 
-  void _openInIserv() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => IservWebPage(
-          url: widget.url,
-          session: widget.session,
-          title: widget.title,
-        ),
-      ),
-    );
-  }
+  void _openInIserv() => openIservInBrowser(context, widget.url);
 
   Future<void> _openAttachment(IservAttachment attachment) async {
     setState(() => _downloading = attachment.url);
@@ -141,7 +131,12 @@ class _IservTaskPageState extends State<IservTaskPage> {
     final theme = Theme.of(context);
     final finished = detail.status.isNotEmpty;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        32 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         Text(
           detail.title.isEmpty ? widget.title : detail.title,
