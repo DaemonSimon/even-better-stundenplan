@@ -155,6 +155,36 @@ jobs:
         name: release-artifacts
         path: artifacts
 
+    - name: Checkout repository (with history)
+      if: env.HAS_PLAY_KEY == 'true'
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    # "Neu"-Text für die Tester aus den Commit-Nachrichten seit der letzten
+    # Version. Reine Versions- und CI-Commits fallen weg; Play erlaubt
+    # höchstens 500 Zeichen, überzählige Zeilen werden weggelassen.
+    - name: Release notes from commits
+      if: env.HAS_PLAY_KEY == 'true'
+      env:
+        VERSION: ${{ needs.release.outputs.version }}
+        LC_ALL: C.UTF-8
+      run: |
+        prev=$(git tag --list 'v*' --sort=-v:refname | grep -vxF "v${VERSION}" | head -n 1 || true)
+        range="${prev:+${prev}..}HEAD"
+        nl=$'\n'
+        notes=""
+        while IFS= read -r subject; do
+          candidate="${notes:+${notes}${nl}}• ${subject}"
+          [ "${#candidate}" -le 500 ] || break
+          notes="$candidate"
+        done < <(git log --no-merges --format=%s "$range" | grep -vE '^(Version [0-9.]+$|CI:)')
+        [ -n "$notes" ] || notes="Fehlerbehebungen und kleine Verbesserungen."
+        mkdir -p whatsnew
+        printf '%s\n' "$notes" > whatsnew/whatsnew-de-DE
+        echo "Release-Notizen (seit ${prev:-Anfang}):"
+        cat whatsnew/whatsnew-de-DE
+
     - name: Upload to Google Play (closed testing)
       if: env.HAS_PLAY_KEY == 'true'
       uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
@@ -165,3 +195,4 @@ jobs:
         track: alpha
         status: completed
         releaseName: ${{ needs.release.outputs.version }}
+        whatsNewDirectory: whatsnew
