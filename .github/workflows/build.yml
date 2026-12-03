@@ -148,18 +148,19 @@ jobs:
           echo "::notice::PLAY_SERVICE_ACCOUNT_JSON fehlt – Upload zu Google Play übersprungen."
         fi
 
+    # Muss vor dem Download stehen: checkout leert den Ordner.
+    - name: Checkout repository (with history)
+      if: env.HAS_PLAY_KEY == 'true'
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
     - name: Download artifacts
       if: env.HAS_PLAY_KEY == 'true'
       uses: actions/download-artifact@v4
       with:
         name: release-artifacts
         path: artifacts
-
-    - name: Checkout repository (with history)
-      if: env.HAS_PLAY_KEY == 'true'
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
 
     # "Neu"-Text für die Tester aus den Commit-Nachrichten seit der letzten
     # Version. Reine Versions- und CI-Commits fallen weg; Play erlaubt
