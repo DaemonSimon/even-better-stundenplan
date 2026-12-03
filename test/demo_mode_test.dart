@@ -54,6 +54,8 @@ void main() {
       throwsA(isA<IservLoginException>()),
     );
 
+    // So schickt es das Anmeldefeld: mit ergänzter Mail-Endung.
+    expect(await session.login(completeIservAccount('demo'), 'demo'), isTrue);
     expect(await session.login('demo', 'demo'), isTrue);
     expect(await session.ensureAuthenticated(), isTrue);
 

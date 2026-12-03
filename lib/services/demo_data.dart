@@ -40,8 +40,9 @@ http.StreamedResponse demoResponse(http.BaseRequest request) {
     final fields = request is http.Request
         ? Uri.splitQueryString(request.body)
         : const <String, String>{};
-    if (fields['_username']?.toLowerCase() != 'demo' ||
-        fields['_password'] != 'demo') {
+    // Das Anmeldefeld ergänzt die Mail-Endung: "demo@bbs-papenburg.eu".
+    final account = fields['_username']?.toLowerCase().split('@').first;
+    if (account != 'demo' || fields['_password'] != 'demo') {
       return reply(_loginForm);
     }
     return reply(
