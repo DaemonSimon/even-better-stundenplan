@@ -13,12 +13,16 @@ import 'http_timeout.dart';
 /// Domain der IServ-Accounts der Schule.
 const String kIservMailDomain = 'bbs-papenburg.eu';
 
-/// Vollständiger Account: "max.mustermann" wird zu
-/// "max.mustermann@bbs-papenburg.eu". Mit "@" bleibt die Eingabe, wie sie ist.
-String completeIservAccount(String input) {
+/// Account-Name, wie IServ ihn erwartet: "max.mustermann@bbs-papenburg.eu"
+/// wird zu "max.mustermann". IServ lehnt die Anmeldung mit der ganzen
+/// Adresse ab. Andere Adressen bleiben, wie sie sind.
+String iservAccountName(String input) {
   final account = input.trim();
-  if (account.isEmpty || account.contains('@')) return account;
-  return '$account@$kIservMailDomain';
+  final suffix = '@$kIservMailDomain';
+  if (account.toLowerCase().endsWith(suffix)) {
+    return account.substring(0, account.length - suffix.length);
+  }
+  return account;
 }
 
 class IservException implements Exception {
@@ -456,6 +460,8 @@ class IservSession {
     if (username.trim().isEmpty || password.isEmpty) {
       throw const IservLoginException('Benutzername und Passwort erforderlich');
     }
+    // Auch gespeicherte Anmeldungen mit ganzer Adresse (bis 1.5.8).
+    final account = iservAccountName(username);
 
     final http.Response page;
     try {
@@ -477,7 +483,7 @@ class IservSession {
     }
 
     final data = <String, String>{
-      '_username': username.trim(),
+      '_username': account,
       '_password': password,
       '_remember_me': 'on',
     };
@@ -528,7 +534,7 @@ class IservSession {
     // IServ-Versionen nicht und würde einen Erfolg als Fehler melden).
     await _persist();
     // Für die stille Neuanmeldung merken.
-    await _credentials.save(username.trim(), password);
+    await _credentials.save(account, password);
     await _resetReloginState();
     return true;
   }
