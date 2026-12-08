@@ -92,4 +92,27 @@ void main() {
       expect(result.length, 2);
     });
   });
+
+  test('groupsInWeek findet Gruppen in Fach und Lehrkraft', () {
+    LessonEntry entry(String lesson, String teacher) =>
+        LessonEntry(lesson: lesson, teacher: teacher, room: '');
+    WeeklyTimetable week(List<LessonEntry> lessons) => WeeklyTimetable(
+      weekStart: DateTime(2026, 12, 7),
+      days: [
+        DailyTimetable(
+          date: DateTime(2026, 12, 7),
+          timeSlots: [TimeSlot(period: 1, lessons: lessons)],
+        ),
+      ],
+    );
+
+    expect(
+      groupsInWeek(week([entry('A:L07P', 'MUE'), entry('DEU', 'b:KRE')])),
+      {'A', 'B'},
+    );
+    expect(
+      groupsInWeek(week([entry('DEU', 'MUE'), entry('LF3', '')])),
+      isEmpty,
+    );
+  });
 }

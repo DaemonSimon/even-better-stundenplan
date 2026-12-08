@@ -39,6 +39,21 @@ class HomeWidgetService {
     await schedule();
   });
 
+  /// Kann die App das Widget selbst auf den Startbildschirm legen lassen?
+  /// (Nur Android 8+ und nicht jeder Launcher.)
+  static Future<bool> canPin() async {
+    try {
+      return await HomeWidget.isRequestPinWidgetSupported() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Fragt den Launcher, ob er das Widget auf den Startbildschirm legt.
+  static Future<void> requestPin() => _quietly(
+    () => HomeWidget.requestPinWidget(qualifiedAndroidName: _androidWidget),
+  );
+
   /// Stündliches Nachladen nur, solange ein Widget auf dem Startbildschirm
   /// liegt.
   static Future<void> schedule() => _quietly(() async {

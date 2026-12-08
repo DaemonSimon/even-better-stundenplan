@@ -31,6 +31,11 @@ class _NoStorage implements CredentialStorage {
   Future<void> clear() async {}
 }
 
+class _LoggedInStorage extends _NoStorage {
+  @override
+  Future<String?> getSessionId() async => 'sitzung';
+}
+
 /// Autofill-Hinweise aller Textfelder im Baum.
 List<Iterable<String>?> _hints(WidgetTester tester) => [
   for (final field in tester.widgetList<TextField>(find.byType(TextField)))
@@ -38,32 +43,129 @@ List<Iterable<String>?> _hints(WidgetTester tester) => [
 ];
 
 void main() {
-  testWidgets('Willkommensbildschirm führt zur Anmeldung und merkt sich das', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues({});
-    expect(await WelcomePage.isDone(), isFalse);
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
 
+  /// Startet den Rundgang; mit [loggedIn] ist der Stundenplan schon
+  /// angemeldet.
+  Future<void> pumpWelcome(
+    WidgetTester tester, {
+    bool loggedIn = false,
+    Future<Set<String>?> Function()? loadGroups,
+    Future<bool> Function()? requestPermission,
+  }) async {
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    final sessionManager = SessionManager(
+      storage: loggedIn ? _LoggedInStorage() : _NoStorage(),
+      client: MockClient((_) async => http.Response('', 200)),
+    );
+    await sessionManager.restoreSession();
     final router = GoRouter(
       initialLocation: '/welcome',
       routes: [
-        GoRoute(path: '/welcome', builder: (_, __) => const WelcomePage()),
         GoRoute(
-          path: '/authenticate',
-          builder: (_, __) => const Text('Login-Seite'),
+          path: '/welcome',
+          builder: (_, __) => WelcomePage(
+            sessionManager: sessionManager,
+            showWidgetStep: false,
+            loadGroups: loadGroups,
+            requestNotificationPermission:
+                requestPermission ?? () async => true,
+          ),
         ),
         GoRoute(path: '/', builder: (_, __) => const Text('Start')),
       ],
     );
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Rundgang ohne Anmeldung: überspringen, Erinnerung, fertig', (
+    tester,
+  ) async {
+    var permissionAsked = false;
+    await pumpWelcome(
+      tester,
+      requestPermission: () async {
+        permissionAsked = true;
+        return true;
+      },
+    );
+    expect(await WelcomePage.isDone(), isFalse);
 
     expect(find.text('Willkommen bei Better Stundenplan'), findsOneWidget);
-    await tester.ensureVisible(find.text("Los geht's – anmelden"));
-    await tester.tap(find.text("Los geht's – anmelden"));
-    await tester.pumpAndSettle();
+    await tap(tester, "Los geht's");
+    expect(find.text('Dein Stundenplan'), findsOneWidget);
+    await tap(tester, 'Überspringen');
+    expect(find.text('IServ (freiwillig)'), findsOneWidget);
+    await tap(tester, 'Überspringen');
+    // Ohne Stundenplan lässt sich keine Gruppe prüfen, ohne IServ gibt es
+    // keinen Kalender: weiter mit den Erinnerungen.
+    expect(find.text('Erinnerungen'), findsOneWidget);
+    await tap(tester, 'Weiter');
+    expect(permissionAsked, isTrue);
+    expect(find.text('Fertig!'), findsOneWidget);
+    await tap(tester, 'Zum Stundenplan');
 
-    expect(find.text('Login-Seite'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
     expect(await WelcomePage.isDone(), isTrue);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('homework_reminders_enabled'), isTrue);
+  });
+
+  testWidgets('Rundgang fragt nach den Gruppen aus dem Stundenplan', (
+    tester,
+  ) async {
+    await pumpWelcome(
+      tester,
+      loggedIn: true,
+      loadGroups: () async => {'B', 'A'},
+    );
+    await tap(tester, "Los geht's");
+    expect(find.text('Stundenplan verbunden'), findsOneWidget);
+    await tap(tester, 'Weiter');
+    await tap(tester, 'Überspringen'); // IServ
+
+    expect(find.text('Deine Kursgruppe'), findsOneWidget);
+    expect(find.textContaining('die Gruppen A und B'), findsOneWidget);
+    await tap(tester, 'Gruppe B');
+    await tap(tester, 'Weiter');
+    expect(find.text('Erinnerungen'), findsOneWidget);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('timetable.group'), 'B');
+  });
+
+  testWidgets('Rundgang überspringt die Gruppe, wenn es keine gibt', (
+    tester,
+  ) async {
+    await pumpWelcome(
+      tester,
+      loggedIn: true,
+      loadGroups: () async => <String>{},
+    );
+    await tap(tester, "Los geht's");
+    await tap(tester, 'Weiter');
+    await tap(tester, 'Überspringen'); // IServ
+
+    expect(find.text('Deine Kursgruppe'), findsNothing);
+    expect(find.text('Erinnerungen'), findsOneWidget);
+  });
+
+  testWidgets('Rundgang fragt nach A/B, wenn der Plan nicht lädt', (
+    tester,
+  ) async {
+    await pumpWelcome(tester, loggedIn: true, loadGroups: () async => null);
+    await tap(tester, "Los geht's");
+    await tap(tester, 'Weiter');
+    await tap(tester, 'Überspringen'); // IServ
+
+    expect(find.text('Deine Kursgruppe'), findsOneWidget);
+    expect(find.text('Gruppe A'), findsOneWidget);
+    expect(find.text('Gruppe B'), findsOneWidget);
   });
 
   testWidgets('Stundenplan-Login meldet E-Mail und Passwort an Autofill', (
@@ -102,7 +204,9 @@ void main() {
       baseUrl: 'https://schule.example.de/iserv',
     );
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: IservTasksView(session: session))),
+      MaterialApp(
+        home: Scaffold(body: IservTasksView(session: session)),
+      ),
     );
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));

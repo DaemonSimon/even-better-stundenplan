@@ -32,7 +32,7 @@ void main() {
     await wait(tester, 5);
     await shot(tester, '1-start');
 
-    await tapIfThere(tester, find.text("Los geht's – anmelden"));
+    await tapIfThere(tester, find.text("Los geht's"));
     await shot(tester, '2-anmeldung');
 
     final fields = find.byType(TextFormField);
@@ -41,6 +41,15 @@ void main() {
     await tester.enterText(fields.at(1), 'demo');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await wait(tester, 5);
+
+    // Restliche Schritte des Rundgangs überspringen.
+    for (var i = 0; i < 8; i++) {
+      if (await tapIfThere(tester, find.text('Zum Stundenplan'))) break;
+      if (!await tapIfThere(tester, find.text('Überspringen'))) {
+        await tapIfThere(tester, find.text('Weiter'));
+      }
+    }
+    await wait(tester, 3);
     await shot(tester, '3-stundenplan');
 
     if (await tapIfThere(tester, find.byType(ClassCard))) {

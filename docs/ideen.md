@@ -1,30 +1,10 @@
 # Projektideen
 
-Ideen für später. Noch nichts davon ist gebaut.
+Ideen für später.
 
 ## 1. Einrichtung Schritt für Schritt beim ersten Start
 
-**Problem:** Beim ersten Start gibt es nur eine Textwand (`lib/pages/welcome_page.dart`). Gute Funktionen sind aus und stecken in den Einstellungen, die kaum jemand öffnet:
-
-- Erinnerungen an Hausaufgaben und Termine (aus)
-- Abgleich mit dem IServ-Kalender, also Klausuren im Plan (aus)
-- Kursgruppe A oder B
-- Widget auf dem Startbildschirm (nur Android)
-
-**Idee:** Ein kurzer Rundgang, ein Bildschirm pro Schritt, jeder mit "Überspringen":
-
-1. **Willkommen:** Was die App kann, in einem Satz und mit Bild. Hinweis "inoffiziell" bleibt.
-2. **Stundenplan:** Anmelden mit E-Mail und Schülercode.
-3. **IServ (optional):** Anmelden, dann gibt es Aufgaben und Klausuren.
-4. **Klausuren im Plan:** Schalter für den Kalender-Abgleich, nur wenn IServ angemeldet ist.
-5. **Kursgruppe:** A, B oder "alle Stunden zeigen".
-6. **Erinnerungen:** Ein- oder ausschalten und Uhrzeit wählen. Erst hier fragt das System nach der Erlaubnis für Benachrichtigungen, damit klar ist, wofür.
-7. **Widget (nur Android):** Zeigen, wie man es auf den Startbildschirm legt.
-8. **Fertig:** "Alles lässt sich später in den Einstellungen ändern."
-
-**Zu klären**
-- Sehen Nutzer, die schon angemeldet sind, den Rundgang nach einem Update? Vorschlag: nein, höchstens ein kurzer Hinweis auf neue Funktionen.
-- Der Demo-Zugang muss weiter funktionieren, auch für die Prüfung bei Apple.
+Umgesetzt in Version 1.5.10 (`lib/pages/welcome_page.dart`). Die Frage nach der Kursgruppe kommt nur, wenn der Stundenplan Gruppen enthält.
 
 ## 2. Mittagessen (SmartMensa)
 

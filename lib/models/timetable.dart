@@ -88,6 +88,14 @@ String? groupPrefixOf(String value) {
   return null;
 }
 
+/// Alle Kursgruppen (z. B. {"A", "B"}), die in einer Woche vorkommen.
+Set<String> groupsInWeek(WeeklyTimetable week) => {
+  for (final day in week.days)
+    for (final slot in day.timeSlots)
+      for (final entry in slot.lessons)
+        ?(groupPrefixOf(entry.lesson) ?? groupPrefixOf(entry.teacher)),
+};
+
 /// Entfernt ein Gruppen-Präfix ("A:"/"B:") aus einem Wert, falls vorhanden.
 String stripGroupPrefix(String value) {
   final colon = value.indexOf(':');

@@ -119,7 +119,8 @@ class _MyAppState extends State<MyApp> {
     routes: <RouteBase>[
       GoRoute(
         path: '/welcome',
-        builder: (context, state) => const WelcomePage(),
+        builder: (context, state) =>
+            WelcomePage(sessionManager: widget.sessionManager),
       ),
       GoRoute(
         path: '/',
