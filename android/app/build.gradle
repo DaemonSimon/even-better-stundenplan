@@ -32,6 +32,14 @@ android {
         targetSdk = 36 // Google Play verlangt seit 31.08.2026 API 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders.appLabel = "Better Stundenplan"
+
+        // Test-Build neben der echten App:
+        // flutter build apk --android-project-arg testBuild=true
+        if (project.hasProperty("testBuild")) {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders.appLabel = "Stundenplan Test"
+        }
     }
 
     dependenciesInfo {
