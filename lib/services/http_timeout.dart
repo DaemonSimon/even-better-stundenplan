@@ -7,7 +7,7 @@ const Duration kHttpTimeout = Duration(seconds: 20);
 
 /// User-Agent für Anfragen an die Schulseiten.
 const String kUserAgent =
-    'BetterStundenplan/1.5.4 (+https://github.com/LarvenStein/better-stundenplan)';
+    'BetterStundenplan/1.5.10 (+https://github.com/LarvenStein/better-stundenplan)';
 
 /// Schickt [request] und liest die Antwort vollständig – beides mit
 /// [timeout]. Wirft bei Überschreitung eine `TimeoutException`.
