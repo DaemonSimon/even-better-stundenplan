@@ -136,6 +136,7 @@ class _LessonDetailSheet extends StatelessWidget {
           subject: lessons.first.lesson.trim(),
           lessonDate: day.date,
           periods: homeworkPeriods,
+          aliasTeacher: aliasTeacher(lessons),
           onChanged: onHomeworkChanged,
         ),
       ),
@@ -148,7 +149,6 @@ class _LessonDetailSheet extends StatelessWidget {
     final scheme = theme.colorScheme;
     final lesson = lessons.first;
     final dayName = DateFormat('EEEE, dd.MM.yyyy').format(day.date);
-    final hasSubject = lesson.lesson.trim().isNotEmpty;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -212,10 +212,10 @@ class _LessonDetailSheet extends StatelessWidget {
                   icon: const Icon(Icons.copy, size: 18),
                   label: const Text('Kopieren'),
                 ),
+                // Auch Stunden ohne Fach (z. B. Teamteaching) bekommen
+                // Hausaufgaben; sie hängen an Datum und Stunde.
                 TextButton.icon(
-                  onPressed: hasSubject
-                      ? () => _openLocalHomework(context)
-                      : null,
+                  onPressed: () => _openLocalHomework(context),
                   icon: const Icon(Icons.edit_note_outlined, size: 18),
                   label: const Text('Hausaufgaben'),
                 ),

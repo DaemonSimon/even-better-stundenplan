@@ -17,6 +17,7 @@ import 'package:better_stundenplan/providers/teacher_directory_provider.dart';
 import 'package:better_stundenplan/services/school_account.dart';
 import 'package:better_stundenplan/services/group_preference.dart';
 import 'package:better_stundenplan/services/iserv_calendar.dart';
+import 'package:better_stundenplan/services/iserv_mapping.dart';
 import 'package:better_stundenplan/services/secure_storage.dart';
 import 'package:better_stundenplan/services/session_manager.dart';
 import 'package:better_stundenplan/services/stundenplan_api.dart';
@@ -644,6 +645,53 @@ void main() {
       final struck = tester.widget<Text>(find.text('Sylvia Eppen'));
       expect(struck.style?.decoration, TextDecoration.lineThrough);
       expect(find.text('Jens Schwede'), findsNWidgets(2));
+    });
+  });
+
+  group('homework entry from a lesson', () {
+    Future<void> enterHomework(WidgetTester tester, Finder card) async {
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Hausaufgaben'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hausaufgabe eintragen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Seite 42');
+      await tester.tap(find.text('Speichern'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('works for a lesson with a subject', (tester) async {
+      await tester.pumpWidget(
+        buildTestWidget(
+          fixtureRepository(sessionManager, 'week_vertretung.html'),
+          day: 0,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await enterHomework(tester, find.text('Sport'));
+
+      expect(find.text('Seite 42'), findsOneWidget);
+      expect((await TempAssignmentStore().load()).single.title, 'Seite 42');
+    });
+
+    testWidgets('works for a lesson without a subject', (tester) async {
+      await tester.pumpWidget(
+        buildTestWidget(
+          fixtureRepository(sessionManager, 'week_team_teaching.html'),
+          day: 3, // Donnerstag 7+8: Teamteaching ohne Fach
+          clock: () => DateTime(2026, 8, 13, 7),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await enterHomework(tester, find.text('B004'));
+
+      expect(find.text('Seite 42'), findsOneWidget);
+      final stored = (await TempAssignmentStore().load()).single;
+      expect(stored.title, 'Seite 42');
+      expect(stored.periods, [7, 8]);
     });
   });
 

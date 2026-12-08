@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../components/homework_image_viewer.dart';
 import '../services/homework_attachments.dart';
+import '../components/subject_name_label.dart';
 import '../services/iserv_mapping.dart';
 
 class LocalHomeworkPage extends StatefulWidget {
@@ -15,10 +16,16 @@ class LocalHomeworkPage extends StatefulWidget {
     required this.subject,
     required this.lessonDate,
     required this.periods,
+    this.aliasTeacher,
     this.onChanged,
   });
 
+  /// Fach wie im Stundenplan (kann bei Stunden ohne Fach leer sein).
   final String subject;
+
+  /// Lehrkraft, unter der ein selbst vergebener Name für eine Stunde ohne
+  /// Fach gespeichert ist (siehe `aliasTeacher`).
+  final String? aliasTeacher;
   final DateTime lessonDate;
   final List<int> periods;
   final VoidCallback? onChanged;
@@ -143,7 +150,21 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.subject} · ${widget.periods.join('+')}. Stunde'),
+        title: Row(
+          children: [
+            Flexible(
+              child: SubjectNameLabel(
+                raw: widget.subject,
+                stripGroup: true,
+                teacher: widget.aliasTeacher,
+                emptyText: 'Ohne Fach',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Text(' · ${widget.periods.join('+')}. Stunde'),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Hausaufgabe hinzufügen',
