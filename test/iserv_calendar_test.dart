@@ -67,6 +67,71 @@ void main() {
       expect(events.single.description, 'Erörterung');
       expect(events.single.isExam, isTrue);
     });
+    test('liest Beschreibung und Angaben aus dem Klausurplan', () {
+      final events = parseIservCalendarJson([
+        {
+          'id': 'exam-plan-exam-1',
+          'title': 'Datenbanken (Klausur) - TEST-1',
+          'start': '2026-12-09T10:00:00+01:00',
+          'end': '2026-12-09T11:30:00+01:00',
+          'plugin': 'exam-plan',
+          'displayFields': [
+            {'text': 'TEST-1', 'label': 'Gruppen'},
+            {'text': 'ja', 'label': 'Sichtbar'},
+            {
+              'text': 'Abfragen\r\n• Joins\r\n• Gruppieren',
+              'label': 'Beschreibung',
+            },
+          ],
+        },
+      ], calendar: 'Klausurplan');
+
+      final event = events.single;
+      expect(event.description, 'Abfragen\r\n• Joins\r\n• Gruppieren');
+      expect(event.displayTitle, 'Datenbanken');
+      expect(event.details.map((d) => '${d.label}: ${d.text}'), [
+        'Gruppen: TEST-1',
+      ]);
+      expect(event.isExam, isTrue);
+    });
+
+    test('liest Ort, Kategorie und HTML-Beschreibung normaler Termine', () {
+      final event = parseIservCalendarJson([
+        {
+          'id': 'abc',
+          'title': 'Ausflug',
+          'start': '2026-12-04T11:45:00+01:00',
+          'description': null,
+          'descriptionHtml':
+              '<p>Treffpunkt <b>Haupteingang</b></p><ul>'
+              '<li>Jacke</li><li>Essen</li></ul>',
+          'category': 'Klausur',
+          'location': 'Raum A1',
+          'creator': 'Frau Muster',
+        },
+      ]).single;
+
+      expect(event.description, 'Treffpunkt Haupteingang\n\n• Jacke\n• Essen');
+      expect(event.location, 'Raum A1');
+      expect(event.isExam, isTrue);
+      expect(
+        event.details.map((d) => d.label),
+        containsAll(['Kategorie', 'Erstellt von']),
+      );
+    });
+
+    test('Ort und Angaben überstehen Speichern und Laden', () {
+      final event = IservCalendarEvent(
+        id: 'x',
+        title: 'Test',
+        start: DateTime(2026, 12, 4, 8),
+        location: 'Raum B2',
+        details: const [IservCalendarDetail('Gruppen', 'TEST-1')],
+      );
+      final restored = IservCalendarEvent.fromJson(event.toJson());
+      expect(restored.location, 'Raum B2');
+      expect(restored.details.single.text, 'TEST-1');
+    });
   });
 
   TestWidgetsFlutterBinding.ensureInitialized();

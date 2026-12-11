@@ -120,11 +120,12 @@ class _LessonDetailSheet extends StatelessWidget {
   }
 
   void _openCalendar(BuildContext context) {
-    Navigator.of(context).pop();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => CalendarDayPage(day: day.date, events: calendarEvents),
-      ),
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    openCalendarEvents(
+      navigator.context,
+      day: day.date,
+      events: calendarEvents,
     );
   }
 

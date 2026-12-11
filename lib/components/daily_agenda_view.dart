@@ -755,12 +755,10 @@ class _TimeColumn extends StatelessWidget {
                       minWidth: 22,
                       minHeight: 20,
                     ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            CalendarDayPage(day: day, events: dayEvents),
-                      ),
-                    ),
+                    // Termine dieser Stunde, z. B. die Klausur, direkt
+                    // als ganze Seite mit Beschreibung.
+                    onPressed: () =>
+                        openCalendarEvents(context, day: day, events: events),
                     icon: Icon(
                       Icons.event_outlined,
                       size: 15,

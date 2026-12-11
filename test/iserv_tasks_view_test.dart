@@ -190,7 +190,7 @@ void main() {
     expect(offen.dy, lessThan(vergangen.dy));
 
     // Klausur genau einmal, mit Kennzeichnung und Beschreibung.
-    expect(find.text('Klausur Deutsch (Klausur) - ITA26-1'), findsOneWidget);
+    expect(find.text('Klausur Deutsch'), findsOneWidget);
     expect(find.text('Klausur'), findsOneWidget);
     expect(find.text('Erörterung'), findsOneWidget);
 

@@ -87,9 +87,20 @@ http.StreamedResponse demoResponse(http.BaseRequest request) {
       jsonEncode([
         {
           'id': 'k1',
-          'title': 'Klausur Mathematik',
+          'title': 'Klausur Mathematik (Klausur) - DEMO-1',
           'start': _inDays(5, 8),
           'end': _inDays(5, 10),
+          'displayFields': [
+            {'text': 'DEMO-1', 'label': 'Gruppen'},
+            {'text': 'ja', 'label': 'Sichtbar'},
+            {
+              'text':
+                  'Themen:\r\n• Lineare Funktionen\r\n• Steigung und '
+                  'Achsenabschnitt\r\n• Textaufgaben\r\nTaschenrechner '
+                  'und Formelsammlung mitbringen.',
+              'label': 'Beschreibung',
+            },
+          ],
         },
         {
           'id': 'k2',

@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'homework_image_viewer.dart';
+import '../pages/calendar_event_page.dart';
 import '../pages/legal_page.dart';
 import '../pages/iserv_task_page.dart';
 import '../utils/open_iserv_in_browser.dart';
@@ -830,33 +831,45 @@ class _CalendarTaskEntry extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(left: BorderSide(color: accent, width: 4)),
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => CalendarEventPage(event: event),
+          ),
         ),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(event.title, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 12,
-              runSpacing: 2,
-              children: [
-                if (event.isExam)
-                  _MetaRow(
-                    icon: Icons.assignment_late_outlined,
-                    text: 'Klausur',
-                  ),
-                _MetaRow(icon: Icons.event, text: '$day · $time'),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: accent, width: 4)),
+          ),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(event.displayTitle, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 12,
+                runSpacing: 2,
+                children: [
+                  if (event.isExam)
+                    _MetaRow(
+                      icon: Icons.assignment_late_outlined,
+                      text: 'Klausur',
+                    ),
+                  _MetaRow(icon: Icons.event, text: '$day · $time'),
+                ],
+              ),
+              if (event.description.trim().isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  event.description.trim(),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
-            ),
-            if (event.description.trim().isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(event.description.trim(), style: theme.textTheme.bodySmall),
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -6,6 +6,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'iserv_session.dart';
 
+/// Eine weitere Angabe zu einem Termin, z. B. "Gruppen: ITA26-1".
+class IservCalendarDetail {
+  const IservCalendarDetail(this.label, this.text);
+
+  final String label;
+  final String text;
+
+  Map<String, dynamic> toJson() => {'label': label, 'text': text};
+}
+
 class IservCalendarEvent {
   const IservCalendarEvent({
     required this.id,
@@ -14,22 +24,47 @@ class IservCalendarEvent {
     this.end,
     this.description = '',
     this.calendar = '',
+    this.location = '',
+    this.details = const [],
   });
 
   final String id;
   final String title;
   final DateTime start;
   final DateTime? end;
+
+  /// Beschreibung wie in IServ (Text mit Zeilenumbrüchen).
   final String description;
 
   /// Name des IServ-Kalenders (z. B. "Klausurplan"), falls bekannt.
   final String calendar;
 
+  /// Ort, z. B. "Raum B007".
+  final String location;
+
+  /// Weitere Angaben aus IServ (Gruppen, Kategorie, Ersteller …).
+  final List<IservCalendarDetail> details;
+
   /// Klausur: Titel oder Kalendername enthält "Klausur"
   /// (z. B. "Klausur Deutsch (Klausur) - ITA26-1" im "Klausurplan").
   bool get isExam =>
       title.toLowerCase().contains('klausur') ||
-      calendar.toLowerCase().contains('klausur');
+      calendar.toLowerCase().contains('klausur') ||
+      details.any(
+        (d) => d.label == 'Kategorie' && d.text.toLowerCase() == 'klausur',
+      );
+
+  /// Titel ohne den Zusatz des Klausurplans, z. B. "SQL" statt
+  /// "SQL (Klausur) - ITA26-1".
+  String get displayTitle {
+    final cleaned = title.replaceFirst(_examSuffix, '').trim();
+    return cleaned.isEmpty ? title.trim() : cleaned;
+  }
+
+  static final RegExp _examSuffix = RegExp(
+    r'\s*\(Klausur\)(\s*-\s*[^()]*)?$',
+    caseSensitive: false,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -38,6 +73,8 @@ class IservCalendarEvent {
     'end': end?.toIso8601String(),
     'description': description,
     'calendar': calendar,
+    'location': location,
+    'details': [for (final detail in details) detail.toJson()],
   };
 
   factory IservCalendarEvent.fromJson(Map<String, dynamic> json) =>
@@ -50,6 +87,15 @@ class IservCalendarEvent {
             : DateTime.parse(json['end'] as String),
         description: json['description'] as String? ?? '',
         calendar: json['calendar'] as String? ?? '',
+        location: json['location'] as String? ?? '',
+        details: [
+          for (final item in json['details'] as List? ?? const [])
+            if (item is Map)
+              IservCalendarDetail(
+                item['label']?.toString() ?? '',
+                item['text']?.toString() ?? '',
+              ),
+        ],
       );
 }
 
@@ -254,6 +300,8 @@ List<IservCalendarEvent> parseIservCalendarJson(
           end: event.end,
           description: event.description,
           calendar: calendar,
+          location: event.location,
+          details: event.details,
         ),
       )
       .toList();
@@ -369,18 +417,74 @@ void _collectJsonEvents(dynamic value, Map<String, IservCalendarEvent> events) {
       (value['end'] ?? value['endDate'])?.toString() ?? '',
     );
     final id = (value['uid'] ?? value['id'] ?? value['hash'])?.toString();
+    // Klausurplan, Aufgaben und Ferien liefern Beschreibung und weitere
+    // Angaben als "displayFields" (Beschriftung + Text), normale Termine
+    // als eigene Felder.
+    var description = _text(value['description']);
+    final details = <IservCalendarDetail>[];
+    final fields = value['displayFields'];
+    if (fields is List) {
+      for (final field in fields) {
+        if (field is! Map) continue;
+        final label = _text(field['label']);
+        final text = _text(field['text']);
+        if (label.isEmpty || text.isEmpty) continue;
+        if (label == 'Beschreibung') {
+          if (description.isEmpty) description = text;
+        } else if (label != 'Sichtbar') {
+          details.add(IservCalendarDetail(label, text));
+        }
+      }
+    }
+    if (description.isEmpty) {
+      description = htmlToPlainText(_text(value['descriptionHtml']));
+    }
+    final category = _text(value['category']);
+    if (category.isNotEmpty) {
+      details.add(IservCalendarDetail('Kategorie', category));
+    }
+    final creator = _text(value['creator']);
+    if (creator.isNotEmpty) {
+      details.add(IservCalendarDetail('Erstellt von', creator));
+    }
     final event = IservCalendarEvent(
       id: id == null || id.isEmpty ? _eventId(title, start) : id,
       title: title,
       start: start,
       end: end,
-      description: (value['description'] ?? '').toString(),
+      description: description,
+      location: _text(value['location']),
+      details: details,
     );
     events[event.id] = event;
   }
   for (final child in value.values) {
     if (child is Map || child is List) _collectJsonEvents(child, events);
   }
+}
+
+/// Text eines JSON-Werts; null und Leerzeichen werden zu ''.
+String _text(dynamic value) => value == null ? '' : value.toString().trim();
+
+/// Macht aus der HTML-Beschreibung eines Termins lesbaren Text: Absätze
+/// und Zeilenumbrüche bleiben, Listenpunkte werden zu "•".
+String htmlToPlainText(String source) {
+  if (source.trim().isEmpty) return '';
+  if (!source.contains('<')) return source.trim();
+  final withBreaks = source
+      .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<li[^>]*>', caseSensitive: false), '\n• ')
+      .replaceAll(
+        RegExp(r'</(p|div|h[1-6]|ul|ol)>', caseSensitive: false),
+        '\n',
+      );
+  final text = html.parseFragment(withBreaks).text ?? '';
+  return text
+      .split('\n')
+      .map((line) => line.trim())
+      .join('\n')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
 }
 
 final _whitespace = RegExp(r'\s+');

@@ -985,9 +985,16 @@ void main() {
     await tester.tap(find.byTooltip('Kalendereinträge anzeigen'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Klausur Deutsch (Klausur) - ITA26-1'), findsOneWidget);
-    expect(find.text('Erörterung, Wörterbuch erlaubt'), findsOneWidget);
-    expect(find.text('Kalender: Klausurplan'), findsOneWidget);
+    // Ein einzelner Termin öffnet direkt die ganze Termin-Seite.
+    expect(find.text('Klausur Deutsch'), findsOneWidget);
+    expect(
+      find.text('Erörterung, Wörterbuch erlaubt', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Kalender: Klausurplan', findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('live double hour gets the live frame, no JETZT badge', (

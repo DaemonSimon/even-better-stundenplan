@@ -2,7 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../services/iserv_calendar.dart';
+import 'calendar_event_page.dart';
 
+/// Öffnet Kalendertermine: einen einzelnen Termin direkt als ganze Seite,
+/// mehrere erst als Liste des Tages.
+Future<void> openCalendarEvents(
+  BuildContext context, {
+  required DateTime day,
+  required List<IservCalendarEvent> events,
+}) {
+  final route = events.length == 1
+      ? MaterialPageRoute<void>(
+          builder: (_) => CalendarEventPage(event: events.single),
+        )
+      : MaterialPageRoute<void>(
+          builder: (_) => CalendarDayPage(day: day, events: events),
+        );
+  return Navigator.of(context).push(route);
+}
+
+/// Alle Kalendertermine eines Tages; ein Tipp öffnet den Termin.
 class CalendarDayPage extends StatelessWidget {
   const CalendarDayPage({super.key, required this.day, required this.events});
 
@@ -11,6 +30,7 @@ class CalendarDayPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final dayStart = DateTime(day.year, day.month, day.day);
     final dayEnd = dayStart.add(const Duration(days: 1));
     final dayEvents = events.where((event) {
@@ -36,59 +56,67 @@ class CalendarDayPage extends StatelessWidget {
                 for (final event in dayEvents)
                   Card(
                     margin: const EdgeInsets.only(bottom: 10),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              if (event.isExam) ...[
-                                Icon(
-                                  Icons.assignment_late_outlined,
-                                  size: 18,
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  event.title,
-                                  style: Theme.of(context).textTheme.titleMedium,
-                                ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => CalendarEventPage(event: event),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      if (event.isExam) ...[
+                                        Icon(
+                                          Icons.assignment_late_outlined,
+                                          size: 18,
+                                          color: theme.colorScheme.error,
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      Expanded(
+                                        child: Text(
+                                          event.displayTitle,
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    [
+                                      CalendarEventPage.timeText(event),
+                                      if (event.location.trim().isNotEmpty)
+                                        event.location.trim(),
+                                    ].join(' · '),
+                                  ),
+                                  if (event.description.trim().isNotEmpty) ...[
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      event.description.trim(),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ],
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(_eventTime(event)),
-                          if (event.calendar.trim().isNotEmpty)
-                            Text(
-                              'Kalender: ${event.calendar.trim()}',
-                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                          if (event.description.trim().isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            SelectableText(event.description.trim()),
+                            const Icon(Icons.chevron_right),
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
     );
-  }
-
-  String _eventTime(IservCalendarEvent event) {
-    final allDay =
-        event.start.hour == 0 &&
-        event.start.minute == 0 &&
-        (event.end == null || event.end!.difference(event.start).inHours >= 23);
-    if (allDay) return 'Ganztägig';
-    final start = DateFormat('HH:mm').format(event.start);
-    final end = event.end == null
-        ? null
-        : DateFormat('HH:mm').format(event.end!);
-    return end == null ? start : '$start–$end';
   }
 }
