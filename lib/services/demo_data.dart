@@ -103,6 +103,16 @@ http.StreamedResponse demoResponse(http.BaseRequest request) {
           ],
         },
         {
+          'id': 'f1',
+          'title': 'Bewegliche Ferientage',
+          'start': _inDays(9, 0),
+          'end': _inDays(11, 0),
+          'plugin': 'holiday',
+          'displayFields': [
+            {'text': 'Ferien', 'label': 'Art'},
+          ],
+        },
+        {
           'id': 'k2',
           'title': 'Projekttag',
           'start': _inDays(2, 9),

@@ -87,6 +87,7 @@ void main() {
       ], calendar: 'Klausurplan');
 
       final event = events.single;
+      expect(event.source, 'exam-plan');
       expect(event.description, 'Abfragen\r\n• Joins\r\n• Gruppieren');
       expect(event.displayTitle, 'Datenbanken');
       expect(event.details.map((d) => '${d.label}: ${d.text}'), [
@@ -118,6 +119,29 @@ void main() {
         event.details.map((d) => d.label),
         containsAll(['Kategorie', 'Erstellt von']),
       );
+    });
+
+    test('erkennt Ferien und Abgabetermine von Aufgaben', () {
+      final events = parseIservCalendarJson([
+        {
+          'id': 'h',
+          'title': 'Weihnachtsferien',
+          'start': '2026-12-21T00:00:00+01:00',
+          'plugin': 'holiday',
+        },
+        {
+          'id': 'e',
+          'title': 'Projekt',
+          'start': '2026-12-15T15:00:00+01:00',
+          'plugin': 'exercise',
+        },
+      ]);
+      final holiday = events.firstWhere((e) => e.title == 'Weihnachtsferien');
+      final deadline = events.firstWhere((e) => e.title == 'Projekt');
+      expect(holiday.isHoliday, isTrue);
+      expect(holiday.isExam, isFalse);
+      expect(deadline.isTaskDeadline, isTrue);
+      expect(IservCalendarEvent.fromJson(holiday.toJson()).isHoliday, isTrue);
     });
 
     test('Ort und Angaben überstehen Speichern und Laden', () {

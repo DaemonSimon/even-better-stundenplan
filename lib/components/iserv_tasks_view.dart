@@ -62,6 +62,10 @@ class _IservTasksViewState extends State<IservTasksView>
   bool _loading = true;
   bool _iservAuthenticated = false;
   bool _showLoginForm = false;
+
+  /// Kalender-Abgleich an: Dann gibt es den Bereich "Klausuren" auch ohne
+  /// anstehende Klausur (mit Hinweis), sonst nur, wenn welche da sind.
+  bool _calendarSync = false;
   String? _error;
   Timer? _cleanupTimer;
 
@@ -126,6 +130,7 @@ class _IservTasksViewState extends State<IservTasksView>
   }
 
   Future<void> _init() async {
+    unawaited(_loadCalendarSync());
     await _session.restore();
     await _mapping.restore();
     await _showCachedTasks();
@@ -167,7 +172,13 @@ class _IservTasksViewState extends State<IservTasksView>
     return true;
   }
 
+  Future<void> _loadCalendarSync() async {
+    final settings = await AppSettingsStore().load();
+    if (mounted) setState(() => _calendarSync = settings.syncIservCalendar);
+  }
+
   Future<void> _onAppSettingsChanged() async {
+    unawaited(_loadCalendarSync());
     final tasks = _tasks;
     if (tasks != null) unawaited(_syncReminders(tasks));
     final settings = await AppSettingsStore().load();
@@ -554,6 +565,21 @@ class _IservTasksViewState extends State<IservTasksView>
     final tasks = _tasks ?? const [];
     final theme = Theme.of(context);
     final events = widget.upcomingEvents;
+    // Klausuren bekommen einen eigenen Bereich. Ferien sind keine Aufgabe
+    // und stehen kompakt für sich; Abgabetermine von IServ-Aufgaben stehen
+    // schon bei den Aufgaben.
+    final exams = [
+      for (final event in events)
+        if (event.isExam) event,
+    ];
+    final holidays = [
+      for (final event in events)
+        if (!event.isExam && event.isHoliday) event,
+    ];
+    final otherEvents = [
+      for (final event in events)
+        if (!event.isExam && !event.isHoliday && !event.isTaskDeadline) event,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -615,15 +641,36 @@ class _IservTasksViewState extends State<IservTasksView>
         Expanded(
           child: RefreshIndicator(
             onRefresh: _refresh,
-            // Aufbau: Termine (inkl. Klausuren) -> offene Aufgaben ->
-            // vergangene Aufgaben (eingeklappt) -> IServ abmelden.
+            // Aufbau: Klausuren -> weitere Termine -> offene Aufgaben ->
+            // Ferien -> vergangene Aufgaben (eingeklappt) -> abmelden.
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
               children: [
-                if (events.isNotEmpty) ...[
-                  const _SectionHeader(title: 'Termine (nächste 2 Wochen)'),
-                  for (final event in events) _CalendarTaskEntry(event: event),
+                if (exams.isNotEmpty || _calendarSync) ...[
+                  _SectionHeader(
+                    title: exams.isEmpty
+                        ? 'Klausuren (nächste 2 Wochen)'
+                        : 'Klausuren (nächste 2 Wochen: ${exams.length})',
+                  ),
+                  if (exams.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        'Keine Klausuren in den nächsten 2 Wochen',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  else
+                    for (final event in exams) _CalendarTaskEntry(event: event),
+                ],
+                if (otherEvents.isNotEmpty) ...[
+                  const _SectionHeader(title: 'Weitere Termine'),
+                  for (final event in otherEvents)
+                    _CalendarTaskEntry(event: event),
                 ],
                 _SectionHeader(title: 'Offene Aufgaben (${tasks.length})'),
                 if (tasks.isEmpty)
@@ -659,6 +706,10 @@ class _IservTasksViewState extends State<IservTasksView>
                               title: task['title'] as String,
                             ),
                     ),
+                if (holidays.isNotEmpty) ...[
+                  const _SectionHeader(title: 'Ferien & Feiertage'),
+                  for (final event in holidays) _HolidayEntry(event: event),
+                ],
                 if (_pastTasks.isNotEmpty) ...[
                   _SectionHeader(
                     title: 'Vergangene Aufgaben (${_pastTasks.length})',
@@ -854,9 +905,14 @@ class _CalendarTaskEntry extends StatelessWidget {
                   if (event.isExam)
                     _MetaRow(
                       icon: Icons.assignment_late_outlined,
-                      text: 'Klausur',
+                      text: _countdown(event.start),
                     ),
                   _MetaRow(icon: Icons.event, text: '$day · $time'),
+                  if (event.location.trim().isNotEmpty)
+                    _MetaRow(
+                      icon: Icons.place_outlined,
+                      text: event.location.trim(),
+                    ),
                 ],
               ),
               if (event.description.trim().isNotEmpty) ...[
@@ -871,6 +927,59 @@ class _CalendarTaskEntry extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "heute", "morgen" oder "in 5 Tagen".
+String _countdown(DateTime start, {DateTime? now}) {
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final days = DateUtils.dateOnly(start).difference(today).inDays;
+  if (days <= 0) return 'heute';
+  if (days == 1) return 'morgen';
+  return 'in $days Tagen';
+}
+
+/// Ferien oder Feiertag: eine Zeile, keine Aufgabe.
+class _HolidayEntry extends StatelessWidget {
+  const _HolidayEntry({required this.event});
+
+  final IservCalendarEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final format = DateFormat('EEE, dd.MM.', 'de_DE');
+    final end = event.end;
+    // Ganztägige Termine enden um 0 Uhr des Folgetags.
+    final lastDay = end?.subtract(const Duration(minutes: 1));
+    final multiDay =
+        lastDay != null &&
+        DateUtils.dateOnly(lastDay).isAfter(DateUtils.dateOnly(event.start));
+    final when = multiDay
+        ? '${format.format(event.start)} – ${format.format(lastDay)}'
+        : format.format(event.start);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+      child: Row(
+        children: [
+          Icon(
+            Icons.beach_access_outlined,
+            size: 18,
+            color: theme.colorScheme.tertiary,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(event.displayTitle, style: theme.textTheme.bodyMedium),
+          ),
+          Text(
+            when,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

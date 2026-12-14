@@ -26,6 +26,7 @@ class IservCalendarEvent {
     this.calendar = '',
     this.location = '',
     this.details = const [],
+    this.source = '',
   });
 
   final String id;
@@ -44,6 +45,18 @@ class IservCalendarEvent {
 
   /// Weitere Angaben aus IServ (Gruppen, Kategorie, Ersteller …).
   final List<IservCalendarDetail> details;
+
+  /// IServ-Bereich, aus dem der Termin stammt, z. B. "exam-plan",
+  /// "holiday" oder "exercise"; leer bei normalen Kalendern.
+  final String source;
+
+  /// Ferien oder Feiertag.
+  bool get isHoliday =>
+      source == 'holiday' || calendar.toLowerCase().contains('ferien');
+
+  /// Abgabetermin einer IServ-Aufgabe; die Aufgabe selbst steht schon in
+  /// der Aufgabenliste.
+  bool get isTaskDeadline => source == 'exercise';
 
   /// Klausur: Titel oder Kalendername enthält "Klausur"
   /// (z. B. "Klausur Deutsch (Klausur) - ITA26-1" im "Klausurplan").
@@ -75,6 +88,7 @@ class IservCalendarEvent {
     'calendar': calendar,
     'location': location,
     'details': [for (final detail in details) detail.toJson()],
+    'source': source,
   };
 
   factory IservCalendarEvent.fromJson(Map<String, dynamic> json) =>
@@ -88,6 +102,7 @@ class IservCalendarEvent {
         description: json['description'] as String? ?? '',
         calendar: json['calendar'] as String? ?? '',
         location: json['location'] as String? ?? '',
+        source: json['source'] as String? ?? '',
         details: [
           for (final item in json['details'] as List? ?? const [])
             if (item is Map)
@@ -302,6 +317,7 @@ List<IservCalendarEvent> parseIservCalendarJson(
           calendar: calendar,
           location: event.location,
           details: event.details,
+          source: event.source,
         ),
       )
       .toList();
@@ -455,6 +471,7 @@ void _collectJsonEvents(dynamic value, Map<String, IservCalendarEvent> events) {
       description: description,
       location: _text(value['location']),
       details: details,
+      source: _text(value['plugin']),
     );
     events[event.id] = event;
   }

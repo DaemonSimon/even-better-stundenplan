@@ -895,11 +895,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Termine (nächste 2 Wochen)'), findsOneWidget);
+    // Klausuren stehen in einem eigenen Bereich vor den übrigen Terminen.
+    expect(find.text('Klausuren (nächste 2 Wochen: 1)'), findsOneWidget);
+    expect(find.text('Weitere Termine'), findsOneWidget);
     expect(find.text('Wandertag'), findsOneWidget);
     expect(find.text('Treffen am Haupteingang'), findsOneWidget);
     expect(find.text('Klausur Mathe'), findsOneWidget);
-    expect(find.text('Klausur'), findsOneWidget); // Kennzeichnung
     expect(find.text('Vorbei'), findsNothing);
     expect(find.text('Zu weit weg'), findsNothing);
   });
