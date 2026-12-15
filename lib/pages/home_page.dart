@@ -356,6 +356,12 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       icon: Icons.task_outlined,
       selectedIcon: Icons.task,
     ),
+    // Mensa öffnet eine eigene Seite statt einer Ansicht hier.
+    AppNavDestination(
+      label: 'Mensa',
+      icon: Icons.restaurant_outlined,
+      selectedIcon: Icons.restaurant,
+    ),
   ];
 
   @override
@@ -374,7 +380,13 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       bottomNavigationBar: AppBottomNav(
         destinations: _navDestinations,
         selectedIndex: _navModes.indexOf(_viewMode),
-        onSelected: (i) => _setViewMode(_navModes[i]),
+        onSelected: (i) {
+          if (i < _navModes.length) {
+            _setViewMode(_navModes[i]);
+          } else {
+            context.push('/mensa');
+          }
+        },
       ),
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
