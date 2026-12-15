@@ -2,19 +2,43 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
+import 'app_settings.dart';
 import 'demo_mode.dart';
 import 'http_timeout.dart';
+import 'iserv_session.dart';
 import 'school_account.dart';
 import 'secure_storage.dart';
+import 'timetable_web_login.dart';
 
 /// Verwaltet Anmeldung, Sitzung und Abmeldung gegenüber virtueller-stundenplan.org.
 class SessionManager extends ChangeNotifier {
-  SessionManager({required CredentialStorage storage, http.Client? client})
-    : _storage = storage,
-      _client = client ?? DemoAwareClient();
+  SessionManager({
+    required CredentialStorage storage,
+    http.Client? client,
+    this.headlessLogin = runHeadlessTimetableLogin,
+    Future<({String username, String password})?> Function()? iservCredentials,
+    Future<bool> Function()? timetableOnly,
+  }) : _storage = storage,
+       _client = client ?? DemoAwareClient(),
+       _iservCredentials = iservCredentials ?? IservCredentialStore().read,
+       _timetableOnly =
+           timetableOnly ??
+           (() async => (await AppSettingsStore().load()).timetableOnly);
 
   final CredentialStorage _storage;
   final http.Client _client;
+
+  /// Meldet im Hintergrund über Microsoft/IServ am Stundenplan an.
+  final HeadlessLoginRunner headlessLogin;
+  final Future<({String username, String password})?> Function()
+  _iservCredentials;
+  final Future<bool> Function() _timetableOnly;
+
+  /// Zählt Anfragen, die sichtbare Anmeldeseite zu zeigen, weil die
+  /// Hintergrund-Anmeldung scheiterte. Die Startseite hört darauf.
+  final ValueNotifier<int> interactiveLoginRequests = ValueNotifier(0);
+
+  Future<bool>? _iservReloginInFlight;
 
   static const String _baseLoginUrl =
       'https://virtueller-stundenplan.org/index.php';
@@ -131,8 +155,42 @@ class SessionManager extends ChangeNotifier {
     return valid;
   }
 
-  /// Versucht, sich mit den gespeicherten Zugangsdaten erneut anzumelden.
+  /// Versucht, sich ohne Eingabe erneut anzumelden: im IServ-Modus mit den
+  /// gespeicherten IServ-Zugangsdaten über eine unsichtbare Web-Ansicht, in
+  /// "Nur Stundenplan" (und für ältere Anmeldungen ohne IServ-Konto) mit
+  /// E-Mail und Schülercode.
   Future<bool> tryReAuthenticate() async {
+    ({String username, String password})? iserv;
+    try {
+      iserv = await _iservCredentials();
+      if (iserv != null && await _timetableOnly()) iserv = null;
+    } catch (_) {
+      iserv = null;
+    }
+    if (iserv != null) {
+      final creds = iserv;
+      return _iservReloginInFlight ??= _reloginViaIserv(
+        creds,
+      ).whenComplete(() => _iservReloginInFlight = null);
+    }
+    return _reAuthenticateWithTimetableCredentials();
+  }
+
+  Future<bool> _reloginViaIserv(
+    ({String username, String password}) creds,
+  ) async {
+    String? cookies;
+    try {
+      cookies = await headlessLogin(creds.username, creds.password);
+    } catch (_) {
+      cookies = null;
+    }
+    if (cookies != null && await loginWithSessionId(cookies)) return true;
+    interactiveLoginRequests.value++;
+    return false;
+  }
+
+  Future<bool> _reAuthenticateWithTimetableCredentials() async {
     final email = await _storage.getEmail();
     final password = await _storage.getPassword();
     if (email == null ||

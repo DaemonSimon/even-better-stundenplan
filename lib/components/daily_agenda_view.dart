@@ -42,6 +42,7 @@ class DailyAgendaView extends StatefulWidget {
     this.calendarEvents = const [],
     this.minHeight = 0,
     this.group,
+    this.iservFeatures = true,
   });
 
   /// Stundenplan des angezeigten Tages (leere Liste = freier Tag).
@@ -60,6 +61,9 @@ class DailyAgendaView extends StatefulWidget {
   final TeacherLookup? teacherLookup;
 
   final List<IservCalendarEvent> calendarEvents;
+
+  /// Aus bei "Nur Stundenplan": keine Hausaufgaben-Markierung/-Eingabe.
+  final bool iservFeatures;
 
   /// Mindesthöhe der Tagesansicht in Pixeln (z. B. die verfügbare
   /// Viewport-Höhe). Reicht der Inhalt nicht bis hierher (Tag mit wenigen
@@ -383,7 +387,7 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
   }
 
   bool _hasHomework(LessonBlock block) {
-    if (_homework.isEmpty) return false;
+    if (!widget.iservFeatures || _homework.isEmpty) return false;
     final date = _isoDate.format(widget.day.date);
     final subject = stripGroupPrefix(block.subject).trim().toLowerCase();
     final periods = [for (final p in block.periods) p.period];
@@ -610,6 +614,7 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
           .toList(),
       onHomeworkChanged: () => unawaited(_loadHomework()),
       calendarEvents: _eventsForDay(),
+      iservFeatures: widget.iservFeatures,
     );
   }
 }

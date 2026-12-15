@@ -7,6 +7,7 @@ import '../services/http_timeout.dart';
 import '../services/iserv_session.dart';
 import '../services/microsoft_login.dart';
 import '../services/session_manager.dart';
+import '../services/timetable_web_login.dart';
 
 void _log(String m) => debugPrint('MsLogin $m');
 
@@ -55,7 +56,6 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   static const _stepTimeout = Duration(seconds: 25);
 
   InAppWebViewController? _controller;
-  bool _redirected = false;
   bool _finishing = false;
   bool _loading = true;
   bool _showWeb = false;
@@ -69,7 +69,11 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   String _status = 'Anmeldung bei IServ…';
   String? _error;
   Timer? _timer;
-  final Map<LoginStep, int> _attempts = {};
+  late final AutoLoginFlow _flow = AutoLoginFlow(
+    loadUrl: (url) =>
+        _controller?.loadUrl(urlRequest: URLRequest(url: WebUri.uri(url))),
+    evaluate: (script) async => _controller?.evaluateJavascript(source: script),
+  );
 
   bool get _auto =>
       !_showWeb && _user != null && _user!.isNotEmpty && _password != null;
@@ -134,80 +138,40 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
 
   Future<String?> _readSessionId() async {
     if (widget.readSessionId != null) return widget.readSessionId!();
-    const hosts = [
-      'https://virtueller-stundenplan.org/',
-      'https://Virtueller-Stundenplan.org/',
-      'https://www.virtueller-stundenplan.org/',
-    ];
-    final all = <({String name, String value})>[];
-    for (final h in hosts) {
-      final list = await CookieManager.instance().getCookies(url: WebUri(h));
-      for (final c in list) {
-        all.add((name: c.name, value: '${c.value}'));
-      }
-    }
-    final header = buildCookieHeader(all);
-    _log('Cookies: ${cookieNames(header)}');
-    return header.isEmpty ? null : header;
+    final header = await readTimetableCookieHeader();
+    _log('Cookies: ${cookieNames(header ?? '')}');
+    return header;
   }
 
   Future<void> _onPageLoaded(Uri url, String html) async {
     if (_finishing || !mounted) return;
-    final step = detectLoginStep(url, html);
-    _log('Seite ${url.host}${url.path} Schritt=$step auto=$_auto');
+    _flow
+      ..user = _user
+      ..password = _password;
     if (_auto) _armTimer();
-
-    if (step == LoginStep.timetableLogin && !_redirected) {
-      final authorize = extractMicrosoftAuthorizeUrl(html, url)!;
-      _redirected = true;
-      _setStatus('Anmeldung bei IServ…');
-      _controller?.loadUrl(
-        urlRequest: URLRequest(
-          url: WebUri.uri(withLoginHints(authorize, _user)),
-        ),
-      );
-      return;
-    }
-    if (step == LoginStep.done) {
-      await _finish();
-      return;
-    }
-    if (!_auto || _controller == null) return;
-
-    final tries = _attempts.update(step, (v) => v + 1, ifAbsent: () => 1);
-    if (tries > 2) {
-      _log('Schritt $step wiederholt sich, zeige Web-Ansicht');
-      setState(() => _showWeb = true);
-      return;
-    }
-    final account = _user!.contains('@') ? _user! : '${_user!}@$schoolDomain';
-    final script = loginStepScript(
-      step,
-      microsoftUser: account,
-      iservUser: _user,
-      iservPassword: _password,
+    final action = await _flow.onPage(
+      url,
+      html,
+      auto: _auto && _controller != null,
     );
-    if (script == null) {
-      if (step != LoginStep.timetableLogin && step != LoginStep.unknown) {
-        _log('Schritt $step nicht automatisierbar, zeige Web-Ansicht');
-        setState(() => _showWeb = true);
-      }
-      return;
-    }
-    _setStatus(
-      step == LoginStep.timetableAuthorize
-          ? 'Stundenplan…'
-          : step == LoginStep.iservConsent
-          ? 'Freigabe…'
-          : 'Anmeldung bei IServ…',
-    );
-    final result = await _controller!.evaluateJavascript(source: script);
-    if (step == LoginStep.timetableAuthorize ||
-        step == LoginStep.iservConsent) {
-      _log('Knopf: $result');
-      if ('$result'.startsWith('count:') && mounted) {
-        setState(() => _showWeb = true);
-      }
+    final step = _flow.step;
+    _log('Seite ${url.host}${url.path} Schritt=$step auto=$_auto');
+    if (!mounted) return;
+    switch (action) {
+      case LoginFlowAction.done:
+        await _finish();
+      case LoginFlowAction.manual:
+        if (_auto) setState(() => _showWeb = true);
+      case LoginFlowAction.wait:
+        if (_auto) {
+          _setStatus(
+            step == LoginStep.timetableAuthorize
+                ? 'Stundenplan…'
+                : step == LoginStep.iservConsent
+                ? 'Freigabe…'
+                : 'Anmeldung bei IServ…',
+          );
+        }
     }
   }
 

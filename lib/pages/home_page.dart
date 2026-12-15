@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../components/app_bottom_nav.dart';
 import '../components/debug_clock_sheet.dart';
 import '../components/group_settings_sheet.dart';
+import '../components/iserv_login_form.dart';
 import '../components/stundenplan_widget.dart';
 import '../providers/date_utilities.dart';
 import '../providers/teacher_directory_provider.dart';
@@ -17,11 +18,13 @@ import '../services/connectivity_monitor.dart';
 import '../services/group_preference.dart';
 import '../services/home_widget_service.dart';
 import '../services/iserv_calendar.dart';
+import '../services/iserv_logout.dart';
 import '../services/iserv_session.dart';
 import '../services/session_manager.dart';
 import '../services/stundenplan_repository.dart';
 import '../services/homework_reminders.dart';
 import '../utils/simulated_clock.dart';
+import 'microsoft_login_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -62,6 +65,9 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
   late final IservCalendarStore _calendarStore = IservCalendarStore();
 
   AppSettings _appSettings = const AppSettings();
+  bool _loginPromptOpen = false;
+
+  bool get _timetableOnly => _appSettings.timetableOnly;
   List<IservCalendarEvent> _calendarEvents = const [];
   bool _calendarLoading = false;
   String? _calendarError;
@@ -91,6 +97,10 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     _selectedDayIndex = _todayIndex;
     _repository = StundenplanRepository(sessionManager: widget.sessionManager);
     ConnectivityMonitor.instance.addListener(_onConnectivityChanged);
+    widget.sessionManager.interactiveLoginRequests.addListener(
+      _onInteractiveLoginRequested,
+    );
+    AppSettingsStore.revision.addListener(_onSettingsChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => checkAuth());
     _loadGroup();
     unawaited(_loadCalendarSettings());
@@ -100,6 +110,10 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     ConnectivityMonitor.instance.removeListener(_onConnectivityChanged);
+    widget.sessionManager.interactiveLoginRequests.removeListener(
+      _onInteractiveLoginRequested,
+    );
+    AppSettingsStore.revision.removeListener(_onSettingsChanged);
     _repository.dispose();
     super.dispose();
   }
@@ -145,13 +159,40 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  /// Die Hintergrund-Anmeldung ist gescheitert: sichtbare Anmeldeseite zeigen.
+  Future<void> _onInteractiveLoginRequested() async {
+    if (!mounted || _loginPromptOpen) return;
+    _loginPromptOpen = true;
+    try {
+      final ok = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) =>
+              MicrosoftLoginPage(sessionManager: widget.sessionManager),
+        ),
+      );
+      if (ok == true && mounted) {
+        setState(() {});
+        _repository.refresh();
+      }
+    } finally {
+      _loginPromptOpen = false;
+    }
+  }
+
   Future<void> _loadCalendarSettings() async {
-    final settings = await AppSettingsStore().load();
-    final events = await _calendarStore.load();
+    var settings = await AppSettingsStore().load();
+    // "Nur Stundenplan": keine IServ-Funktionen.
+    final events = settings.timetableOnly
+        ? const <IservCalendarEvent>[]
+        : await _calendarStore.load();
+    if (settings.timetableOnly) {
+      settings = settings.copyWith(syncIservCalendar: false);
+    }
     if (!mounted) return;
     setState(() {
       _appSettings = settings;
       _calendarEvents = events;
+      if (settings.timetableOnly) _viewMode = TimetableViewMode.daily;
     });
     unawaited(HomeworkReminders.syncCalendarEvents(events));
     if (settings.syncIservCalendar) unawaited(_syncCalendar());
@@ -210,8 +251,10 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
         setState(() => _group = value);
         _groupStore.saveGroup(value);
       },
-      onSettingsChanged: _onSettingsChanged,
+      onIservLogin: _openIservLogin,
       onLogout: () async {
+        await logoutFromIserv();
+        await AppSettingsStore().setTimetableOnly(false);
         await widget.sessionManager.logout();
         await HomeWidgetService.clear();
         if (mounted) context.go('/authenticate');
@@ -232,6 +275,19 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
         context.go('/welcome');
       },
     );
+  }
+
+  /// "Mit IServ anmelden" aus den Einstellungen (Modus "Nur Stundenplan").
+  Future<void> _openIservLogin() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => IservLoginPage(sessionManager: widget.sessionManager),
+      ),
+    );
+    if (ok == true && mounted) {
+      unawaited(_loadCalendarSettings());
+      _repository.refresh();
+    }
   }
 
   void checkAuth() async {
@@ -314,6 +370,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       calendarEvents: _appSettings.syncIservCalendar
           ? _calendarEvents
           : const [],
+      iservFeatures: !_timetableOnly,
       group: _group,
       onDaySelected: (index) {
         setState(() {
@@ -376,18 +433,20 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
         _viewMode == TimetableViewMode.daily && _appSettings.syncIservCalendar;
 
     return Scaffold(
-      extendBody: usesGlassNav(context),
-      bottomNavigationBar: AppBottomNav(
-        destinations: _navDestinations,
-        selectedIndex: _navModes.indexOf(_viewMode),
-        onSelected: (i) {
-          if (i < _navModes.length) {
-            _setViewMode(_navModes[i]);
-          } else {
-            context.push('/mensa');
-          }
-        },
-      ),
+      extendBody: usesGlassNav(context) && !_timetableOnly,
+      bottomNavigationBar: _timetableOnly
+          ? null
+          : AppBottomNav(
+              destinations: _navDestinations,
+              selectedIndex: _navModes.indexOf(_viewMode),
+              onSelected: (i) {
+                if (i < _navModes.length) {
+                  _setViewMode(_navModes[i]);
+                } else {
+                  context.push('/mensa');
+                }
+              },
+            ),
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
         title: GestureDetector(
@@ -484,7 +543,8 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
               listenable: Listenable.merge([widget.teacherDirectory, _clock]),
               builder: (context, _) => Padding(
                 padding: EdgeInsets.only(
-                  bottom: _viewMode == TimetableViewMode.daily
+                  bottom:
+                      _viewMode == TimetableViewMode.daily && !_timetableOnly
                       ? glassNavInset(context)
                       : 0,
                 ),

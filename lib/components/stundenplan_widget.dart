@@ -39,6 +39,7 @@ class StundenplanWidget extends StatefulWidget {
     this.tickInterval,
     this.group,
     this.calendarEvents = const [],
+    this.iservFeatures = true,
   });
 
   /// Montag der anzuzeigenden Woche.
@@ -74,6 +75,9 @@ class StundenplanWidget extends StatefulWidget {
   /// Kursgruppe des Nutzers (z. B. "A"/"B"); null = alle Gruppen zeigen.
   final String? group;
   final List<IservCalendarEvent> calendarEvents;
+
+  /// Aus bei "Nur Stundenplan".
+  final bool iservFeatures;
 
   @override
   State<StundenplanWidget> createState() => _StundenplanWidgetState();
@@ -239,6 +243,7 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
                           tickInterval: widget.tickInterval,
                           teacherLookup: widget.teacherDirectory?.lookup,
                           calendarEvents: widget.calendarEvents,
+                          iservFeatures: widget.iservFeatures,
                           group: widget.group,
                           minHeight: constraints.maxHeight,
                         ),

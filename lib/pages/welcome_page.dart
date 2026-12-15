@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/timetable.dart';
-import 'microsoft_login_page.dart';
+import '../components/iserv_login_form.dart';
 import '../models/timetable_result.dart';
 import '../services/app_settings.dart';
 import '../services/group_preference.dart';
@@ -19,16 +19,7 @@ import '../services/stundenplan_repository.dart';
 import 'legal_page.dart';
 
 /// Die Schritte des Rundgangs beim ersten Start.
-enum WelcomeStep {
-  welcome,
-  timetable,
-  iserv,
-  calendar,
-  group,
-  reminders,
-  widget,
-  done,
-}
+enum WelcomeStep { welcome, login, calendar, group, reminders, widget, done }
 
 /// Rundgang beim allerersten Start: ein Bildschirm pro Schritt, jeder
 /// lässt sich überspringen. Richtet Anmeldung, IServ, Klausuren im Plan,
@@ -42,6 +33,7 @@ class WelcomePage extends StatefulWidget {
     this.showWidgetStep,
     this.requestNotificationPermission,
     this.loadGroups,
+    this.loginPageBuilder,
   });
 
   final SessionManager sessionManager;
@@ -59,6 +51,9 @@ class WelcomePage extends StatefulWidget {
   /// Für Tests austauschbar; sonst liest die Seite die Kursgruppen aus dem
   /// Stundenplan dieser und der nächsten Woche. null = nicht ermittelbar.
   final Future<Set<String>?> Function()? loadGroups;
+
+  /// Für Tests austauschbar; sonst die Web-Ansicht der Stundenplan-Anmeldung.
+  final TimetableLoginPageBuilder? loginPageBuilder;
 
   static const String _prefsKey = 'welcome_done';
 
@@ -82,7 +77,6 @@ class WelcomePage extends StatefulWidget {
 }
 
 class _WelcomePageState extends State<WelcomePage> {
-  late final IservSession _iserv = widget.iservSession ?? IservSession();
   late final GroupPreferenceStore _groupStore =
       widget.groupStore ?? SharedPreferencesGroupStore();
 
@@ -91,6 +85,9 @@ class _WelcomePageState extends State<WelcomePage> {
   String? _error;
 
   bool _iservLoggedIn = false;
+
+  // Im Schritt Anmeldung: statt IServ das alte Stundenplan-Formular zeigen.
+  bool _timetableOnlyForm = false;
 
   // Auswahl in den Schritten; gespeichert wird erst mit "Weiter".
   bool _calendarSync = true;
@@ -117,8 +114,7 @@ class _WelcomePageState extends State<WelcomePage> {
   /// Die Schritte, die gerade zutreffen.
   List<WelcomeStep> get _steps => [
     WelcomeStep.welcome,
-    WelcomeStep.timetable,
-    WelcomeStep.iserv,
+    WelcomeStep.login,
     // Klausuren im Plan gibt es nur mit IServ.
     if (_iservLoggedIn) WelcomeStep.calendar,
     if (_showGroupStep) WelcomeStep.group,
@@ -262,6 +258,7 @@ class _WelcomePageState extends State<WelcomePage> {
   // ---------------------------------------------------------------------
   // Aktionen der einzelnen Schritte
 
+  /// "Nur Stundenplan": alter Login, alle IServ-Funktionen bleiben aus.
   Future<void> _loginTimetable() => _run(() async {
     if (!_timetableForm.currentState!.validate()) return;
     final success = await widget.sessionManager.login(
@@ -279,48 +276,30 @@ class _WelcomePageState extends State<WelcomePage> {
     }
     TextInput.finishAutofillContext();
     _passwordController.clear();
+    await AppSettingsStore().setTimetableOnly(true);
     _startGroupCheck();
     await _next();
   });
 
-  Future<void> _loginTimetableMicrosoft() async {
-    final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => MicrosoftLoginPage(
-          sessionManager: widget.sessionManager,
-          iservUsername: _iservUserController.text.trim(),
-          iservPassword: _iservPasswordController.text,
-        ),
-      ),
-    );
-    if (ok != true || !mounted) return;
-    _startGroupCheck();
-    await _next();
-  }
-
+  /// Die einzige Anmeldung: IServ prüfen, dann automatisch am Stundenplan.
   Future<void> _loginIserv() => _run(() async {
-    try {
-      final ok = await _iserv.login(
-        _iservUserController.text,
-        _iservPasswordController.text,
-      );
-      if (!ok) {
-        throw const IservLoginException(
-          'Anmeldung fehlgeschlagen. Zugangsdaten prüfen.',
-        );
-      }
-    } on IservException catch (exc) {
-      if (mounted) setState(() => _error = exc.message);
-      return;
-    } catch (exc) {
-      if (mounted) setState(() => _error = 'Anmeldung fehlgeschlagen: $exc');
+    final error = await loginWithIserv(
+      context,
+      sessionManager: widget.sessionManager,
+      username: _iservUserController.text,
+      password: _iservPasswordController.text,
+      iserv: widget.iservSession,
+      pageBuilder: widget.loginPageBuilder,
+    );
+    if (!mounted) return;
+    if (error != null) {
+      setState(() => _error = error);
       return;
     }
-    TextInput.finishAutofillContext();
     _iservPasswordController.clear();
-    if (!mounted) return;
     setState(() => _iservLoggedIn = true);
-    _next();
+    _startGroupCheck();
+    await _next();
   });
 
   Future<void> _saveCalendar() => _run(() async {
@@ -478,14 +457,14 @@ class _WelcomePageState extends State<WelcomePage> {
       bool skippable,
     ) = switch (_step) {
       WelcomeStep.welcome => ("Los geht's", _next, false),
-      WelcomeStep.timetable =>
+      WelcomeStep.login =>
         widget.sessionManager.isLoggedIn
             ? ('Weiter', _next, false)
-            : ('Anmelden', _loginTimetable, true),
-      WelcomeStep.iserv =>
-        _iservLoggedIn
-            ? ('Weiter', _next, false)
-            : ('Anmelden', _loginIserv, true),
+            : (
+                'Anmelden',
+                _timetableOnlyForm ? _loginTimetable : _loginIserv,
+                true,
+              ),
       WelcomeStep.calendar => ('Weiter', _saveCalendar, true),
       WelcomeStep.group => ('Weiter', _saveGroup, true),
       WelcomeStep.reminders => ('Weiter', _saveReminders, true),
@@ -526,8 +505,7 @@ class _WelcomePageState extends State<WelcomePage> {
 
   Widget _buildStep(BuildContext context) => switch (_step) {
     WelcomeStep.welcome => _buildWelcome(context),
-    WelcomeStep.timetable => _buildTimetable(context),
-    WelcomeStep.iserv => _buildIserv(context),
+    WelcomeStep.login => _buildLogin(context),
     WelcomeStep.calendar => _buildCalendar(context),
     WelcomeStep.group => _buildGroup(context),
     WelcomeStep.reminders => _buildReminders(context),
@@ -581,23 +559,58 @@ class _WelcomePageState extends State<WelcomePage> {
     );
   }
 
-  Widget _buildTimetable(BuildContext context) {
+  Widget _buildLogin(BuildContext context) {
     if (widget.sessionManager.isLoggedIn) {
       return const _StepHeader(
         icon: Icons.check_circle_outline,
-        title: 'Stundenplan verbunden',
-        text: 'Du bist angemeldet. Weiter geht es mit IServ.',
+        title: 'Angemeldet',
+        text: 'Dein Stundenplan ist verbunden.',
       );
     }
+    if (_timetableOnlyForm) return _buildTimetableOnly(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _StepHeader(
+          icon: Icons.school_outlined,
+          title: 'Mit IServ anmelden',
+          text:
+              'Melde dich einmal mit deinem IServ-Account an. Damit sind '
+              'Stundenplan, Aufgaben, Klausuren und Mensa verbunden. '
+              'Account und Passwort bleiben verschlüsselt auf dem Gerät und '
+              'gehen nur an IServ und den Stundenplan.',
+        ),
+        IservCredentialFields(
+          userController: _iservUserController,
+          passwordController: _iservPasswordController,
+          onSubmitted: _loginIserv,
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          key: const Key('timetableOnlyButton'),
+          onPressed: _busy
+              ? null
+              : () => setState(() {
+                  _timetableOnlyForm = true;
+                  _error = null;
+                }),
+          child: const Text('Nur Stundenplan'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTimetableOnly(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _StepHeader(
           icon: Icons.view_agenda_outlined,
-          title: 'Dein Stundenplan',
+          title: 'Nur Stundenplan',
           text:
               'Melde dich mit deiner E-Mail und deinem Schülercode von '
-              'virtueller-stundenplan.org an.',
+              'virtueller-stundenplan.org an. Aufgaben, Klausuren und Mensa '
+              'sind dann aus.',
         ),
         Form(
           key: _timetableForm,
@@ -641,78 +654,22 @@ class _WelcomePageState extends State<WelcomePage> {
           ),
         ),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const Key('microsoftLoginButton'),
-          icon: const Icon(Icons.login),
-          label: const Text('Mit IServ (Microsoft) anmelden'),
-          onPressed: _busy ? null : _loginTimetableMicrosoft,
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () => setState(() {
+                  _timetableOnlyForm = false;
+                  _error = null;
+                }),
+          child: const Text('Mit IServ anmelden'),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         Text(
           'Mit "Anmelden" speichert die App E-Mail und Schülercode '
           'verschlüsselt auf diesem Gerät und sendet sie an '
           'virtueller-stundenplan.org, um dich anzumelden.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildIserv(BuildContext context) {
-    if (_iservLoggedIn) {
-      return const _StepHeader(
-        icon: Icons.check_circle_outline,
-        title: 'IServ verbunden',
-        text: 'Deine IServ-Aufgaben erscheinen im Reiter "Aufgaben".',
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _StepHeader(
-          icon: Icons.school_outlined,
-          title: 'IServ (freiwillig)',
-          text:
-              'Mit deinem IServ-Account siehst du deine Aufgaben und kannst '
-              'Klausuren im Stundenplan anzeigen. Account und Passwort '
-              'bleiben verschlüsselt auf dem Gerät und gehen nur an IServ.',
-        ),
-        AutofillGroup(
-          child: Column(
-            children: [
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _iservUserController,
-                builder: (context, value, child) => TextField(
-                  controller: _iservUserController,
-                  decoration: InputDecoration(
-                    labelText: 'IServ-Account der BBS Papenburg',
-                    hintText: 'max.mustermann',
-                    helperText: 'Der Name vor dem @ reicht.',
-                    suffixText: value.text.contains('@')
-                        ? null
-                        : '@$kIservMailDomain',
-                    prefixIcon: const Icon(Icons.person_outline),
-                  ),
-                  autocorrect: false,
-                  autofillHints: const [AutofillHints.username],
-                  textInputAction: TextInputAction.next,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _iservPasswordController,
-                decoration: const InputDecoration(
-                  labelText: 'Passwort',
-                  prefixIcon: Icon(Icons.key_outlined),
-                ),
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _loginIserv(),
-              ),
-            ],
-          ),
         ),
       ],
     );

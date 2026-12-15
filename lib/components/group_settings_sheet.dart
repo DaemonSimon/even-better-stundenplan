@@ -17,6 +17,7 @@ Future<void> showGroupSettingsSheet(
   required String? group,
   required ValueChanged<String?> onChanged,
   VoidCallback? onSettingsChanged,
+  VoidCallback? onIservLogin,
   VoidCallback? onLogout,
   VoidCallback? onDeleteAllData,
 }) {
@@ -28,6 +29,7 @@ Future<void> showGroupSettingsSheet(
       group: group,
       onChanged: onChanged,
       onSettingsChanged: onSettingsChanged,
+      onIservLogin: onIservLogin,
       onLogout: onLogout,
       onDeleteAllData: onDeleteAllData,
     ),
@@ -41,6 +43,7 @@ class GroupSettingsSheet extends StatefulWidget {
     required this.group,
     required this.onChanged,
     this.onSettingsChanged,
+    this.onIservLogin,
     this.onLogout,
     this.onDeleteAllData,
   });
@@ -52,6 +55,9 @@ class GroupSettingsSheet extends StatefulWidget {
   /// Sheet geschlossen wurde.
   final ValueChanged<String?> onChanged;
   final VoidCallback? onSettingsChanged;
+
+  /// "Mit IServ anmelden" (nur in "Nur Stundenplan"; Sheet ist dann zu).
+  final VoidCallback? onIservLogin;
 
   /// Abmelden vom Stundenplan-Konto (nach Bestätigung, Sheet ist zu).
   final VoidCallback? onLogout;
@@ -304,23 +310,24 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
                         )
                       : null,
                 ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Kalendertermine'),
-                  subtitle: _settings.syncIservCalendar
-                      ? null
-                      : const Text(
-                          'Aktiviere zuerst die IServ-Kalendersynchronisierung',
-                        ),
-                  value: _settings.remindAboutCalendar,
-                  onChanged:
-                      _settings.homeworkRemindersEnabled &&
-                          _settings.syncIservCalendar
-                      ? (value) => _saveSettings(
-                          _settings.copyWith(remindAboutCalendar: value),
-                        )
-                      : null,
-                ),
+                if (!_settings.timetableOnly)
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Kalendertermine'),
+                    subtitle: _settings.syncIservCalendar
+                        ? null
+                        : const Text(
+                            'Aktiviere zuerst die IServ-Kalendersynchronisierung',
+                          ),
+                    value: _settings.remindAboutCalendar,
+                    onChanged:
+                        _settings.homeworkRemindersEnabled &&
+                            _settings.syncIservCalendar
+                        ? (value) => _saveSettings(
+                            _settings.copyWith(remindAboutCalendar: value),
+                          )
+                        : null,
+                  ),
                 Row(
                   children: [
                     const Expanded(child: Text('Erinnern')),
@@ -358,44 +365,70 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Stundenplan',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                if (_settings.timetableOnly) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'IServ',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Mit IServ-Kalender synchronisieren'),
-                  value: _settings.syncIservCalendar,
-                  onChanged: (value) => _saveSettings(
-                    _settings.copyWith(syncIservCalendar: value),
+                  ListTile(
+                    key: const Key('iservLoginTile'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.school_outlined),
+                    title: const Text('Mit IServ anmelden'),
+                    subtitle: const Text(
+                      'Schaltet Aufgaben, Klausuren und Mensa frei.',
+                    ),
+                    onTap: widget.onIservLogin == null
+                        ? null
+                        : () {
+                            Navigator.of(context).pop();
+                            widget.onIservLogin!();
+                          },
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'IServ',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                ] else ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'Stundenplan',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Aufgaben-Dateien vorab laden'),
-                  subtitle: const Text(
-                    'Anhänge laufender Aufgaben automatisch speichern, damit '
-                    'sie auch offline öffnen. Ausschalten löscht die '
-                    'gespeicherten Dateien.',
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Mit IServ-Kalender synchronisieren'),
+                    value: _settings.syncIservCalendar,
+                    onChanged: (value) => _saveSettings(
+                      _settings.copyWith(syncIservCalendar: value),
+                    ),
                   ),
-                  value: _settings.preloadIservFiles,
-                  onChanged: (value) => _saveSettings(
-                    _settings.copyWith(preloadIservFiles: value),
+                  const SizedBox(height: 16),
+                  Text(
+                    'IServ',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                if (_iservLoggedIn) ...[
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Aufgaben-Dateien vorab laden'),
+                    subtitle: const Text(
+                      'Anhänge laufender Aufgaben automatisch speichern, damit '
+                      'sie auch offline öffnen. Ausschalten löscht die '
+                      'gespeicherten Dateien.',
+                    ),
+                    value: _settings.preloadIservFiles,
+                    onChanged: (value) => _saveSettings(
+                      _settings.copyWith(preloadIservFiles: value),
+                    ),
+                  ),
+                ],
+                if (_iservLoggedIn && !_settings.timetableOnly) ...[
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: _confirmIservLogout,

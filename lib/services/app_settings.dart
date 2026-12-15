@@ -12,6 +12,7 @@ class AppSettings {
     this.reminderMinute = 0,
     this.syncIservCalendar = false,
     this.preloadIservFiles = true,
+    this.timetableOnly = false,
   });
 
   final bool homeworkRemindersEnabled;
@@ -25,6 +26,10 @@ class AppSettings {
   /// Anhänge laufender IServ-Aufgaben automatisch offline speichern.
   final bool preloadIservFiles;
 
+  /// "Nur Stundenplan": Anmeldung nur beim Stundenplan, alle IServ-Funktionen
+  /// (Aufgaben, Mensa, Kalender, Hausaufgaben) sind aus.
+  final bool timetableOnly;
+
   AppSettings copyWith({
     bool? homeworkRemindersEnabled,
     bool? remindAboutHomework,
@@ -34,6 +39,7 @@ class AppSettings {
     int? reminderMinute,
     bool? syncIservCalendar,
     bool? preloadIservFiles,
+    bool? timetableOnly,
   }) => AppSettings(
     homeworkRemindersEnabled:
         homeworkRemindersEnabled ?? this.homeworkRemindersEnabled,
@@ -44,6 +50,7 @@ class AppSettings {
     reminderMinute: reminderMinute ?? this.reminderMinute,
     syncIservCalendar: syncIservCalendar ?? this.syncIservCalendar,
     preloadIservFiles: preloadIservFiles ?? this.preloadIservFiles,
+    timetableOnly: timetableOnly ?? this.timetableOnly,
   );
 }
 
@@ -56,6 +63,7 @@ class AppSettingsStore {
   static const _reminderMinuteKey = 'homework_reminder_minute';
   static const _calendarSyncKey = 'iserv_calendar_sync_enabled';
   static const _preloadIservFilesKey = 'iserv_preload_files';
+  static const _timetableOnlyKey = 'timetable_only';
 
   static final ValueNotifier<int> revision = ValueNotifier(0);
 
@@ -70,6 +78,7 @@ class AppSettingsStore {
       reminderMinute: (prefs.getInt(_reminderMinuteKey) ?? 0).clamp(0, 59),
       syncIservCalendar: prefs.getBool(_calendarSyncKey) ?? false,
       preloadIservFiles: prefs.getBool(_preloadIservFilesKey) ?? true,
+      timetableOnly: prefs.getBool(_timetableOnlyKey) ?? false,
     );
   }
 
@@ -92,6 +101,19 @@ class AppSettingsStore {
     );
     await prefs.setBool(_calendarSyncKey, settings.syncIservCalendar);
     await prefs.setBool(_preloadIservFilesKey, settings.preloadIservFiles);
+    await prefs.setBool(_timetableOnlyKey, settings.timetableOnly);
     revision.value++;
+  }
+
+  /// Schaltet "Nur Stundenplan" um. Beim Einschalten wird auch die
+  /// IServ-Kalendersynchronisierung ausgeschaltet.
+  Future<void> setTimetableOnly(bool value) async {
+    final settings = await load();
+    await save(
+      settings.copyWith(
+        timetableOnly: value,
+        syncIservCalendar: value ? false : settings.syncIservCalendar,
+      ),
+    );
   }
 }

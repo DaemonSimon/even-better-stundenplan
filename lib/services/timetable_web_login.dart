@@ -1,0 +1,163 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+
+import 'http_timeout.dart';
+import 'microsoft_login.dart';
+
+/// Was nach einer geladenen Seite zu tun ist.
+enum LoginFlowAction {
+  /// Weiter warten, die nächste Seite kommt.
+  wait,
+
+  /// Angemeldet: die Sitzung kann gelesen werden.
+  done,
+
+  /// Nicht automatisierbar: der Nutzer muss selbst weitermachen.
+  manual,
+}
+
+/// Die automatischen Schritte der Anmeldung (Stundenplan -> Microsoft ->
+/// IServ -> Stundenplan), unabhängig davon, ob die Web-Ansicht sichtbar ist.
+/// Das Passwort bleibt nur im Speicher und wird nie geloggt.
+class AutoLoginFlow {
+  AutoLoginFlow({
+    this.user,
+    this.password,
+    required this.loadUrl,
+    required this.evaluate,
+  });
+
+  String? user;
+  String? password;
+  final void Function(Uri url) loadUrl;
+  final Future<dynamic> Function(String script) evaluate;
+
+  bool _redirected = false;
+  final Map<LoginStep, int> _attempts = {};
+
+  /// Der Schritt der zuletzt gemeldeten Seite.
+  LoginStep step = LoginStep.unknown;
+
+  bool get hasCredentials =>
+      user != null && user!.isNotEmpty && password != null;
+
+  /// [auto] = false: nur zur Microsoft-Seite weiterleiten, sonst nichts tun.
+  Future<LoginFlowAction> onPage(
+    Uri url,
+    String html, {
+    bool auto = true,
+  }) async {
+    step = detectLoginStep(url, html);
+    if (step == LoginStep.timetableLogin && !_redirected) {
+      final authorize = extractMicrosoftAuthorizeUrl(html, url)!;
+      _redirected = true;
+      loadUrl(withLoginHints(authorize, user));
+      return LoginFlowAction.wait;
+    }
+    if (step == LoginStep.done) return LoginFlowAction.done;
+    if (!auto || !hasCredentials) return LoginFlowAction.wait;
+
+    final tries = _attempts.update(step, (v) => v + 1, ifAbsent: () => 1);
+    if (tries > 2) return LoginFlowAction.manual;
+    final account = user!.contains('@') ? user! : '$user@$schoolDomain';
+    final script = loginStepScript(
+      step,
+      microsoftUser: account,
+      iservUser: user,
+      iservPassword: password,
+    );
+    if (script == null) {
+      return step != LoginStep.timetableLogin && step != LoginStep.unknown
+          ? LoginFlowAction.manual
+          : LoginFlowAction.wait;
+    }
+    final result = await evaluate(script);
+    if ((step == LoginStep.timetableAuthorize ||
+            step == LoginStep.iservConsent) &&
+        '$result'.startsWith('count:')) {
+      return LoginFlowAction.manual;
+    }
+    return LoginFlowAction.wait;
+  }
+}
+
+/// Liest die Cookies des Stundenplans aus der Web-Ansicht als Cookie-Header,
+/// oder null.
+Future<String?> readTimetableCookieHeader() async {
+  const hosts = [
+    'https://virtueller-stundenplan.org/',
+    'https://Virtueller-Stundenplan.org/',
+    'https://www.virtueller-stundenplan.org/',
+  ];
+  final all = <({String name, String value})>[];
+  for (final h in hosts) {
+    final list = await CookieManager.instance().getCookies(url: WebUri(h));
+    for (final c in list) {
+      all.add((name: c.name, value: '${c.value}'));
+    }
+  }
+  final header = buildCookieHeader(all);
+  return header.isEmpty ? null : header;
+}
+
+/// Meldet ohne sichtbare Oberfläche an und liefert den Cookie-Header der
+/// neuen Sitzung, oder null bei Fehler/Zeitüberschreitung.
+typedef HeadlessLoginRunner =
+    Future<String?> Function(String user, String password);
+
+const Duration kHeadlessLoginTimeout = Duration(seconds: 45);
+
+/// Standard-Runner: [HeadlessInAppWebView] mit denselben Schritten wie die
+/// sichtbare Anmeldeseite.
+Future<String?> runHeadlessTimetableLogin(
+  String user,
+  String password, {
+  Duration timeout = kHeadlessLoginTimeout,
+}) async {
+  final done = Completer<String?>();
+  InAppWebViewController? controller;
+  late final AutoLoginFlow flow;
+  flow = AutoLoginFlow(
+    user: user,
+    password: password,
+    loadUrl: (url) =>
+        controller?.loadUrl(urlRequest: URLRequest(url: WebUri.uri(url))),
+    evaluate: (script) async => controller?.evaluateJavascript(source: script),
+  );
+  final view = HeadlessInAppWebView(
+    initialUrlRequest: URLRequest(url: WebUri(timetableLoginUrl)),
+    initialSettings: InAppWebViewSettings(
+      javaScriptEnabled: true,
+      userAgent: kBrowserUserAgent,
+    ),
+    onWebViewCreated: (c) => controller = c,
+    onLoadStop: (c, url) async {
+      if (url == null || done.isCompleted) return;
+      try {
+        final html = await c.getHtml() ?? '';
+        final action = await flow.onPage(Uri.parse(url.toString()), html);
+        if (done.isCompleted) return;
+        if (action == LoginFlowAction.done) {
+          done.complete(await readTimetableCookieHeader());
+        } else if (action == LoginFlowAction.manual) {
+          done.complete(null);
+        }
+      } catch (e) {
+        debugPrint('MsLogin headless: Fehler $e');
+        if (!done.isCompleted) done.complete(null);
+      }
+    },
+  );
+  try {
+    await view.run();
+    return await done.future.timeout(timeout, onTimeout: () => null);
+  } catch (_) {
+    return null;
+  } finally {
+    try {
+      await view.dispose();
+    } catch (_) {}
+  }
+}

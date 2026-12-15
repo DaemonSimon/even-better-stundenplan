@@ -30,6 +30,7 @@ void showLessonDetailModal(
   bool stripGroup = false,
   VoidCallback? onHomeworkChanged,
   List<IservCalendarEvent> calendarEvents = const [],
+  bool iservFeatures = true,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -46,6 +47,7 @@ void showLessonDetailModal(
         homeworkPeriods: homeworkPeriods,
         onHomeworkChanged: onHomeworkChanged,
         calendarEvents: calendarEvents,
+        iservFeatures: iservFeatures,
         onEditAlias: () {
           final lesson = lessons.first;
           Navigator.of(sheetContext).pop();
@@ -74,6 +76,7 @@ class _LessonDetailSheet extends StatelessWidget {
     required this.homeworkPeriods,
     this.onHomeworkChanged,
     required this.calendarEvents,
+    this.iservFeatures = true,
     this.stripGroup = false,
   });
 
@@ -86,6 +89,9 @@ class _LessonDetailSheet extends StatelessWidget {
   final List<int> homeworkPeriods;
   final VoidCallback? onHomeworkChanged;
   final List<IservCalendarEvent> calendarEvents;
+
+  /// Aus bei "Nur Stundenplan": keine Hausaufgaben und kein Kalender.
+  final bool iservFeatures;
 
   /// Gruppen-Präfixe ("A:"/"B:") aus Lehrkraft-Anzeigen entfernen.
   final bool stripGroup;
@@ -215,16 +221,18 @@ class _LessonDetailSheet extends StatelessWidget {
                 ),
                 // Auch Stunden ohne Fach (z. B. Teamteaching) bekommen
                 // Hausaufgaben; sie hängen an Datum und Stunde.
-                TextButton.icon(
-                  onPressed: () => _openLocalHomework(context),
-                  icon: const Icon(Icons.edit_note_outlined, size: 18),
-                  label: const Text('Hausaufgaben'),
-                ),
-                TextButton.icon(
-                  onPressed: () => _openCalendar(context),
-                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                  label: const Text('Kalender'),
-                ),
+                if (iservFeatures)
+                  TextButton.icon(
+                    onPressed: () => _openLocalHomework(context),
+                    icon: const Icon(Icons.edit_note_outlined, size: 18),
+                    label: const Text('Hausaufgaben'),
+                  ),
+                if (iservFeatures)
+                  TextButton.icon(
+                    onPressed: () => _openCalendar(context),
+                    icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                    label: const Text('Kalender'),
+                  ),
                 TextButton.icon(
                   onPressed: onEditAlias,
                   icon: const Icon(Icons.edit_outlined, size: 18),
