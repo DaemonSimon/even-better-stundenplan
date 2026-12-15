@@ -32,7 +32,9 @@ dependencies:
   flutter_custom_tabs_platform_interface: ^2.5.0
   home_widget: ^0.10.0
   workmanager: ^0.10.10
-  webview_flutter: ^4.14.1
+  flutter_inappwebview: ^6.1.5
+  zxing2: ^0.2.4
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:
