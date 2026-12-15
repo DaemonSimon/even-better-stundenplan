@@ -176,4 +176,22 @@ void main() {
     expect(StundenplanParser().selectedClass(page), 'ITA26-1');
     expect(StundenplanParser().selectedClass('<p>leer</p>'), isNull);
   });
+
+  test('zwei Gruppen mit gleichem Ergebnis nach Vertretung: eine Stunde', () {
+    String table(String title, String c) =>
+        '<div data-title="$title"><table id="editableTable">'
+        '<tr><th>Std</th><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th>'
+        '<th>Fr</th></tr><tr><td>1</td><td>-</td><td>-</td><td>-</td>'
+        '<td>$c</td><td>-</td></tr></table></div>';
+    final page =
+        '<html><body>'
+        '${table('LK', 'XXXT<br><del>YYYT</del><b> + XXXT</b>')}'
+        '${table('Fach', 'ZZ<br>ZZ')}${table('Raum', 'R1<br>R1')}'
+        '</body></html>';
+    final week = parser.parseWeeklyTimetable(page);
+    final lessons = week[3].single.lessons;
+    expect(lessons.length, 1);
+    expect(lessons.single.isSubstitution, isTrue);
+    expect(lessons.single.substituteTeacher, 'XXXT');
+  });
 }
