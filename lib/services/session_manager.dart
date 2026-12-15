@@ -39,7 +39,7 @@ class SessionManager extends ChangeNotifier {
   /// Prüft, ob die gespeicherte Sitzung noch gültig ist.
   /// Eine gültige Sitzung liefert die Stundenplan-Seite; abgelaufene
   /// Sitzungen werden per Redirect zur Login-Seite geschickt.
-  Future<bool> checkAuthentication() async {
+  Future<bool> checkAuthentication({bool diagnostics = false}) async {
     final storedSessionId = await _storage.getSessionId();
     if (storedSessionId == null || storedSessionId.isEmpty) {
       _setLoggedIn(false);
@@ -59,15 +59,23 @@ class SessionManager extends ChangeNotifier {
     try {
       final request = http.Request('GET', Uri.parse(checkUrl));
       request.followRedirects = false;
-      request.headers['Cookie'] = 'PHPSESSID=$storedSessionId';
+      request.headers['Cookie'] = cookieHeaderFor(storedSessionId);
       request.headers['User-Agent'] = kUserAgent;
       final response = await _client.send(request).timeout(kHttpTimeout);
 
       final valid = !response.isRedirect;
+      if (diagnostics) {
+        debugPrint(
+          'MsLogin check: status=${response.statusCode} '
+          'location=${response.headers['location']} '
+          'cookies=${cookieNames(storedSessionId)} valid=$valid',
+        );
+      }
       _sessionId = valid ? storedSessionId : null;
       _setLoggedIn(valid);
       return valid;
-    } catch (_) {
+    } catch (e) {
+      if (diagnostics) debugPrint('MsLogin check: Fehler $e');
       // Offline/Netzwerkfehler: Gültigkeit unbekannt. Die gespeicherte
       // Sitzung behalten, damit der Cache angezeigt wird statt auf die
       // Login-Seite zu springen – ist sie abgelaufen, meldet das
@@ -112,13 +120,13 @@ class SessionManager extends ChangeNotifier {
     }
   }
 
-  /// Übernimmt eine PHPSESSID aus der Web-Anmeldung (Microsoft/IServ) und
+  /// Übernimmt eine PHPSESSID oder einen Cookie-Header aus der Web-Anmeldung (Microsoft/IServ) und
   /// prüft sie. Bei ungültiger Sitzung wird sie wieder verworfen.
   Future<bool> loginWithSessionId(String sessionId) async {
     if (sessionId.isEmpty) return false;
     await DemoMode.leave();
     await _storage.saveSessionId(sessionId);
-    final valid = await checkAuthentication();
+    final valid = await checkAuthentication(diagnostics: true);
     if (!valid) await _storage.clear();
     return valid;
   }

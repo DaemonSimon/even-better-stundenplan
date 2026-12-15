@@ -24,7 +24,7 @@ class StundenplanApi {
       Uri.parse('$_baseUrl?KlaBuDatum=$dateString&RES='),
     );
     request.followRedirects = false;
-    request.headers['Cookie'] = 'PHPSESSID=$sessionId';
+    request.headers['Cookie'] = cookieHeaderFor(sessionId);
     request.headers['User-Agent'] = kUserAgent;
 
     return sendWithTimeout(_client, request);
