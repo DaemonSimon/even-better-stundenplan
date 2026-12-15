@@ -159,6 +159,22 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
       for (final slot in widget.day.timeSlots) slot.period: slot,
     };
 
+    // Ferien/Feiertag (aus dem IServ-Kalender): keine Stundenkarten, nur
+    // eine Zeile oben.
+    final holidays = [
+      for (final e in widget.calendarEvents)
+        if (e.isHoliday && _eventOccursOn(e, widget.day.date)) e,
+    ];
+    if (holidays.isNotEmpty) {
+      // Die eigentlichen Ferien zuerst, Feiertage darin danach.
+      holidays.sort((a, b) {
+        final af = a.title.toLowerCase().contains('ferien') ? 0 : 1;
+        final bf = b.title.toLowerCase().contains('ferien') ? 0 : 1;
+        return af != bf ? af - bf : a.start.compareTo(b.start);
+      });
+      return _HolidayDay(events: holidays);
+    }
+
     if (slotsByPeriod.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
@@ -176,11 +192,16 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
     // Letzte Stunde mit Unterricht: danach endet der Tag. Stunden NACH
     // der Mittagspause ohne Unterricht werden gar nicht mehr gezeichnet.
     var lastLessonPeriod = 0;
+    int? firstLessonPeriod;
     for (final period in slotsByPeriod.keys) {
       if (nonEmptyLessons(slotsByPeriod[period]!).isNotEmpty) {
-        lastLessonPeriod = period;
+        if (period > lastLessonPeriod) lastLessonPeriod = period;
+        if (firstLessonPeriod == null || period < firstLessonPeriod) {
+          firstLessonPeriod = period;
+        }
       }
     }
+    final firstPeriod = firstLessonPeriod ?? 1;
 
     final nowMinutes = _now.hour * 60 + _now.minute;
     final lunchStartM =
@@ -193,11 +214,27 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
     final lunchActive = nowMinutes >= lunchStartM && nowMinutes < lunchEndM;
 
     final segments = <_DaySegment>[];
-    for (int period = 1; period <= maxPeriod; period++) {
+    // Später Beginn: statt einzelner "Freie Stunde"-Karten EINE schmale
+    // Zeile "Frei bis …".
+    if (firstPeriod > 1) {
+      final start = _periodTime(1).start;
+      final end = _periodTime(firstPeriod).start;
+      segments.add(
+        _DaySegment(
+          id: 'late-start',
+          time: BlockTime(start, end),
+          isBreak: true,
+          child: _LateStartDivider(until: end, firstPeriod: firstPeriod),
+        ),
+      );
+    }
+
+    for (int period = firstPeriod; period <= maxPeriod; period++) {
       // Mittagspause zwischen der 6. und der 7. Stunde – aber nur,
       // wenn es überhaupt Nachmittagsunterricht gibt (7./8. Stunde).
-      // Endet der Tag mit der 6. Stunde, entfällt der Trenner komplett.
-      if (period == 7 && lastLessonPeriod >= 7) {
+      // Endet der Tag mit der 6. Stunde, entfällt der Trenner komplett;
+      // beginnt er erst nach der Pause, ebenso.
+      if (period == 7 && lastLessonPeriod >= 7 && firstPeriod < 7) {
         segments.add(
           _DaySegment(
             id: 'lunch',
@@ -319,6 +356,10 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
 
     return content;
   }
+
+  static BlockTime _periodTime(int period) =>
+      BlockSchedule.periodTimeFor(period) ??
+      BlockSchedule.fallbackPeriodTimeFor(period);
 
   /// Zeitfenster einer Zeile: Doppelstunden bekommen den vollen Block,
   /// Einzelstunden ihre 45 Minuten.
@@ -694,6 +735,126 @@ class _NowLine extends StatelessWidget {
   }
 }
 
+/// Ferientag: eine Zeile oben statt der Stundenkarten.
+class _HolidayDay extends StatelessWidget {
+  const _HolidayDay({required this.events});
+
+  final List<IservCalendarEvent> events;
+
+  /// Letzter Tag eines Termins; ganztägige enden um 0 Uhr des Folgetags.
+  static String _until(IservCalendarEvent e) {
+    final end = e.end;
+    if (end == null) return '';
+    final last = end.subtract(const Duration(minutes: 1));
+    if (!last.isAfter(e.start)) return '';
+    final sameDay =
+        last.year == e.start.year &&
+        last.month == e.start.month &&
+        last.day == e.start.day;
+    if (sameDay) return '';
+    return 'bis ${DateFormat('EEE, dd.MM.', 'de_DE').format(last)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final main = events.first;
+    final until = _until(main);
+    final others = [for (final e in events.skip(1)) e.title];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Material(
+            color: scheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Icon(Icons.beach_access, color: scheme.onSecondaryContainer),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          main.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: scheme.onSecondaryContainer,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (until.isNotEmpty || others.isNotEmpty)
+                          Text(
+                            [
+                              if (until.isNotEmpty) until,
+                              ...others,
+                            ].join(' · '),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSecondaryContainer,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Schmale Zeile am Tagesanfang, wenn der Unterricht später beginnt.
+class _LateStartDivider extends StatelessWidget {
+  const _LateStartDivider({required this.until, required this.firstPeriod});
+
+  final TimeOfDay until;
+  final int firstPeriod;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final style = theme.textTheme.labelMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          const Expanded(child: Divider()),
+          Container(
+            color: theme.scaffoldBackgroundColor,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.self_improvement,
+                  size: 16,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Frei bis ${_TimeColumn._format(until)} · '
+                  'Unterricht ab der $firstPeriod. Stunde',
+                  style: style,
+                ),
+              ],
+            ),
+          ),
+          const Expanded(child: Divider()),
+        ],
+      ),
+    );
+  }
+}
+
 /// Linke Zeit-Spalte der Timeline: Haarlinie, Stunden-Label (z. B. "1+2")
 /// und Start-/Endzeit.
 class _TimeColumn extends StatelessWidget {
@@ -812,8 +973,9 @@ class _MaskedTimeText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Gleiche Farbe wie der Seitenhintergrund, sonst sieht man Kästchen.
     return Container(
-      color: scheme.surface,
+      color: Theme.of(context).scaffoldBackgroundColor,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Text(text, style: style),
     );

@@ -397,7 +397,7 @@ class LunchDivider extends StatelessWidget {
           children: [
             const Expanded(child: Divider()),
             Container(
-              color: scheme.surface,
+              color: theme.scaffoldBackgroundColor,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: [

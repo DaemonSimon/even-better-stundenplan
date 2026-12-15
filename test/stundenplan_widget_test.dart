@@ -1195,6 +1195,67 @@ void main() {
     },
   );
 
+  testWidgets('a late start shows one "Frei bis" line instead of free cards', (
+    tester,
+  ) async {
+    final repository = fixtureRepository(
+      sessionManager,
+      'week_starts_late.html',
+    );
+
+    await tester.pumpWidget(buildTestWidget(repository, day: 0));
+    await tester.pumpAndSettle();
+
+    // Montag beginnt erst mit der 7. Stunde: keine sechs Freistunden-Karten,
+    // keine Mittagspause, sondern eine Zeile.
+    expect(
+      find.text('Frei bis 13:45 · Unterricht ab der 7. Stunde'),
+      findsOneWidget,
+    );
+    expect(find.text('Freie Stunde'), findsNothing);
+    expect(find.textContaining('Mittagspause'), findsNothing);
+    expect(find.text('7+8'), findsOneWidget);
+  });
+
+  testWidgets('a holiday shows one line instead of the lessons', (
+    tester,
+  ) async {
+    final repository = fixtureRepository(
+      sessionManager,
+      'week_ends_at_lunch.html',
+    );
+
+    // Freitag, 14.08.2026 liegt in erfundenen Ferien.
+    await tester.pumpWidget(
+      buildTestWidget(
+        repository,
+        calendarEvents: [
+          IservCalendarEvent(
+            id: 'f1',
+            title: 'Sommerferien',
+            start: DateTime(2026, 8, 13),
+            end: DateTime(2026, 8, 25),
+            source: 'holiday',
+          ),
+          IservCalendarEvent(
+            id: 'f2',
+            title: 'Feiertag',
+            start: DateTime(2026, 8, 14),
+            end: DateTime(2026, 8, 15),
+            source: 'holiday',
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sommerferien'), findsOneWidget);
+    expect(find.textContaining('bis Mo., 24.08.'), findsOneWidget);
+    expect(find.textContaining('Feiertag'), findsOneWidget);
+    expect(find.text('Mathe'), findsNothing);
+    expect(find.text('1+2'), findsNothing);
+  });
+
   testWidgets('few blocks stretch evenly to fill the screen height', (
     tester,
   ) async {
