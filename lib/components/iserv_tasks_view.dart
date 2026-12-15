@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'app_bottom_nav.dart';
 import 'homework_image_viewer.dart';
 import '../pages/calendar_event_page.dart';
 import '../pages/legal_page.dart';
@@ -645,7 +646,12 @@ class _IservTasksViewState extends State<IservTasksView>
             // Ferien -> vergangene Aufgaben (eingeklappt) -> abmelden.
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+              padding: EdgeInsets.fromLTRB(
+                12,
+                4,
+                12,
+                24 + glassNavInset(context),
+              ),
               children: [
                 if (exams.isNotEmpty || _calendarSync) ...[
                   _SectionHeader(

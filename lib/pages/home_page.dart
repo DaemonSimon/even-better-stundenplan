@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../components/app_bottom_nav.dart';
 import '../components/debug_clock_sheet.dart';
 import '../components/group_settings_sheet.dart';
 import '../components/stundenplan_widget.dart';
@@ -342,6 +343,21 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (_appSettings.syncIservCalendar) unawaited(_syncCalendar());
   }
 
+  // Tabs der unteren Navigation; _navModes[i] gehört zu _navDestinations[i].
+  static const _navModes = [TimetableViewMode.daily, TimetableViewMode.weekly];
+  static const _navDestinations = [
+    AppNavDestination(
+      label: 'Tagesansicht',
+      icon: Icons.view_agenda_outlined,
+      selectedIcon: Icons.view_agenda,
+    ),
+    AppNavDestination(
+      label: 'Hausaufgaben',
+      icon: Icons.task_outlined,
+      selectedIcon: Icons.task,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -354,33 +370,11 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
         _viewMode == TimetableViewMode.daily && _appSettings.syncIservCalendar;
 
     return Scaffold(
-      bottomNavigationBar: BottomAppBar(
-        color: theme.colorScheme.onInverseSurface,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SegmentedButton<TimetableViewMode>(
-              segments: const [
-                ButtonSegment(
-                  value: TimetableViewMode.daily,
-                  icon: Icon(Icons.view_agenda_outlined),
-                  tooltip: 'Tagesansicht',
-                ),
-                ButtonSegment(
-                  value: TimetableViewMode.weekly,
-                  icon: Icon(Icons.task_outlined),
-                  tooltip: 'Hausaufgaben',
-                ),
-              ],
-              selected: {_viewMode},
-              onSelectionChanged: (selection) {
-                _setViewMode(selection.first);
-              },
-              showSelectedIcon: false,
-              style: const ButtonStyle(visualDensity: VisualDensity.compact),
-            ),
-          ],
-        ),
+      extendBody: usesGlassNav(context),
+      bottomNavigationBar: AppBottomNav(
+        destinations: _navDestinations,
+        selectedIndex: _navModes.indexOf(_viewMode),
+        onSelected: (i) => _setViewMode(_navModes[i]),
       ),
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
@@ -470,9 +464,20 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ),
           Expanded(
+            // iOS: die Leiste schwebt über dem Inhalt (extendBody). Die
+            // MediaQuery-Polsterung nutzen scrollende Listen, damit das Ende
+            // nicht verdeckt wird; der (nicht scrollende) Stundenplan bekommt
+            // zusätzlich festen Abstand.
             child: ListenableBuilder(
               listenable: Listenable.merge([widget.teacherDirectory, _clock]),
-              builder: (context, _) => _buildTimetable(),
+              builder: (context, _) => Padding(
+                padding: EdgeInsets.only(
+                  bottom: _viewMode == TimetableViewMode.daily
+                      ? glassNavInset(context)
+                      : 0,
+                ),
+                child: _buildTimetable(),
+              ),
             ),
           ),
         ],
