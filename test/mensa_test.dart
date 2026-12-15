@@ -119,7 +119,11 @@ void main() {
         '<input name="_username"><input type="password" name="_password">'
         '<input type="hidden" name="_csrf_token" value="tok"></form>';
 
-    MockClient mock(List<String> log, {bool wrongPassword = false}) {
+    MockClient mock(
+      List<String> log, {
+      bool wrongPassword = false,
+      bool metaRefresh = false,
+    }) {
       var loggedIn = false;
       return MockClient((req) async {
         log.add('${req.method} ${req.url.host}${req.url.path}');
@@ -170,6 +174,15 @@ void main() {
             expect(req.bodyFields['_password'], 'geheim');
             expect(req.bodyFields['_csrf_token'], 'tok');
             if (wrongPassword) return http.Response(iservLogin, 200);
+            // So macht es das echte IServ: 200 mit Meta-Refresh.
+            if (metaRefresh) {
+              return http.Response(
+                '<html><head><meta http-equiv="refresh" content="0;url='
+                'https://smartmensa.bbs-papenburg.de/callback.php?state=s'
+                '&amp;code=1"></head></html>',
+                200,
+              );
+            }
             return http.Response(
               '',
               302,
@@ -197,6 +210,18 @@ void main() {
       expect(log, contains('POST bbs-papenburg.eu/iserv/auth/auth'));
       expect(log.last, 'GET smartmensa.bbs-papenburg.de/index.php');
       expect((await MensaData.readCache())!.meals, hasLength(3));
+    });
+
+    test('folgt der Meta-Refresh-Weiterleitung von IServ', () async {
+      SharedPreferences.setMockInitialValues({});
+      final log = <String>[];
+      final c = MensaClient(
+        client: mock(log, metaRefresh: true),
+        readCredentials: () async => (username: 'max.m', password: 'geheim'),
+      );
+      final data = await c.fetch();
+      expect(data.meals, hasLength(3));
+      expect(log, contains('GET smartmensa.bbs-papenburg.de/callback.php'));
     });
 
     test('falsches Passwort und fehlende Zugangsdaten', () async {

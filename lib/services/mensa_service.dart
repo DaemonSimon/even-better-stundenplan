@@ -275,6 +275,21 @@ MensaData parseMensaPage(String html, {Uri? base, DateTime? now}) {
   );
 }
 
+/// Ziel einer `<meta http-equiv="refresh" content="0;url=...">`-Weiterleitung.
+Uri? metaRefreshTarget(Document doc, Uri base) {
+  for (final meta in doc.querySelectorAll('meta')) {
+    final equiv = meta.attributes['http-equiv']?.toLowerCase();
+    if (equiv != 'refresh') continue;
+    final content = meta.attributes['content'] ?? '';
+    final match = RegExp(
+      r'''url\s*=\s*['"]?([^'"]+)''',
+      caseSensitive: false,
+    ).firstMatch(content);
+    if (match != null) return base.resolve(match.group(1)!.trim());
+  }
+  return null;
+}
+
 /// Wählt aus der SmartMensa-Login-Seite den IServ-Link der Schule des
 /// gespeicherten Accounts. Benutzername ohne "@" gehört zur BBS Technik
 /// (bbs-papenburg.eu); sonst zählt die Domain hinter dem "@".
@@ -424,7 +439,7 @@ class MensaClient implements MensaService {
       throw const MensaException('IServ-Anmeldung der Mensa nicht gefunden.');
     }
     var page = await _request('GET', target);
-    for (var step = 0; step < 4; step++) {
+    for (var step = 0; step < 6; step++) {
       if (_isMensaHost(page.url) && !_isLoginPage(page.url)) return page;
       final doc = html_parser.parse(page.body);
       final loginForm = _formWithField(doc, '_password');
@@ -442,6 +457,13 @@ class MensaClient implements MensaService {
           Uri.parse(data.action),
           form: data.fields,
         );
+        continue;
+      }
+      // IServ leitet nach dem Login per <meta http-equiv="refresh"> zur
+      // Mensa zurück (callback.php) – das macht sonst nur ein Browser.
+      final refresh = metaRefreshTarget(doc, page.url);
+      if (refresh != null) {
+        page = await _request('GET', refresh);
         continue;
       }
       // Zustimmungsseite beim ersten Mal.
