@@ -218,7 +218,7 @@ class StundenplanParser {
         usedTeacher = true;
       }
     }
-    if (usedTeacher) return result;
+    if (usedTeacher) return _mergeExtraRooms(result);
 
     // Fall 2: getrennte Fächer-/Räume-Tabellen kombinieren.
     final max = [
@@ -238,7 +238,51 @@ class StundenplanParser {
       );
       if (!entry.isEmpty) result.add(entry);
     }
-    return result;
+    return _mergeExtraRooms(result);
+  }
+
+  /// Eine Stunde in zwei Räumen steht im Plan als zweiter Eintrag derselben
+  /// Lehrkraft ohne Fach (z. B. `MA` + `BEMT<br>BEMT` + `C119<br>A202`).
+  /// Solche Einträge werden mit dem Eintrag mit Fach zusammengelegt:
+  /// eine Karte mit beiden Räumen statt einer zweiten Karte "Benennen".
+  List<LessonEntry> _mergeExtraRooms(List<LessonEntry> entries) {
+    if (entries.length < 2) return entries;
+    bool blank(String v) => v.trim().isEmpty;
+    String who(LessonEntry e) => '${e.teacher.trim()}|${e.substituteTeacher}';
+
+    // Index des Eintrags mit Fach -> seine Räume (in Reihenfolge).
+    final rooms = <int, List<String>>{};
+    final absorbed = <int>{};
+    for (var i = 0; i < entries.length; i++) {
+      final e = entries[i];
+      if (!blank(e.lesson) || blank(e.teacher)) continue;
+      final host = entries.indexWhere(
+        (o) => !blank(o.lesson) && who(o) == who(e),
+      );
+      if (host == -1) continue;
+      final list = rooms.putIfAbsent(host, () {
+        final r = entries[host].room.trim();
+        return [if (r.isNotEmpty) r];
+      });
+      final r = e.room.trim();
+      if (r.isNotEmpty && !list.contains(r)) list.add(r);
+      absorbed.add(i);
+    }
+    if (absorbed.isEmpty) return entries;
+
+    return [
+      for (var i = 0; i < entries.length; i++)
+        if (!absorbed.contains(i))
+          rooms.containsKey(i)
+              ? LessonEntry(
+                  lesson: entries[i].lesson,
+                  teacher: entries[i].teacher,
+                  room: rooms[i]!.isEmpty ? ' ' : rooms[i]!.join(' / '),
+                  substituteTeacher: entries[i].substituteTeacher,
+                  period: entries[i].period,
+                )
+              : entries[i],
+    ];
   }
 
   /// Baut einen [LessonEntry] aus einer Lehrkraft-Zelle.

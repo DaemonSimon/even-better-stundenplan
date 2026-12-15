@@ -128,6 +128,20 @@ void main() {
       expect(di1.lessons.single.room, 'C019');
     });
 
+    test('one lesson in two rooms becomes one entry with both rooms', () {
+      final week = parser.parseWeeklyTimetable(fixture('week_two_rooms.html'));
+
+      // Montag, Stunde 1: TUWT<br>TUWT + DE + A116<br>B202.
+      final mo1 = week[0].firstWhere((s) => s.period == 1);
+      expect(mo1.lessons.single.lesson, 'DE');
+      expect(mo1.lessons.single.teacher, 'TUWT');
+      expect(mo1.lessons.single.room, 'A116 / B202');
+
+      // Stunde 2 bleibt unverändert.
+      final mo2 = week[0].firstWhere((s) => s.period == 2);
+      expect(mo2.lessons.single.room, 'A116');
+    });
+
     test('a substitution becomes one entry keeping the original teacher', () {
       final week = parser.parseWeeklyTimetable(fixture('week_vertretung.html'));
 
