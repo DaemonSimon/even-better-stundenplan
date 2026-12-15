@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../components/app_bottom_nav.dart';
 import '../services/mensa_service.dart';
 
 /// Mensa: Speiseplan, Bestellung und QR-Code der SmartMensa – nativ, ohne
 /// Browser.
 class MensaPage extends StatefulWidget {
-  const MensaPage({super.key, this.service});
+  const MensaPage({
+    super.key,
+    this.service,
+    this.embedded = false,
+    this.onLogin,
+  });
 
   /// Nur für Tests injizierbar.
   final MensaService? service;
+
+  /// Als Tab der Startseite: kein Zurück-Pfeil, Platz für die untere Leiste.
+  final bool embedded;
+
+  /// Öffnet die IServ-Anmeldung. Ohne Callback geht es zurück.
+  final VoidCallback? onLogin;
 
   @override
   State<MensaPage> createState() => _MensaPageState();
@@ -157,6 +169,7 @@ class _MensaPageState extends State<MensaPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
+        automaticallyImplyLeading: !widget.embedded,
         title: const Text('Mensa'),
         actions: [
           IconButton(
@@ -176,12 +189,10 @@ class _MensaPageState extends State<MensaPage> {
     if (_needsLogin && data == null) {
       return _Message(
         icon: Icons.lock_outline,
-        text:
-            'Für die Mensa brauchst du deine IServ-Anmeldung. Melde dich im '
-            'Tab Hausaufgaben mit IServ an.',
+        text: 'Für die Mensa brauchst du deine IServ-Anmeldung.',
         action: FilledButton.icon(
           key: const Key('mensaLogin'),
-          onPressed: () => Navigator.of(context).maybePop(),
+          onPressed: widget.onLogin ?? () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.login),
           label: const Text('Mit IServ anmelden'),
         ),
@@ -208,7 +219,12 @@ class _MensaPageState extends State<MensaPage> {
     final orders = data.orders;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        32 + (widget.embedded ? glassNavInset(context) : 0),
+      ),
       children: [
         if (_loading) const LinearProgressIndicator(),
         if (_offline)
@@ -422,7 +438,7 @@ class _MealCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: cs.surfaceContainerHighest,
+                                border: Border.all(color: cs.outlineVariant),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(

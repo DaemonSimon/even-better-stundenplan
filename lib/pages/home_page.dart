@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import 'mensa_page.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -51,6 +53,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   // Anzeigemodus: Tages-Agenda oder IServ-Aufgaben
   TimetableViewMode _viewMode = TimetableViewMode.daily;
+  bool _mensaTab = false;
 
   // Kursgruppe des Nutzers (z. B. "A"/"B"); null = alle Gruppen zeigen.
   String? _group;
@@ -413,7 +416,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       icon: Icons.task_outlined,
       selectedIcon: Icons.task,
     ),
-    // Mensa öffnet eine eigene Seite statt einer Ansicht hier.
+    // Mensa ist ein eigener Tab (siehe _mensaTab).
     AppNavDestination(
       label: 'Mensa',
       icon: Icons.restaurant_outlined,
@@ -421,9 +424,33 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     ),
   ];
 
+  AppBottomNav _bottomNav() => AppBottomNav(
+    destinations: _navDestinations,
+    selectedIndex: _mensaTab ? _navModes.length : _navModes.indexOf(_viewMode),
+    onSelected: (i) {
+      if (i < _navModes.length) {
+        setState(() => _mensaTab = false);
+        _setViewMode(_navModes[i]);
+      } else {
+        setState(() => _mensaTab = true);
+      }
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    if (_mensaTab && !_timetableOnly) {
+      return Scaffold(
+        extendBody: usesGlassNav(context),
+        bottomNavigationBar: _bottomNav(),
+        body: MensaPage(
+          embedded: true,
+          onLogin: () => context.push('/authenticate'),
+        ),
+      );
+    }
 
     final monday = _weekStart;
     final friday = getNthDayOfWeek(monday, 5);
@@ -434,19 +461,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     return Scaffold(
       extendBody: usesGlassNav(context) && !_timetableOnly,
-      bottomNavigationBar: _timetableOnly
-          ? null
-          : AppBottomNav(
-              destinations: _navDestinations,
-              selectedIndex: _navModes.indexOf(_viewMode),
-              onSelected: (i) {
-                if (i < _navModes.length) {
-                  _setViewMode(_navModes[i]);
-                } else {
-                  context.push('/mensa');
-                }
-              },
-            ),
+      bottomNavigationBar: _timetableOnly ? null : _bottomNav(),
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
         title: GestureDetector(
@@ -626,10 +641,16 @@ class _WeekHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  dayLabel,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                // Eine Zeile: lieber etwas kleiner als "17. / Dezember".
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    dayLabel,
+                    maxLines: 1,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
