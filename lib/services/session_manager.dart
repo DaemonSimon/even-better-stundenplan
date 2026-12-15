@@ -112,6 +112,17 @@ class SessionManager extends ChangeNotifier {
     }
   }
 
+  /// Übernimmt eine PHPSESSID aus der Web-Anmeldung (Microsoft/IServ) und
+  /// prüft sie. Bei ungültiger Sitzung wird sie wieder verworfen.
+  Future<bool> loginWithSessionId(String sessionId) async {
+    if (sessionId.isEmpty) return false;
+    await DemoMode.leave();
+    await _storage.saveSessionId(sessionId);
+    final valid = await checkAuthentication();
+    if (!valid) await _storage.clear();
+    return valid;
+  }
+
   /// Versucht, sich mit den gespeicherten Zugangsdaten erneut anzumelden.
   Future<bool> tryReAuthenticate() async {
     final email = await _storage.getEmail();

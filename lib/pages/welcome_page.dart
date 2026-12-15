@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/timetable.dart';
+import 'microsoft_login_page.dart';
 import '../models/timetable_result.dart';
 import '../services/app_settings.dart';
 import '../services/group_preference.dart';
@@ -281,6 +282,20 @@ class _WelcomePageState extends State<WelcomePage> {
     _startGroupCheck();
     await _next();
   });
+
+  Future<void> _loginTimetableMicrosoft() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => MicrosoftLoginPage(
+          sessionManager: widget.sessionManager,
+          iservUsername: _iservUserController.text.trim(),
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    _startGroupCheck();
+    await _next();
+  }
 
   Future<void> _loginIserv() => _run(() async {
     try {
@@ -623,6 +638,13 @@ class _WelcomePageState extends State<WelcomePage> {
               ],
             ),
           ),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('microsoftLoginButton'),
+          icon: const Icon(Icons.login),
+          label: const Text('Mit IServ (Microsoft) anmelden'),
+          onPressed: _busy ? null : _loginTimetableMicrosoft,
         ),
         const SizedBox(height: 16),
         Text(

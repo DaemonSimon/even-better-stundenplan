@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../services/session_manager.dart';
 import 'legal_page.dart';
+import 'microsoft_login_page.dart';
 
 class AuthenticationPage extends StatefulWidget {
   const AuthenticationPage({super.key, required this.sessionManager});
@@ -125,6 +126,13 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('microsoftLoginButton'),
+                icon: const Icon(Icons.login),
+                label: const Text('Mit IServ (Microsoft) anmelden'),
+                onPressed: _microsoftLogin,
+              ),
               const SizedBox(height: 16),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
@@ -144,6 +152,16 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _microsoftLogin() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            MicrosoftLoginPage(sessionManager: widget.sessionManager),
+      ),
+    );
+    if (ok == true && mounted) context.pushReplacement('/');
   }
 
   void _submitForm() async {
