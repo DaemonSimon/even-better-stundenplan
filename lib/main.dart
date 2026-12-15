@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'pages/home_page.dart';
 import 'pages/authentication_page.dart';
 import 'pages/welcome_page.dart';
+import 'pages/mensa_page.dart';
 import 'providers/teacher_directory_provider.dart';
 import 'services/demo_mode.dart';
 import 'services/school_account.dart';
@@ -135,6 +136,7 @@ class _MyAppState extends State<MyApp> {
         builder: (context, state) =>
             AuthenticationPage(sessionManager: widget.sessionManager),
       ),
+      GoRoute(path: '/mensa', builder: (context, state) => const MensaPage()),
       GoRouteData.$route(path: '/details', factory: DetailsRoute.fromState),
     ],
   );
