@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head><title>SmartMensa | Vorbestellung</title></head>
+<body>
+<div class="container">
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="card meal-card h-100">
+        <div class="position-relative">
+          <img src="img/meals/meal_test1.png" class="card-img-top meal-img" alt="Testeintopf">
+          <span class="badge glass text-dark fw-bold">
+            Montag, 14.12.
+          </span>
+        </div>
+        <div class="card-body">
+          <h5 class="fw-bold mb-1">Testeintopf</h5>
+          <div class="mb-2">
+            <button type="button" class="zusatz-badge" title="Sellerie" aria-label="E: Sellerie">E</button>
+            <button type="button" class="zusatz-badge" title="Antioxidationsmittel">3</button>
+          </div>
+          <p class="text-muted small mb-4">
+            mit Testwurst und Brötchen
+          </p>
+          <div class="d-flex">
+            <div class="lh-1">
+              <span class="text-muted small">Preis (zahlbar an der Kasse):</span><br>
+              <span class="fw-bold fs-4 text-primary d-block mt-1">4,00 €</span>
+            </div>
+            <button class="btn btn-light disabled fw-bold" disabled>Zu spät</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="card meal-card h-100">
+        <div class="position-relative">
+          <img src="img/meals/meal_test2.png" class="card-img-top meal-img" alt="Testpasta">
+          <span class="badge glass text-dark fw-bold">Dienstag, 15.12.</span>
+          <span class="veg-badge fw-bold">Vegetarisch</span>
+        </div>
+        <div class="card-body">
+          <h5 class="fw-bold mb-1">Testpasta</h5>
+          <p class="text-muted small mb-4">mit Testsauce</p>
+          <div class="d-flex">
+            <div class="lh-1">
+              <span class="fw-bold fs-4 text-primary">3,50 €</span>
+            </div>
+            <form method="post" class="m-0">
+              <input type="hidden" name="csrf" value="testcsrf0000">
+              <input type="hidden" name="order_meal_plan_id" value="901">
+              <button type="submit" class="btn btn-order" onclick="return confirm('Jetzt verbindlich buchen?')">Buchen</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="card meal-card h-100">
+        <div class="position-relative">
+          <img src="https://images.example.org/placeholder.jpg" class="card-img-top meal-img" alt="Testsuppe">
+          <span class="badge glass text-dark fw-bold">Dienstag, 15.12.</span>
+        </div>
+        <div class="card-body">
+          <h5 class="fw-bold mb-1">Testsuppe</h5>
+          <p class="text-muted small mb-4">mit Testeinlage</p>
+          <div class="d-flex">
+            <span class="fw-bold fs-4 text-primary">2,00 €</span>
+            <div class="flip-container">
+              <div class="qr-code" data-code="TEST-CODE-4711"></div>
+            </div>
+            <form method="post" class="m-0">
+              <input type="hidden" name="csrf" value="testcsrf0000">
+              <input type="hidden" name="cancel_order_id" value="55">
+              <button type="submit" class="storno-btn" onclick="return confirm('Stornieren?')">Stornieren</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="legendeModal"><div class="modal-body"><div class="row">
+  <div class="col-12">
+    <h6 class="fw-bold">Allergene</h6>
+    <ul class="list-unstyled">
+      <li class="mb-1 d-flex"><span class="badge">A</span> <span>Eier</span></li>
+      <li class="mb-1 d-flex"><span class="badge">E</span> <span>Sellerie</span></li>
+    </ul>
+  </div>
+  <div class="col-12">
+    <h6 class="fw-bold">Zusatzstoffe</h6>
+    <ul class="list-unstyled">
+      <li class="mb-1 d-flex"><span class="badge">3</span> <span>Antioxidationsmittel</span></li>
+    </ul>
+  </div>
+</div></div></div>
+</body></html>

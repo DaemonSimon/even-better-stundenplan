@@ -33,8 +33,7 @@ dependencies:
   home_widget: ^0.10.0
   workmanager: ^0.10.10
   flutter_inappwebview: ^6.1.5
-  zxing2: ^0.2.4
-  image: ^4.13.1
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:
