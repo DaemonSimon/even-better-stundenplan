@@ -343,7 +343,7 @@ class MensaClient implements MensaService {
 
   static const _ua =
       'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
-      '(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
+      '(KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
 
   void _capture(Uri uri, String? header) {
     if (header == null || header.isEmpty) return;

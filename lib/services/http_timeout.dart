@@ -10,7 +10,7 @@ const Duration kHttpTimeout = Duration(seconds: 20);
 /// damit eine an den User-Agent gebundene Sitzung gültig bleibt.
 const String kBrowserUserAgent =
     'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 '
-    '(KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36 '
+    '(KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 '
     'BetterStundenplan/1.5.12';
 
 /// User-Agent für Anfragen an die Schulseiten.

@@ -237,7 +237,7 @@ class IservSession {
       // IServ weist Anfragen ohne Browser-Header mit HTTP 401 ab.
       request.headers['user-agent'] =
           'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 '
-          '(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
+          '(KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
       request.headers['accept'] =
           'text/html,application/xhtml+xml,application/xml;q=0.9,'
           'image/avif,image/webp,*/*;q=0.8';

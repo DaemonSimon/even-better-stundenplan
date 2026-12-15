@@ -117,8 +117,10 @@ LoginStep detectLoginStep(Uri url, String html) {
     return LoginStep.microsoftOther;
   }
   if (host.contains('bbs-papenburg')) {
-    if (doc.querySelector('input[name=_username]') != null &&
-        doc.querySelector('input[name=_password]') != null) {
+    // Login-Formular: auch auf der SAML-Seite (/iserv/samlprovider/...),
+    // deren Felder anders heißen können.
+    if (doc.querySelector('input[type=password], input[name=_password]') !=
+        null) {
       return LoginStep.iservLogin;
     }
     for (final b in doc.querySelectorAll('button, input[type=submit]')) {
@@ -155,8 +157,10 @@ String? loginStepScript(
           "if(b)b.click();})();";
     case LoginStep.iservLogin:
       if (iservUser == null || iservPassword == null) return null;
-      return "(function(){var u=document.querySelector('input[name=_username]');"
-          "var p=document.querySelector('input[name=_password]');if(!u||!p)return;"
+      return "(function(){var p=document.querySelector('input[type=password],input[name=_password]');"
+          "if(!p)return;var u=(p.form||document).querySelector("
+          "'input[name=_username],input[type=text],input[type=email],"
+          "input:not([type])');if(!u)return;"
           "u.value='${_js(iservUser)}';p.value='${_js(iservPassword)}';"
           "var f=u.form;var b=f&&f.querySelector('button[type=submit],"
           "input[type=submit]');if(b)b.click();else if(f)f.submit();})();";

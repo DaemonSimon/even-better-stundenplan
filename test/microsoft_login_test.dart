@@ -188,4 +188,15 @@ void main() {
     expect(popped, isTrue);
     expect(manager.sessionId, 'abc123');
   });
+
+  test('IServ-SAML-Anmeldeseite mit anderen Feldnamen wird erkannt', () {
+    final saml = Uri.parse(
+      'https://bbs-papenburg.eu/iserv/samlprovider/plogon?x=1',
+    );
+    const html =
+        '<form method="post"><input type="text" name="login">'
+        '<input type="password" name="pw"><button type="submit">Anmelden'
+        '</button></form>';
+    expect(detectLoginStep(saml, html), LoginStep.iservLogin);
+  });
 }

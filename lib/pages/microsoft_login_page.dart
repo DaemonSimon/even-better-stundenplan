@@ -60,6 +60,10 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   bool _loading = true;
   bool _showWeb = false;
   bool _credsLoaded = false;
+  // Kein IServ-Konto gespeichert: erst nativ danach fragen.
+  bool _needCreds = false;
+  final _userCtrl = TextEditingController();
+  final _pwCtrl = TextEditingController();
   String? _user;
   String? _password;
   String _status = 'Anmeldung bei IServ…';
@@ -79,6 +83,8 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    _userCtrl.dispose();
+    _pwCtrl.dispose();
     super.dispose();
   }
 
@@ -101,7 +107,14 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
       _user = user;
       _password = (password == null || password.isEmpty) ? null : password;
       _credsLoaded = true;
-      if (!_auto) _showWeb = true;
+      if (!_auto) {
+        if (widget.webViewBuilder == null) {
+          _needCreds = true;
+          _userCtrl.text = user ?? '';
+        } else {
+          _showWeb = true;
+        }
+      }
     });
     _log('auto=$_auto');
     if (_auto) _armTimer();
@@ -216,8 +229,70 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
     }
   }
 
+  Future<void> _submitCreds() async {
+    final user = _userCtrl.text.trim();
+    final pw = _pwCtrl.text;
+    if (user.isEmpty || pw.isEmpty) return;
+    // Dasselbe Konto nutzen auch IServ-Aufgaben und Mensa.
+    await IservCredentialStore().save(user, pw);
+    if (!mounted) return;
+    setState(() {
+      _user = user;
+      _password = pw;
+      _needCreds = false;
+    });
+    _log('auto=$_auto');
+    _armTimer();
+  }
+
+  Widget _credsForm(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mit IServ anmelden')),
+      body: AutofillGroup(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              'Melde dich einmal mit deinem IServ-Konto an. Die App meldet '
+              'dich damit automatisch beim Stundenplan, bei IServ und in '
+              'der Mensa an.',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 24),
+            TextField(
+              controller: _userCtrl,
+              autofillHints: const [AutofillHints.username],
+              decoration: const InputDecoration(
+                labelText: 'IServ-Benutzername',
+                hintText: 'vorname.nachname',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _pwCtrl,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              onSubmitted: (_) => _submitCreds(),
+              decoration: const InputDecoration(
+                labelText: 'Passwort',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _submitCreds,
+              child: const Text('Anmelden'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_needCreds) return _credsForm(context);
     final web =
         widget.webViewBuilder?.call(context, _onPageLoaded) ??
         (!_credsLoaded
