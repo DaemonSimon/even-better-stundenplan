@@ -391,6 +391,27 @@ void main() {
     },
   );
 
+  testWidgets('live-lesson highlight only shows on the current day', (
+    tester,
+  ) async {
+    final repository = fixtureRepository(
+      sessionManager,
+      'week_with_double_hours.html',
+    );
+    // Freitag 14.08.2026, 08:30 -> laufende Stunde 1+2 (08:10-09:40).
+    DateTime clock() => DateTime(2026, 8, 14, 8, 30);
+
+    // Anderer Tag (Montag) bei gleicher Uhrzeit: keine blaue Markierung.
+    await tester.pumpWidget(buildTestWidget(repository, day: 0, clock: clock));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.radio_button_checked), findsNothing);
+
+    // Heute (Freitag): die laufende Stunde ist markiert.
+    await tester.pumpWidget(buildTestWidget(repository, day: 4, clock: clock));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.radio_button_checked), findsWidgets);
+  });
+
   testWidgets('settings sheet logs out after confirmation', (tester) async {
     var loggedOut = 0;
     await tester.pumpWidget(

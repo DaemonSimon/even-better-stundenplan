@@ -483,7 +483,9 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
       );
     }
 
-    final isLive = shown.any((b) => BlockSchedule.isWithin(time, _now));
+    // Nur am heutigen Tag markieren: _now ist die Uhrzeit, nicht das Datum.
+    final isLive =
+        widget.isToday && shown.any((b) => BlockSchedule.isWithin(time, _now));
 
     // "Urgency": Die Stunde beginnt in <= 5 Minuten, hat aber noch
     // nicht angefangen -> Countdown-Badge.
