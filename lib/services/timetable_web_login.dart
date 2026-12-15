@@ -14,8 +14,14 @@ enum LoginFlowAction {
   /// Angemeldet: die Sitzung kann gelesen werden.
   done,
 
-  /// Nicht automatisierbar: der Nutzer muss selbst weitermachen.
+  /// Hängt: die Anmeldung ist fehlgeschlagen.
   manual,
+
+  /// IServ will einen Zwei-Faktor-Code.
+  needsCode,
+
+  /// IServ hat Benutzername/Passwort abgelehnt.
+  rejected,
 }
 
 /// Die automatischen Schritte der Anmeldung (Stundenplan -> Microsoft ->
@@ -35,7 +41,18 @@ class AutoLoginFlow {
   final Future<dynamic> Function(String script) evaluate;
 
   bool _redirected = false;
-  final Map<LoginStep, int> _attempts = {};
+  // Versuche pro Schritt UND Seite: Microsoft zeigt z. B. "Continue" und
+  // "Angemeldet bleiben?" nacheinander, beides als derselbe Schritt.
+  final Map<String, int> _attempts = {};
+  final Map<String, DateTime> _lastAttempt = {};
+  static const _maxAttempts = 4;
+
+  /// Microsoft meldet dieselbe Seite oft mehrmals pro Sekunde als geladen;
+  /// das zählt als ein Versuch.
+  static const _sameLoadWindow = Duration(seconds: 2);
+
+  /// Für Tests ersetzbar.
+  DateTime Function() now = DateTime.now;
 
   /// Der Schritt der zuletzt gemeldeten Seite.
   LoginStep step = LoginStep.unknown;
@@ -58,9 +75,22 @@ class AutoLoginFlow {
     }
     if (step == LoginStep.done) return LoginFlowAction.done;
     if (!auto || !hasCredentials) return LoginFlowAction.wait;
+    if (step == LoginStep.iservTwoFactor) return LoginFlowAction.needsCode;
 
-    final tries = _attempts.update(step, (v) => v + 1, ifAbsent: () => 1);
-    if (tries > 2) return LoginFlowAction.manual;
+    final key = '$step|${url.host}${url.path}';
+    final last = _lastAttempt[key];
+    final t = now();
+    if (last != null && t.difference(last) < _sameLoadWindow) {
+      return LoginFlowAction.wait;
+    }
+    _lastAttempt[key] = t;
+    final tries = _attempts.update(key, (v) => v + 1, ifAbsent: () => 1);
+    // Login-Formular kommt wieder: Passwort falsch. Nicht noch einmal
+    // probieren, sonst sperrt IServ das Konto.
+    if (step == LoginStep.iservLogin && tries > 1) {
+      return LoginFlowAction.rejected;
+    }
+    if (tries > _maxAttempts) return LoginFlowAction.manual;
     final account = user!.contains('@') ? user! : '$user@$schoolDomain';
     final script = loginStepScript(
       step,
@@ -68,11 +98,9 @@ class AutoLoginFlow {
       iservUser: user,
       iservPassword: password,
     );
-    if (script == null) {
-      return step != LoginStep.timetableLogin && step != LoginStep.unknown
-          ? LoginFlowAction.manual
-          : LoginFlowAction.wait;
-    }
+    // Ohne Skript (z. B. Microsoft-Zwischenseiten, die sich selbst
+    // weiterleiten) warten; hängt es wirklich, greift die Zeitüberschreitung.
+    if (script == null) return LoginFlowAction.wait;
     final result = await evaluate(script);
     if ((step == LoginStep.timetableAuthorize ||
             step == LoginStep.iservConsent) &&
@@ -141,7 +169,9 @@ Future<String?> runHeadlessTimetableLogin(
         if (done.isCompleted) return;
         if (action == LoginFlowAction.done) {
           done.complete(await readTimetableCookieHeader());
-        } else if (action == LoginFlowAction.manual) {
+        } else if (action != LoginFlowAction.wait) {
+          // Hängt, Code nötig oder Passwort abgelehnt: still aufgeben, die
+          // App fragt dann sichtbar nach.
           done.complete(null);
         }
       } catch (e) {

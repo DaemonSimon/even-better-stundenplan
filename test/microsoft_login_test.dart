@@ -117,7 +117,38 @@ void main() {
         detectLoginStep(iserv, '<form><button>Autorisieren</button></form>'),
         LoginStep.iservConsent,
       );
+      // "Anmeldung erforderlich": Login-Formular im iframe.
+      expect(
+        detectLoginStep(
+          Uri.parse('https://bbs-papenburg.eu/iserv/samlprovider/plogon'),
+          '<title>Anmeldung erforderlich</title><iframe '
+          'class="iserv-locked-iframe-fullscreen" '
+          'src="/iserv/app/locked/login"></iframe>'
+          '<form id="last-request-form" method="post"></form>',
+        ),
+        LoginStep.iservLogin,
+      );
+      // IServ-Freigabe für AzureAD (SAML): Knopf "Legitimieren".
+      expect(
+        detectLoginStep(
+          Uri.parse('https://bbs-papenburg.eu/iserv/samlprovider/plogon'),
+          '<form><input type="checkbox" name="remember">'
+          '<button type="submit">Legitimieren</button></form>',
+        ),
+        LoginStep.iservConsent,
+      );
       expect(detectLoginStep(iserv, '<p>x</p>'), LoginStep.unknown);
+    });
+
+    test('Seitenbeschreibung fürs Protokoll enthält keine Feldwerte', () {
+      final text = describePage(
+        '<title>Login</title><form action="/x/y?a=1">'
+        '<input type="password" value="geheim"><button>Weiter</button></form>',
+      );
+      expect(text, contains('Login'));
+      expect(text, contains('/x/y'));
+      expect(text, contains('Weiter'));
+      expect(text, isNot(contains('geheim')));
     });
   });
 
@@ -129,6 +160,7 @@ void main() {
     )!;
     expect(login, contains(r"o\'neil"));
     expect(login, contains('_password'));
+    expect(login, contains('contentDocument'));
     expect(loginStepScript(LoginStep.iservLogin), isNull);
     expect(
       loginStepScript(LoginStep.microsoftEmail, microsoftUser: 'a@b.de'),
@@ -138,7 +170,12 @@ void main() {
       loginStepScript(LoginStep.timetableAuthorize),
       contains('btn-success'),
     );
-    expect(loginStepScript(LoginStep.iservConsent), contains('autoris'));
+    expect(
+      loginStepScript(LoginStep.timetableAuthorize),
+      contains('angemeldet bleiben'),
+    );
+    expect(loginStepScript(LoginStep.iservConsent), contains('legitim'));
+    expect(loginStepScript(LoginStep.iservConsent), contains('checkbox'));
     expect(loginStepScript(LoginStep.unknown), isNull);
   });
 

@@ -77,14 +77,31 @@ enum LoginStep {
   microsoftStaySignedIn,
   microsoftOther,
   iservLogin,
+  iservTwoFactor,
   iservConsent,
   timetableAuthorize,
   done,
   unknown,
 }
 
+/// Eingabefeld für einen Zwei-Faktor-Code (IServ), ohne versteckte Felder.
+const otpInputSelector =
+    'input[autocomplete=one-time-code],'
+    'input[name*=code]:not([type=hidden]):not([type=password]),'
+    'input[name*=Code]:not([type=hidden]):not([type=password]),'
+    'input[name*=otp]:not([type=hidden]),'
+    'input[name*=totp]:not([type=hidden]),'
+    'input[id*=otp]:not([type=hidden])';
+
+/// Name des JavaScript-Handlers, über den das Login-Skript aus dem iframe
+/// meldet: "twoFactor" oder "failed:" plus Meldung.
+const iservLoginHandler = 'iservLogin';
+
+const _lockedFrameSelector =
+    'iframe.iserv-locked-iframe-fullscreen, iframe[src*="/iserv/app/locked"]';
+
 final RegExp consentButtonPattern = RegExp(
-  r'autoris|zulassen|erlauben|allow|akzeptieren|bestätigen|authorize',
+  r'autoris|legitim|zulassen|erlauben|allow|akzeptieren|bestätigen|authorize',
   caseSensitive: false,
 );
 
@@ -117,10 +134,20 @@ LoginStep detectLoginStep(Uri url, String html) {
     return LoginStep.microsoftOther;
   }
   if (host.contains('bbs-papenburg')) {
+    // Zwei-Faktor-Abfrage nach dem Passwort.
+    if (doc.querySelector(otpInputSelector) != null &&
+        doc.querySelector('input[type=password]') == null) {
+      return LoginStep.iservTwoFactor;
+    }
     // Login-Formular: auch auf der SAML-Seite (/iserv/samlprovider/...),
     // deren Felder anders heißen können.
     if (doc.querySelector('input[type=password], input[name=_password]') !=
         null) {
+      return LoginStep.iservLogin;
+    }
+    // "Anmeldung erforderlich" (SAML für Microsoft): das Login-Formular
+    // steckt in einem iframe (/iserv/app/locked/login).
+    if (doc.querySelector(_lockedFrameSelector) != null) {
       return LoginStep.iservLogin;
     }
     for (final b in doc.querySelectorAll('button, input[type=submit]')) {
@@ -153,24 +180,60 @@ String? loginStepScript(
           "f.dispatchEvent(new Event('input',{bubbles:true}));"
           "var b=document.querySelector('#idSIButton9');if(b)b.click();})();";
     case LoginStep.microsoftStaySignedIn:
-      return "(function(){var b=document.querySelector('#idSIButton9');"
+      // "Continue" bzw. "Angemeldet bleiben? Ja" (mit "Nicht mehr anzeigen").
+      return "(function(){var c=document.querySelector("
+          "'input[name=DontShowAgain],#KmsiCheckboxField');if(c)c.checked=true;"
+          "var b=document.querySelector('#idSIButton9');"
           "if(b)b.click();})();";
     case LoginStep.iservLogin:
       if (iservUser == null || iservPassword == null) return null;
-      return "(function(){var p=document.querySelector('input[type=password],input[name=_password]');"
-          "if(!p)return;var u=(p.form||document).querySelector("
+      // Formular auf der Seite selbst oder im iframe der Seite "Anmeldung
+      // erforderlich". Der iframe lädt evtl. noch: bis zu 20 s nachsehen.
+      return "(function(){var n=0;function go(){var d=document;"
+          "var fr=document.querySelector('$_lockedFrameSelector');"
+          "if(fr){try{d=fr.contentDocument;}catch(e){d=null;}}"
+          "var p=d&&d.querySelector('input[type=password],input[name=_password]');"
+          "if(!p){if(++n<40)setTimeout(go,500);return;}"
+          "var u=(p.form||d).querySelector("
           "'input[name=_username],input[type=text],input[type=email],"
           "input:not([type])');if(!u)return;"
           "u.value='${_js(iservUser)}';p.value='${_js(iservPassword)}';"
           "var f=u.form;var b=f&&f.querySelector('button[type=submit],"
-          "input[type=submit]');if(b)b.click();else if(f)f.submit();})();";
+          "input[type=submit]');if(b)b.click();else if(f)f.submit();"
+          // Im iframe lädt die Seite oben nicht neu: selbst nachsehen, ob
+          // IServ einen Code will oder das Passwort ablehnt.
+          "if(fr)setTimeout(watch,1500);}"
+          "var w=0;function h(m){try{window.flutter_inappwebview.callHandler("
+          "'$iservLoginHandler',m);}catch(e){}}"
+          "function watch(){var fr2=document.querySelector('$_lockedFrameSelector');"
+          "var d2=null;try{d2=fr2&&fr2.contentDocument;}catch(e){}"
+          "if(!d2){return;}"
+          "var o=d2.querySelector('$otpInputSelector');if(o&&!o.value&&"
+          "!d2.querySelector('input[type=password]')){h('twoFactor');return;}"
+          "var e=d2.querySelector('.alert-danger,.alert-error,.invalid-feedback');"
+          "if(d2.querySelector('input[type=password]')&&e&&(e.innerText||'').trim())"
+          "{h('failed:'+e.innerText.trim().slice(0,200));return;}"
+          "if(++w<60)setTimeout(watch,500);}"
+          "go();})();";
+    case LoginStep.iservTwoFactor:
+      return null;
     case LoginStep.iservConsent:
+      // "Nicht erneut fragen" ankreuzen, damit die Freigabe nur einmal kommt.
       return "(function(){var re=/${consentButtonPattern.pattern}/i;"
           "var bs=document.querySelectorAll('button,input[type=submit]');"
           "for(var i=0;i<bs.length;i++){var t=bs[i].innerText||bs[i].value||'';"
-          "if(re.test(t)){bs[i].click();return t;}}})();";
+          "if(re.test(t)){var f=bs[i].form;if(f){var cs=f.querySelectorAll("
+          "'input[type=checkbox]');for(var j=0;j<cs.length;j++)"
+          "cs[j].checked=true;}bs[i].click();return t;}}})();";
     case LoginStep.timetableAuthorize:
-      return "(function(){var bs=document.querySelectorAll("
+      // Zwei Knöpfe "bei Office365 abmelden/angemeldet bleiben und weiter":
+      // angemeldet bleiben, damit die stille Neuanmeldung klappt. Sonst der
+      // einzige grüne Knopf.
+      return "(function(){var all=document.querySelectorAll("
+          "'a,button,input[type=submit]');"
+          "for(var i=0;i<all.length;i++){var t=(all[i].innerText||all[i].value||'');"
+          "if(/angemeldet bleiben/i.test(t)){all[i].click();return t;}}"
+          "var bs=document.querySelectorAll("
           "'.btn-success,button.btn-success,input.btn-success');"
           "if(bs.length!==1)return 'count:'+bs.length;"
           "var t=bs[0].innerText||bs[0].value||'';bs[0].click();return t;})();";
@@ -178,3 +241,40 @@ String? loginStepScript(
       return null;
   }
 }
+
+/// Kurzbeschreibung einer Seite fürs Protokoll: Titel, Formularziele und
+/// Knopftexte. Keine Feldwerte, also nie Passwörter.
+String describePage(String html) {
+  final doc = html_parser.parse(html);
+  final title = doc.querySelector('title')?.text.trim() ?? '';
+  final forms = [
+    for (final f in doc.querySelectorAll('form'))
+      Uri.tryParse(f.attributes['action'] ?? '')?.path ?? '?',
+  ];
+  final buttons = [
+    for (final b in doc.querySelectorAll('button, input[type=submit], a.btn'))
+      '${b.text.trim()}${b.attributes['value'] ?? ''}'.replaceAll(
+        RegExp(r'\s+'),
+        ' ',
+      ),
+  ];
+  return 'titel="$title" formulare=$forms knoepfe=$buttons';
+}
+
+/// JavaScript, das den Zwei-Faktor-[code] einträgt und absendet, auf der
+/// Seite selbst oder im iframe von "Anmeldung erforderlich".
+String twoFactorCodeScript(String code) =>
+    "(function(){var d=document;"
+    "var fr=document.querySelector('$_lockedFrameSelector');"
+    "if(fr){try{d=fr.contentDocument||d;}catch(e){}}"
+    "var c=d.querySelector('$otpInputSelector');if(!c)return 'kein Feld';"
+    "c.value='${_js(code)}';c.dispatchEvent(new Event('input',{bubbles:true}));"
+    "var f=c.form;var b=f&&f.querySelector('button[type=submit],"
+    "input[type=submit]');if(b)b.click();else if(f)f.submit();"
+    // Im iframe: Kommt das Code-Feld leer wieder, war der Code falsch.
+    "if(fr){var w=0;(function watch(){var d2=null;try{d2=fr.contentDocument;}"
+    "catch(e){}var c2=d2&&d2.querySelector('$otpInputSelector');"
+    "if(c2&&!c2.value){try{window.flutter_inappwebview.callHandler("
+    "'$iservLoginHandler','twoFactor');}catch(e){}return;}"
+    "if(++w<60)setTimeout(watch,500);})();}"
+    "return 'ok';})();";
