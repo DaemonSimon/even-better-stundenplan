@@ -218,7 +218,7 @@ class StundenplanParser {
         usedTeacher = true;
       }
     }
-    if (usedTeacher) return result;
+    if (usedTeacher) return _mergeDuplicates(result);
 
     // Fall 2: getrennte Fächer-/Räume-Tabellen kombinieren.
     final max = [
@@ -239,6 +239,27 @@ class StundenplanParser {
       if (!entry.isEmpty) result.add(entry);
     }
     return result;
+  }
+
+  /// Fasst Einträge zusammen, die nach einer Vertretung dasselbe zeigen
+  /// (gleiches Fach, gleiche effektive Lehrkraft, gleicher Raum), z. B.
+  /// `SWET<br><del>SYEP</del> + SWET` für zwei Gruppen. Bei Gleichstand
+  /// bleibt der Vertretungseintrag erhalten.
+  List<LessonEntry> _mergeDuplicates(List<LessonEntry> entries) {
+    final byKey = <String, int>{};
+    final out = <LessonEntry>[];
+    for (final e in entries) {
+      final effective = e.isSubstitution ? e.substituteTeacher! : e.teacher;
+      final key = '${e.lesson}|$effective|${e.room}';
+      final idx = byKey[key];
+      if (idx == null) {
+        byKey[key] = out.length;
+        out.add(e);
+      } else if (e.isSubstitution && !out[idx].isSubstitution) {
+        out[idx] = e;
+      }
+    }
+    return out;
   }
 
   /// Baut einen [LessonEntry] aus einer Lehrkraft-Zelle.
