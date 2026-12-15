@@ -289,6 +289,7 @@ class _WelcomePageState extends State<WelcomePage> {
         builder: (_) => MicrosoftLoginPage(
           sessionManager: widget.sessionManager,
           iservUsername: _iservUserController.text.trim(),
+          iservPassword: _iservPasswordController.text,
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:better_stundenplan/services/http_timeout.dart';
 import 'package:better_stundenplan/services/microsoft_login.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,107 @@ void main() {
       looksLoggedIn(Uri.parse('https://bbs-papenburg.eu/iserv'), ok),
       isFalse,
     );
+  });
+
+  test('User-Agent ist browserartig mit App-Kennung', () {
+    expect(kUserAgent, kBrowserUserAgent);
+    expect(kBrowserUserAgent, startsWith('Mozilla/5.0'));
+    expect(kBrowserUserAgent, contains(' BetterStundenplan/'));
+  });
+
+  test('Cookie-Header und alte PHPSESSID-Speicherung', () {
+    expect(cookieHeaderFor('abc'), 'PHPSESSID=abc');
+    expect(cookieHeaderFor('a=1; PHPSESSID=x'), 'a=1; PHPSESSID=x');
+    final h = buildCookieHeader([
+      (name: 'lang', value: 'de'),
+      (name: 'PHPSESSID', value: 'x'),
+      (name: 'lang', value: 'en'),
+    ]);
+    expect(h, 'PHPSESSID=x; lang=de');
+    expect(cookieNames(h), ['PHPSESSID', 'lang']);
+  });
+
+  test('Login-Hinweise an der Authorize-URL', () {
+    final u = Uri.parse('https://login.microsoftonline.com/x/authorize?a=1');
+    final h = withLoginHints(u, 'max.muster');
+    expect(h.queryParameters['a'], '1');
+    expect(h.queryParameters['login_hint'], 'max.muster@bbs-papenburg.eu');
+    expect(h.queryParameters['domain_hint'], 'bbs-papenburg.eu');
+    final h2 = withLoginHints(u, 'a@schule.de');
+    expect(h2.queryParameters['login_hint'], 'a@schule.de');
+    expect(h2.queryParameters['domain_hint'], 'schule.de');
+  });
+
+  group('Schritt-Erkennung', () {
+    Uri ms() => Uri.parse('https://login.microsoftonline.com/x/authorize');
+    final iserv = Uri.parse('https://iserv.bbs-papenburg.eu/iserv/auth/login');
+
+    test('Stundenplan-Seiten', () {
+      expect(detectLoginStep(site, loginHtml), LoginStep.timetableLogin);
+      expect(
+        detectLoginStep(
+          Uri.parse('https://virtueller-stundenplan.org/authorize.php?c=1'),
+          '<button class="btn btn-success">Weiter</button>',
+        ),
+        LoginStep.timetableAuthorize,
+      );
+      expect(
+        detectLoginStep(site, '<table><tr><td>Mo</td></tr></table>'),
+        LoginStep.done,
+      );
+    });
+
+    test('Microsoft-Seiten', () {
+      expect(
+        detectLoginStep(ms(), '<input name="loginfmt">'),
+        LoginStep.microsoftEmail,
+      );
+      expect(
+        detectLoginStep(ms(), '<input name="loginfmt"><input name="passwd">'),
+        LoginStep.microsoftOther,
+      );
+      expect(
+        detectLoginStep(ms(), '<div>Angemeldet bleiben?</div>'),
+        LoginStep.microsoftStaySignedIn,
+      );
+      expect(detectLoginStep(ms(), '<p>Code</p>'), LoginStep.microsoftOther);
+    });
+
+    test('IServ-Seiten', () {
+      expect(
+        detectLoginStep(
+          iserv,
+          '<form><input name="_username"><input name="_password"></form>',
+        ),
+        LoginStep.iservLogin,
+      );
+      expect(
+        detectLoginStep(iserv, '<form><button>Autorisieren</button></form>'),
+        LoginStep.iservConsent,
+      );
+      expect(detectLoginStep(iserv, '<p>x</p>'), LoginStep.unknown);
+    });
+  });
+
+  test('Skripte pro Schritt', () {
+    final login = loginStepScript(
+      LoginStep.iservLogin,
+      iservUser: "o'neil",
+      iservPassword: 'pw',
+    )!;
+    expect(login, contains(r"o\'neil"));
+    expect(login, contains('_password'));
+    expect(loginStepScript(LoginStep.iservLogin), isNull);
+    expect(
+      loginStepScript(LoginStep.microsoftEmail, microsoftUser: 'a@b.de'),
+      contains('idSIButton9'),
+    );
+    expect(
+      loginStepScript(LoginStep.timetableAuthorize),
+      contains('btn-success'),
+    );
+    expect(loginStepScript(LoginStep.iservConsent), contains('autoris'));
+    expect(loginStepScript(LoginStep.unknown), isNull);
   });
 
   testWidgets('Seite übernimmt Sitzung nach erkannter Anmeldung', (t) async {
