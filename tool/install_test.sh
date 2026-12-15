@@ -4,19 +4,22 @@
 #
 #   tool/install_test.sh            bauen + installieren
 #   tool/install_test.sh --no-build nur installieren
+#   tool/install_test.sh --debug    Debug-Build (schneller, mit Logs)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+MODE=release
+if [[ "${1:-}" == "--debug" ]]; then MODE=debug; fi
+APK=build/app/outputs/flutter-apk/app-arm64-v8a-$MODE.apk
 PKG=app.betterstundenplan.test
 
 step() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 ok() { printf '\033[1;32m✓ %s\033[0m\n' "$*"; }
 
 if [[ "${1:-}" != "--no-build" ]]; then
-  step "Baue Test-APK (dauert im Energiesparmodus 10+ Minuten)"
+  step "Baue Test-APK ($MODE, dauert im Energiesparmodus 10+ Minuten)"
   start=$(date +%s)
-  flutter build apk --release --split-per-abi \
+  flutter build apk --$MODE --split-per-abi \
     --target-platform android-arm64 \
     --android-project-arg testBuild=true
   ok "Gebaut in $(( $(date +%s) - start )) s"

@@ -62,6 +62,13 @@ android {
         release {
             signingConfig signingConfigs.release
         }
+        // Debug-Test-App mit demselben Schlüssel wie die Release-Test-App:
+        // so lässt sie sich drüber installieren, Anmeldung und Daten bleiben.
+        debug {
+            if (project.hasProperty("testBuild") && keystoreProperties['storeFile']) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 }
 

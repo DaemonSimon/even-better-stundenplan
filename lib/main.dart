@@ -152,6 +152,7 @@ class _MyAppState extends State<MyApp> {
     return DynamicColorBuilder(
       builder: (lightColorScheme, darkColorScheme) {
         return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
           routerConfig: _router,
           // Im Demo-Modus deutlich machen, dass die Daten erfunden sind.
           builder: (context, child) => MaxWidthFrame(
