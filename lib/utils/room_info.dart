@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Extrahiert Gebäude, Etage und Raumnummer aus einem Raum-Kürzel
@@ -43,8 +44,8 @@ class RoomText {
     if (blockedRoom == null) return null;
     final reason = blockedReason?.trim() ?? '';
     return reason.isEmpty
-        ? '$blockedRoom gesperrt'
-        : '$blockedRoom gesperrt: $reason';
+        ? L10n.current.roomBlocked(blockedRoom!)
+        : L10n.current.roomBlockedReason(blockedRoom!, reason);
   }
 }
 
@@ -136,19 +137,19 @@ void showRoomInfoDialog(BuildContext context, String raw) {
           if (info.building != null)
             _RoomInfoRow(
               icon: Icons.apartment,
-              label: 'Gebäude',
+              label: context.l10n.building,
               value: info.building!,
             ),
           if (info.floor != null)
             _RoomInfoRow(
               icon: Icons.stairs,
-              label: 'Etage',
+              label: context.l10n.floor,
               value: info.floor!,
             ),
           if (info.room != null)
             _RoomInfoRow(
               icon: Icons.door_sliding_outlined,
-              label: 'Raum',
+              label: context.l10n.room,
               value: info.room!,
             ),
         ],
@@ -156,7 +157,7 @@ void showRoomInfoDialog(BuildContext context, String raw) {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Schließen'),
+          child: Text(context.l10n.close),
         ),
       ],
     ),

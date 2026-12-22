@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -12,6 +13,7 @@ import 'homework_image_viewer.dart';
 import '../pages/calendar_event_page.dart';
 import '../pages/legal_page.dart';
 import '../pages/iserv_task_page.dart';
+import '../pages/iserv_web_login_page.dart';
 import '../utils/open_iserv_in_browser.dart';
 import '../services/iserv_task_detail.dart';
 
@@ -299,7 +301,7 @@ class _IservTasksViewState extends State<IservTasksView>
         setState(() {
           _iservAuthenticated = false;
           _tasks = localTasks;
-          _error = 'IServ nicht erreichbar: $error';
+          _error = context.l10n.iservUnreachableP0(error);
           _loading = false;
         });
         unawaited(_syncReminders(localTasks));
@@ -307,9 +309,7 @@ class _IservTasksViewState extends State<IservTasksView>
         setState(() {
           _iservAuthenticated = false;
           _tasks = const [];
-          _error =
-              'Lokale Hausaufgaben konnten nicht geladen werden: '
-              '$storageError';
+          _error = context.l10n.couldNotLoadLocalHomework(storageError);
           _loading = false;
         });
       }
@@ -330,15 +330,14 @@ class _IservTasksViewState extends State<IservTasksView>
       _loginError = null;
       _loading = true;
     });
+    final l10n = context.l10n;
     try {
       final ok = await _session.login(
         _usernameController.text,
         _passwordController.text,
       );
       if (!ok) {
-        throw const IservLoginException(
-          'Anmeldung fehlgeschlagen – Zugangsdaten prüfen',
-        );
+        throw IservLoginException(l10n.loginFailedCheckCredentials);
       }
       // Login hat geklappt: Passwortmanager darf die Daten speichern
       // (vor dem Leeren des Passwortfelds).
@@ -357,10 +356,35 @@ class _IservTasksViewState extends State<IservTasksView>
       // hängen lassen.
       if (!mounted) return;
       setState(() {
-        _loginError = 'Anmeldung fehlgeschlagen: $exc';
+        _loginError = context.l10n.signInFailedP0(exc);
         _loading = false;
       });
     }
+  }
+
+  /// Anmeldung auf der echten IServ-Seite (auch mit 2FA möglich).
+  Future<void> _loginInWebView() async {
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => IservWebLoginPage(session: _session),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _loginError = null;
+      _showLoginForm = false;
+      _loading = true;
+    });
+    // Falls der Nutzer die Felder ausgefüllt hat, für die stille
+    // Neuanmeldung nach Session-Ablauf merken.
+    final user = _usernameController.text.trim();
+    final pass = _passwordController.text;
+    if (user.isNotEmpty && pass.isNotEmpty) {
+      await _session.saveCredentials(user, pass);
+      TextInput.finishAutofillContext();
+      _passwordController.clear();
+    }
+    await _refresh();
   }
 
   /// Eigene Aufgabe aus dem zusammengeführten Listeneintrag.
@@ -397,16 +421,16 @@ class _IservTasksViewState extends State<IservTasksView>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Aufgabe löschen?'),
+        title: Text(context.l10n.deleteTaskQuestion),
         content: Text('"${task['title']}" wird entfernt.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Löschen'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -434,9 +458,7 @@ class _IservTasksViewState extends State<IservTasksView>
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Status konnte nicht gespeichert werden: $error'),
-        ),
+        SnackBar(content: Text(context.l10n.couldNotSaveStatusP0(error))),
       );
     }
   }
@@ -450,12 +472,12 @@ class _IservTasksViewState extends State<IservTasksView>
       return _buildStateMessage(
         context,
         icon: Icons.cloud_off,
-        title: 'IServ nicht erreichbar',
+        title: context.l10n.iservUnreachable,
         detail: _error!,
         action: OutlinedButton.icon(
           onPressed: _refresh,
           icon: const Icon(Icons.refresh),
-          label: const Text('Erneut versuchen'),
+          label: Text(context.l10n.retry),
         ),
         extra: _error!.contains('Redirects') ? _buildRequestLog(context) : null,
       );
@@ -484,14 +506,12 @@ class _IservTasksViewState extends State<IservTasksView>
               ),
               const SizedBox(height: 8),
               Text(
-                'IServ-Anmeldung',
+                context.l10n.iservLogin,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge,
               ),
               Text(
-                'Mit deinem IServ-Account anmelden, um die Aufgaben zu sehen. '
-                'Die App speichert Account und Passwort verschlüsselt auf '
-                'diesem Gerät und sendet sie nur an IServ.',
+                context.l10n.iservLoginHint,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
@@ -507,9 +527,9 @@ class _IservTasksViewState extends State<IservTasksView>
                       builder: (context, value, child) => TextField(
                         controller: _usernameController,
                         decoration: InputDecoration(
-                          labelText: 'IServ-Account der BBS Papenburg',
+                          labelText: context.l10n.iservAccountLabel,
                           hintText: 'max.mustermann',
-                          helperText: 'Der Name vor dem @ reicht.',
+                          helperText: context.l10n.iservAccountHelper,
                           suffixText: value.text.contains('@')
                               ? null
                               : '@$kIservMailDomain',
@@ -524,8 +544,8 @@ class _IservTasksViewState extends State<IservTasksView>
                     const SizedBox(height: 8),
                     TextField(
                       controller: _passwordController,
-                      decoration: const InputDecoration(
-                        labelText: 'Passwort',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.password,
                         prefixIcon: Icon(Icons.key_outlined),
                       ),
                       obscureText: true,
@@ -549,11 +569,25 @@ class _IservTasksViewState extends State<IservTasksView>
               FilledButton.icon(
                 onPressed: _login,
                 icon: const Icon(Icons.login),
-                label: const Text('Anmelden'),
+                label: Text(context.l10n.signIn),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _loginInWebView,
+                icon: const Icon(Icons.open_in_browser),
+                label: Text(context.l10n.iservWebLoginButton),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  context.l10n.iservWebLoginHint,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
               ),
               TextButton(
                 onPressed: () => openPrivacyPolicy(context),
-                child: const Text('Datenschutzerklärung'),
+                child: Text(context.l10n.privacyPolicy),
               ),
             ],
           ),
@@ -588,7 +622,7 @@ class _IservTasksViewState extends State<IservTasksView>
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Text(
-              'IServ gerade nicht erreichbar. Lokale Aufgaben bleiben verfügbar.',
+              context.l10n.iservDownLocalAvailable,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
@@ -611,8 +645,7 @@ class _IservTasksViewState extends State<IservTasksView>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Nicht bei IServ angemeldet – IServ-Aufgaben '
-                            'werden erst nach der Anmeldung angezeigt.',
+                            context.l10n.notLoggedInIserv,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSecondaryContainer,
                             ),
@@ -620,8 +653,9 @@ class _IservTasksViewState extends State<IservTasksView>
                           if (_reloginError != null) ...[
                             const SizedBox(height: 4),
                             Text(
-                              'Automatische Anmeldung fehlgeschlagen: '
-                              '$_reloginError',
+                              context.l10n.automaticSignInFailedP0(
+                                _reloginError!,
+                              ),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: theme.colorScheme.onSecondaryContainer,
                               ),
@@ -632,7 +666,7 @@ class _IservTasksViewState extends State<IservTasksView>
                     ),
                     TextButton(
                       onPressed: () => setState(() => _showLoginForm = true),
-                      child: const Text('Anmelden'),
+                      child: Text(context.l10n.signIn),
                     ),
                   ],
                 ),
@@ -656,14 +690,14 @@ class _IservTasksViewState extends State<IservTasksView>
                 if (exams.isNotEmpty || _calendarSync) ...[
                   _SectionHeader(
                     title: exams.isEmpty
-                        ? 'Klausuren (nächste 2 Wochen)'
-                        : 'Klausuren (nächste 2 Wochen: ${exams.length})',
+                        ? context.l10n.examsNext2Weeks
+                        : context.l10n.examsNext2WeeksP0(exams.length),
                   ),
                   if (exams.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
-                        'Keine Klausuren in den nächsten 2 Wochen',
+                        context.l10n.noExamsInTheNext,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -674,16 +708,16 @@ class _IservTasksViewState extends State<IservTasksView>
                     for (final event in exams) _CalendarTaskEntry(event: event),
                 ],
                 if (otherEvents.isNotEmpty) ...[
-                  const _SectionHeader(title: 'Weitere Termine'),
+                  _SectionHeader(title: context.l10n.otherEvents),
                   for (final event in otherEvents)
                     _CalendarTaskEntry(event: event),
                 ],
-                _SectionHeader(title: 'Offene Aufgaben (${tasks.length})'),
+                _SectionHeader(title: context.l10n.openTasksP0(tasks.length)),
                 if (tasks.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
-                      'Keine offenen Aufgaben',
+                      context.l10n.noOpenTasks,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
@@ -713,12 +747,12 @@ class _IservTasksViewState extends State<IservTasksView>
                             ),
                     ),
                 if (holidays.isNotEmpty) ...[
-                  const _SectionHeader(title: 'Ferien & Feiertage'),
+                  _SectionHeader(title: context.l10n.holidays),
                   for (final event in holidays) _HolidayEntry(event: event),
                 ],
                 if (_pastTasks.isNotEmpty) ...[
                   _SectionHeader(
-                    title: 'Vergangene Aufgaben (${_pastTasks.length})',
+                    title: context.l10n.pastTasksP0(_pastTasks.length),
                     expanded: _showPastTasks,
                     onTap: () =>
                         setState(() => _showPastTasks = !_showPastTasks),
@@ -754,7 +788,7 @@ class _IservTasksViewState extends State<IservTasksView>
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: 16),
-        Text('Letzte Requests:', style: theme.textTheme.bodySmall),
+        Text(context.l10n.lastRequests, style: theme.textTheme.bodySmall),
         const SizedBox(height: 4),
         Container(
           constraints: const BoxConstraints(maxHeight: 180),
@@ -779,11 +813,11 @@ class _IservTasksViewState extends State<IservTasksView>
           onPressed: () {
             Clipboard.setData(ClipboardData(text: text));
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Request-Log kopiert')),
+              SnackBar(content: Text(context.l10n.requestLogCopied)),
             );
           },
           icon: const Icon(Icons.copy, size: 16),
-          label: const Text('Log kopieren'),
+          label: Text(context.l10n.copyLog),
         ),
       ],
     );
@@ -875,9 +909,9 @@ class _CalendarTaskEntry extends StatelessWidget {
         event.start.hour == 0 &&
         event.start.minute == 0 &&
         (event.end == null || event.end!.difference(event.start).inHours >= 23);
-    final day = DateFormat('EEE, dd.MM.', 'de_DE').format(event.start);
+    final day = DateFormat('EEE, dd.MM.').format(event.start);
     final time = allDay
-        ? 'ganztägig'
+        ? context.l10n.allDayLower
         : event.end == null
         ? DateFormat('HH:mm').format(event.start)
         : '${DateFormat('HH:mm').format(event.start)}–'
@@ -944,7 +978,7 @@ String _countdown(DateTime start, {DateTime? now}) {
   final days = DateUtils.dateOnly(start).difference(today).inDays;
   if (days <= 0) return 'heute';
   if (days == 1) return 'morgen';
-  return 'in $days Tagen';
+  return L10n.current.inP0Days(days);
 }
 
 /// Ferien oder Feiertag: eine Zeile, keine Aufgabe.
@@ -956,7 +990,7 @@ class _HolidayEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final format = DateFormat('EEE, dd.MM.', 'de_DE');
+    final format = DateFormat('EEE, dd.MM.');
     final end = event.end;
     // Ganztägige Termine enden um 0 Uhr des Folgetags.
     final lastDay = end?.subtract(const Duration(minutes: 1));
@@ -1011,7 +1045,7 @@ class _PastTaskEntry extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        subtitle: Text('Abgabe: ${_formatDueDate(task.dueDate)}'),
+        subtitle: Text(context.l10n.dueP0(_formatDueDate(task.dueDate))),
         trailing: onTap == null
             ? null
             : const Icon(Icons.open_in_new, size: 18),
@@ -1074,8 +1108,8 @@ class _TaskCard extends StatelessWidget {
                   if (onToggleCompleted != null)
                     Tooltip(
                       message: completed
-                          ? 'Wieder öffnen'
-                          : 'Als erledigt markieren',
+                          ? context.l10n.reopen
+                          : context.l10n.markDone,
                       child: Checkbox(
                         value: completed,
                         onChanged: (_) => onToggleCompleted!(),
@@ -1083,7 +1117,7 @@ class _TaskCard extends StatelessWidget {
                     ),
                   if (isTemp && onDelete != null)
                     IconButton(
-                      tooltip: 'Löschen',
+                      tooltip: context.l10n.delete,
                       icon: const Icon(Icons.delete_outline, size: 20),
                       visualDensity: VisualDensity.compact,
                       onPressed: onDelete,
@@ -1112,7 +1146,10 @@ class _TaskCard extends StatelessWidget {
                         icon: Icons.school_outlined,
                         text: _formatLessonPeriods(hour),
                       ),
-                    _MetaRow(icon: Icons.event, text: 'Abgabe: $dueDate'),
+                    _MetaRow(
+                      icon: Icons.event,
+                      text: context.l10n.dueP0(dueDate),
+                    ),
                   ] else ...[
                     const _MetaRow(icon: Icons.cloud_outlined, text: 'IServ'),
                     if ((task['subject'] as String).isNotEmpty)
@@ -1125,7 +1162,10 @@ class _TaskCard extends StatelessWidget {
                         icon: Icons.person_outline,
                         text: task['teacher'] as String,
                       ),
-                    _MetaRow(icon: Icons.event, text: 'Abgabe: $dueDate'),
+                    _MetaRow(
+                      icon: Icons.event,
+                      text: context.l10n.dueP0(dueDate),
+                    ),
                     if (task['slot'] != null)
                       _MetaRow(
                         icon: Icons.schedule,
@@ -1213,9 +1253,9 @@ Future<void> _openLink(
   final opened =
       uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!opened && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Link konnte nicht geöffnet werden')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.linkOpenFailed)));
   }
 }
 
@@ -1313,9 +1353,7 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Fotos konnten nicht geöffnet werden: $error'),
-          ),
+          SnackBar(content: Text(context.l10n.couldNotOpenPhotosP0(error))),
         );
       }
     } finally {
@@ -1342,9 +1380,7 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
       if (mounted) {
         setState(() => _saving = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Fotos konnten nicht gespeichert werden: $error'),
-          ),
+          SnackBar(content: Text(context.l10n.couldNotSavePhotosP0(error))),
         );
       }
     }
@@ -1353,7 +1389,7 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Hausaufgabe bearbeiten'),
+      title: Text(context.l10n.editHomework),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1361,13 +1397,15 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
             TextField(
               controller: _title,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Titel *'),
+              decoration: InputDecoration(
+                labelText: context.l10n.titleRequired,
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _description,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Beschreibung'),
+              decoration: InputDecoration(labelText: context.l10n.description),
             ),
             const SizedBox(height: 12),
             Align(
@@ -1382,7 +1420,9 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
                       )
                     : const Icon(Icons.add_photo_alternate_outlined),
                 label: Text(
-                  _pickingImages ? 'Fotos werden geöffnet' : 'Fotos hinzufügen',
+                  _pickingImages
+                      ? context.l10n.openingPhotos
+                      : context.l10n.addPhotos,
                 ),
               ),
             ),
@@ -1413,11 +1453,11 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: const Text('Speichern'),
+          child: Text(context.l10n.save),
         ),
       ],
     );
@@ -1425,18 +1465,18 @@ class _TempAssignmentDialogState extends State<_TempAssignmentDialog> {
 }
 
 String _formatDueDate(String? value) {
-  if (value == null || value.isEmpty) return 'Ohne Termin';
+  if (value == null || value.isEmpty) return L10n.current.noDueDate;
   final date = _parseDueDate(value);
   if (date == null) return value;
-  return DateFormat('EEE, dd.MM.yyyy', 'de_DE').format(date);
+  return DateFormat('EEE, dd.MM.yyyy').format(date);
 }
 
 String _formatLessonPeriods(String value) {
   final periods = value.split('+').map(int.tryParse).whereType<int>().toList();
-  if (periods.isEmpty) return '$value. Stunde';
+  if (periods.isEmpty) return L10n.current.periodP0(value);
   return periods.length == 1
-      ? '${periods.single}. Stunde'
-      : '${periods.first}.+${periods.last}. Stunde';
+      ? L10n.current.periodP0(periods.single)
+      : L10n.current.periodsP0P1(periods.first, periods.last);
 }
 
 DateTime? _parseDueDate(String? value) {

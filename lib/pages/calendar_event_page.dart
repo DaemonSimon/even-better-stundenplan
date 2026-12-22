@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -31,16 +32,16 @@ class CalendarEventPage extends StatefulWidget {
 
   /// "08:00–09:30", "08:00" oder "Ganztägig".
   static String timeText(IservCalendarEvent event) {
-    if (isAllDay(event)) return 'Ganztägig';
+    if (isAllDay(event)) return L10n.current.allDay;
     final start = DateFormat('HH:mm').format(event.start);
     final end = event.end;
-    if (end == null || !end.isAfter(event.start)) return '$start Uhr';
+    if (end == null || !end.isAfter(event.start)) return L10n.current.p0(start);
     return '$start–${DateFormat('HH:mm').format(end)} Uhr';
   }
 
   /// "Freitag, 4. Dezember 2026", bei mehreren Tagen "… bis …".
   static String dateText(IservCalendarEvent event) {
-    final format = DateFormat('EEEE, d. MMMM yyyy', 'de_DE');
+    final format = DateFormat.yMMMMEEEEd();
     final start = format.format(event.start);
     final end = event.end;
     if (end == null) return start;
@@ -54,7 +55,7 @@ class CalendarEventPage extends StatefulWidget {
         lastDay.day == event.start.day;
     return sameDay || lastDay.isBefore(event.start)
         ? start
-        : '$start bis ${format.format(lastDay)}';
+        : L10n.current.p0ToP1(start, format.format(lastDay));
   }
 
   @override
@@ -123,9 +124,7 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Bilder konnten nicht geöffnet werden: $error'),
-          ),
+          SnackBar(content: Text(context.l10n.couldNotOpenPicturesP0(error))),
         );
       }
     } finally {
@@ -143,12 +142,12 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Foto aufnehmen'),
+              title: Text(context.l10n.takePhoto),
               onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Aus der Galerie'),
+              title: Text(context.l10n.fromGallery),
               onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
             ),
           ],
@@ -162,16 +161,16 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Bild entfernen?'),
-        content: const Text('Das Bild wird von diesem Gerät gelöscht.'),
+        title: Text(context.l10n.removePicture),
+        content: Text(context.l10n.thePictureWillBeDeleted),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Entfernen'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
@@ -199,7 +198,9 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(event.isExam ? 'Klausur' : 'Termin')),
+      appBar: AppBar(
+        title: Text(event.isExam ? context.l10n.exam : context.l10n.event),
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -216,7 +217,7 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
                       size: 18,
                       color: scheme.onErrorContainer,
                     ),
-                    label: const Text('Klausur'),
+                    label: Text(context.l10n.exam),
                     labelStyle: TextStyle(color: scheme.onErrorContainer),
                     backgroundColor: scheme.errorContainer,
                     side: BorderSide.none,
@@ -245,7 +246,7 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
               _InfoRow(
                 icon: Icons.calendar_month_outlined,
                 text: event.calendar.trim(),
-                label: 'Kalender',
+                label: context.l10n.calendar,
               ),
             for (final detail in event.details)
               _InfoRow(
@@ -258,11 +259,13 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
             const SizedBox(height: 4),
             Row(
               children: [
-                Expanded(child: Text('Beschreibung', style: sectionStyle)),
+                Expanded(
+                  child: Text(context.l10n.description, style: sectionStyle),
+                ),
                 TextButton.icon(
                   onPressed: _editDescription,
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Bearbeiten'),
+                  label: Text(context.l10n.edit),
                 ),
               ],
             ),
@@ -279,7 +282,7 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
-                        'Von dir bearbeitet, nur auf diesem Gerät',
+                        context.l10n.editedByYouOnlyOn,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -287,7 +290,7 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
                     ),
                     TextButton(
                       onPressed: _restoreDescription,
-                      child: const Text('IServ-Fassung'),
+                      child: Text(context.l10n.iservVersion),
                     ),
                   ],
                 ),
@@ -295,8 +298,8 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
             if (description.isEmpty)
               Text(
                 edited
-                    ? 'Du hast die Beschreibung geleert.'
-                    : 'In IServ ist keine Beschreibung eingetragen.',
+                    ? context.l10n.youClearedTheDescription
+                    : context.l10n.thereIsNoDescriptionIn,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -308,21 +311,24 @@ class _CalendarEventPageState extends State<CalendarEventPage> {
             const SizedBox(height: 4),
             Row(
               children: [
-                Expanded(child: Text('Eigene Bilder', style: sectionStyle)),
+                Expanded(
+                  child: Text(context.l10n.yourPictures, style: sectionStyle),
+                ),
                 TextButton.icon(
                   onPressed: _picking ? null : _chooseImageSource,
                   icon: const Icon(
                     Icons.add_photo_alternate_outlined,
                     size: 18,
                   ),
-                  label: Text(_picking ? 'Wird geöffnet …' : 'Hinzufügen'),
+                  label: Text(
+                    _picking ? context.l10n.opening : context.l10n.add,
+                  ),
                 ),
               ],
             ),
             if (_note.imagePaths.isEmpty)
               Text(
-                'Zum Beispiel ein Foto vom Tafelbild oder Lernzettel. Die '
-                'Bilder bleiben nur auf diesem Gerät.',
+                context.l10n.forExampleAPhotoOf,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -404,13 +410,13 @@ class _Thumbnail extends StatelessWidget {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: onRemove,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(4),
                   child: Icon(
                     Icons.close,
                     size: 16,
                     color: Colors.white,
-                    semanticLabel: 'Bild entfernen',
+                    semanticLabel: context.l10n.removePicture2,
                   ),
                 ),
               ),
@@ -447,11 +453,11 @@ class _DescriptionEditorState extends State<_DescriptionEditor> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Beschreibung bearbeiten'),
+        title: Text(context.l10n.editDescription),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, _controller.text),
-            child: const Text('Speichern'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
@@ -470,17 +476,15 @@ class _DescriptionEditorState extends State<_DescriptionEditor> {
                   minLines: null,
                   keyboardType: TextInputType.multiline,
                   textAlignVertical: TextAlignVertical.top,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    hintText: 'Was kommt dran? Was musst du mitbringen?',
+                    hintText: context.l10n.whatWillBeCoveredWhat,
                   ),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Tipp: Zeilen mit "• " oder "- " am Anfang werden zu '
-                'Aufzählungspunkten. Die Änderung bleibt nur auf diesem '
-                'Gerät, IServ ändert sich nicht.',
+                context.l10n.tipLinesStartingWithOr,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],

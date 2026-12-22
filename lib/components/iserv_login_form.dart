@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -41,15 +42,17 @@ Future<String?> loginWithIserv(
   TimetableLoginPageBuilder? pageBuilder,
 }) async {
   final navigator = Navigator.of(context);
+  // Texte vor den Wartezeiten holen (danach ist der Kontext evtl. weg).
+  final l10n = context.l10n;
   try {
     final ok = await (iserv ?? IservSession()).login(username, password);
     if (!ok) {
-      return 'Anmeldung fehlgeschlagen. Zugangsdaten prüfen.';
+      return l10n.signInFailedCheckYour;
     }
   } on IservException catch (exc) {
     return exc.message;
   } catch (exc) {
-    return 'Anmeldung fehlgeschlagen: $exc';
+    return l10n.signInFailedP0(exc);
   }
   TextInput.finishAutofillContext();
   final trimmed = username.trim();
@@ -64,7 +67,7 @@ Future<String?> loginWithIserv(
     ),
   );
   if (loggedIn != true) {
-    return 'Die Anmeldung beim Stundenplan hat nicht geklappt.';
+    return l10n.signingInToTheTimetable;
   }
   await AppSettingsStore().setTimetableOnly(false);
   return null;
@@ -93,9 +96,9 @@ class IservCredentialFields extends StatelessWidget {
             builder: (context, value, child) => TextField(
               controller: userController,
               decoration: InputDecoration(
-                labelText: 'IServ-Account der BBS Papenburg',
+                labelText: context.l10n.iservAccountLabel,
                 hintText: 'max.mustermann',
-                helperText: 'Der Name vor dem @ reicht.',
+                helperText: context.l10n.iservAccountHelper,
                 suffixText: value.text.contains('@')
                     ? null
                     : '@$kIservMailDomain',
@@ -109,8 +112,8 @@ class IservCredentialFields extends StatelessWidget {
           const SizedBox(height: 8),
           TextField(
             controller: passwordController,
-            decoration: const InputDecoration(
-              labelText: 'Passwort',
+            decoration: InputDecoration(
+              labelText: context.l10n.password,
               prefixIcon: Icon(Icons.key_outlined),
             ),
             obscureText: true,
@@ -185,13 +188,12 @@ class _IservLoginPageState extends State<IservLoginPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mit IServ anmelden')),
+      appBar: AppBar(title: Text(context.l10n.signInWithIserv)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Text(
-            'Mit IServ siehst du auch Aufgaben, Klausuren und die Mensa. '
-            'Die Zugangsdaten bleiben verschlüsselt auf dem Gerät.',
+            context.l10n.withIservYouAlsoSee,
             style: theme.textTheme.bodyLarge,
           ),
           const SizedBox(height: 24),
@@ -217,7 +219,7 @@ class _IservLoginPageState extends State<IservLoginPage> {
                     width: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Anmelden'),
+                : Text(context.l10n.signIn),
           ),
         ],
       ),

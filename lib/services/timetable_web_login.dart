@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'http_timeout.dart';
+import 'linux_web_view.dart';
 import 'microsoft_login.dart';
 
 /// Was nach einer geladenen Seite zu tun ist.
@@ -121,6 +122,10 @@ Future<String?> readTimetableCookieHeader() async {
   ];
   final all = <({String name, String value})>[];
   for (final h in hosts) {
+    if (LinuxWebView.supported) {
+      all.addAll(await LinuxWebView.getCookies(h));
+      continue;
+    }
     final list = await CookieManager.instance().getCookies(url: WebUri(h));
     for (final c in list) {
       all.add((name: c.name, value: '${c.value}'));
@@ -144,6 +149,9 @@ Future<String?> runHeadlessTimetableLogin(
   String password, {
   Duration timeout = kHeadlessLoginTimeout,
 }) async {
+  if (LinuxWebView.supported) {
+    return _runLinuxHeadlessLogin(user, password, timeout);
+  }
   final done = Completer<String?>();
   InAppWebViewController? controller;
   late final AutoLoginFlow flow;
@@ -189,5 +197,49 @@ Future<String?> runHeadlessTimetableLogin(
     try {
       await view.dispose();
     } catch (_) {}
+  }
+}
+
+/// Linux: dieselben Schritte mit dem WebKitGTK-Browser (siehe
+/// [LinuxWebView]), da es flutter_inappwebview dort nicht gibt.
+Future<String?> _runLinuxHeadlessLogin(
+  String user,
+  String password,
+  Duration timeout,
+) async {
+  final done = Completer<String?>();
+  LinuxWebView? view;
+  try {
+    view = await LinuxWebView.create(userAgent: kBrowserUserAgent);
+    final browser = view;
+    final flow = AutoLoginFlow(
+      user: user,
+      password: password,
+      loadUrl: browser.loadUrl,
+      evaluate: browser.evaluate,
+    );
+    browser.onLoadStop = (url) async {
+      if (done.isCompleted) return;
+      try {
+        final html = await browser.getHtml();
+        final action = await flow.onPage(url, html);
+        if (done.isCompleted) return;
+        if (action == LoginFlowAction.done) {
+          done.complete(await readTimetableCookieHeader());
+        } else if (action != LoginFlowAction.wait) {
+          done.complete(null);
+        }
+      } catch (e) {
+        debugPrint('MsLogin headless (Linux): Fehler $e');
+        if (!done.isCompleted) done.complete(null);
+      }
+    };
+    await browser.loadUrl(Uri.parse(timetableLoginUrl));
+    return await done.future.timeout(timeout, onTimeout: () => null);
+  } catch (e) {
+    debugPrint('MsLogin headless (Linux): $e');
+    return null;
+  } finally {
+    await view?.dispose();
   }
 }

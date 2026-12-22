@@ -8,7 +8,8 @@ import 'package:http/testing.dart';
 import 'package:better_stundenplan/services/iserv_session.dart';
 import 'package:better_stundenplan/services/iserv_tasks.dart';
 
-String _fixtureHtml() => File('test/fixtures/aufgaben_page.html').readAsStringSync();
+String _fixtureHtml() =>
+    File('test/fixtures/aufgaben_page.html').readAsStringSync();
 
 List<int> utf8Bytes(String text) => utf8.encode(text);
 
@@ -30,8 +31,11 @@ void main() {
             );
           }
           if (request.url.path.endsWith('/aufgaben')) {
-            return http.Response(_fixtureHtml(), 200,
-              headers: {'content-type': 'text/html; charset=utf-8'});
+            return http.Response(
+              _fixtureHtml(),
+              200,
+              headers: {'content-type': 'text/html; charset=utf-8'},
+            );
           }
           return http.Response('not found', 404);
         }),
@@ -42,8 +46,7 @@ void main() {
       expect(tasks, hasLength(4));
     });
 
-    test('wirft mit allen versuchten Pfaden, wenn nichts existiert',
-        () async {
+    test('wirft mit allen versuchten Pfaden, wenn nichts existiert', () async {
       final session = IservSession(
         client: MockClient((request) async {
           if (request.url.path.endsWith('/iserv/')) {
@@ -79,9 +82,7 @@ void main() {
       );
       expect(tasks, hasLength(4));
 
-      final math = tasks.firstWhere(
-        (t) => t.title.contains('Quadratische'),
-      );
+      final math = tasks.firstWhere((t) => t.title.contains('Quadratische'));
       expect(math.subject, 'Mathematik');
       expect(math.teacher, 'Frau Muster');
       expect(math.dueDate, '2026-08-17T08:00');
@@ -99,7 +100,10 @@ void main() {
 
       final art = tasks.firstWhere((t) => t.title.contains('Kunst'));
       expect(art.subject, 'Kunst');
-      expect(art.dueDate, startsWith(DateTime.now().toIso8601String().substring(0, 10)));
+      expect(
+        art.dueDate,
+        startsWith(DateTime.now().toIso8601String().substring(0, 10)),
+      );
       expect(art.links, isEmpty);
     });
 

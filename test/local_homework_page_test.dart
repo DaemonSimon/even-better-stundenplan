@@ -38,21 +38,23 @@ void main() {
     expect(stored.dueDate, '2026-11-12');
     expect(stored.lessonDate, '2026-11-12');
     expect(stored.hour, '3');
-
   });
 
-  test('Doppelstunden-Hausaufgabe wird auf beiden Perioden gespeichert', () async {
-    final store = TempAssignmentStore();
-    await store.add(
-      title: 'Doppelstunde',
-      subject: 'Mathematik',
-      lessonDate: '2026-11-12',
-      hour: '1+2',
-    );
+  test(
+    'Doppelstunden-Hausaufgabe wird auf beiden Perioden gespeichert',
+    () async {
+      final store = TempAssignmentStore();
+      await store.add(
+        title: 'Doppelstunde',
+        subject: 'Mathematik',
+        lessonDate: '2026-11-12',
+        hour: '1+2',
+      );
 
-    final task = (await store.load()).single;
-    expect(task.periods, [1, 2]);
-    expect(task.periods.any(const [1].contains), isTrue);
-    expect(task.periods.any(const [2].contains), isTrue);
-  });
+      final task = (await store.load()).single;
+      expect(task.periods, [1, 2]);
+      expect(task.periods.any(const [1].contains), isTrue);
+      expect(task.periods.any(const [2].contains), isTrue);
+    },
+  );
 }

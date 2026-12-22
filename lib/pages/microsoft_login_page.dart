@@ -1,10 +1,13 @@
+import '../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../services/http_timeout.dart';
 import '../services/iserv_session.dart';
+import '../services/linux_web_view.dart';
 import '../services/microsoft_login.dart';
 import '../services/session_manager.dart';
 import '../services/timetable_web_login.dart';
@@ -56,6 +59,11 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   static const _stepTimeout = Duration(seconds: 25);
 
   InAppWebViewController? _controller;
+
+  /// Linux: unsichtbarer WebKitGTK-Browser statt [InAppWebView].
+  LinuxWebView? _linux;
+  int _linuxKey = -1;
+  bool get _useLinux => LinuxWebView.supported && widget.webViewBuilder == null;
   bool _finishing = false;
   bool _loading = true;
   bool _showWeb = false;
@@ -66,7 +74,9 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   final _pwCtrl = TextEditingController();
   String? _user;
   String? _password;
-  String _status = 'Anmeldung bei IServ…';
+
+  /// Fortschrittstext; null = "Anmeldung bei IServ…".
+  String? _status;
   String? _error;
   // Anmeldung gescheitert: eigene Fehleransicht statt der Webseite.
   bool _failed = false;
@@ -79,10 +89,50 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   late AutoLoginFlow _flow = _newFlow();
 
   AutoLoginFlow _newFlow() => AutoLoginFlow(
-    loadUrl: (url) =>
-        _controller?.loadUrl(urlRequest: URLRequest(url: WebUri.uri(url))),
-    evaluate: (script) async => _controller?.evaluateJavascript(source: script),
+    loadUrl: (url) => _useLinux
+        ? _linux?.loadUrl(url)
+        : _controller?.loadUrl(urlRequest: URLRequest(url: WebUri.uri(url))),
+    evaluate: (script) async => _useLinux
+        ? _linux?.evaluate(script)
+        : _controller?.evaluateJavascript(source: script),
   );
+
+  /// Startet unter Linux für jeden Anmeldeversuch ([_webKey]) einen neuen
+  /// Browser, so wie die InAppWebView mit neuem Key neu entsteht.
+  Future<void> _ensureLinuxView() async {
+    if (!_useLinux || !_credsLoaded || _needCreds || _linuxKey == _webKey) {
+      return;
+    }
+    final key = _linuxKey = _webKey;
+    final old = _linux;
+    _linux = null;
+    await old?.dispose();
+    try {
+      final view = await LinuxWebView.create(userAgent: kBrowserUserAgent);
+      if (!mounted || key != _webKey) {
+        await view.dispose();
+        return;
+      }
+      view
+        ..onLoadStart = () {
+          if (mounted) setState(() => _loading = true);
+        }
+        ..onLoadStop = (url) async {
+          if (mounted) setState(() => _loading = false);
+          final html = await view.getHtml();
+          if (!mounted || _linux != view) return;
+          await _onPageLoaded(url, html);
+        }
+        ..onMessage = (handler, args) {
+          if (handler == iservLoginHandler) _onJsMessage(args);
+        };
+      _linux = view;
+      await view.loadUrl(Uri.parse(timetableLoginUrl));
+    } on PlatformException catch (e) {
+      _log('Linux-Browser nicht verfügbar: ${e.message}');
+      if (mounted) _fail(context.l10n.signingInOnLinuxNeeds);
+    }
+  }
 
   bool get _auto =>
       !_showWeb && _user != null && _user!.isNotEmpty && _password != null;
@@ -96,6 +146,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    _linux?.dispose();
     _userCtrl.dispose();
     _pwCtrl.dispose();
     super.dispose();
@@ -138,10 +189,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
     _timer = Timer(_stepTimeout, () {
       _log('Zeitüberschreitung');
       if (mounted && !_finishing && !_askingCode) {
-        _fail(
-          'Die Anmeldung hat zu lange gedauert. Prüfe deine '
-          'Internetverbindung und versuche es noch einmal.',
-        );
+        _fail(context.l10n.signingInTookTooLong);
       }
     });
   }
@@ -166,7 +214,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
     final action = await _flow.onPage(
       url,
       html,
-      auto: _auto && _controller != null,
+      auto: _auto && (_controller != null || _linux != null),
     );
     final step = _flow.step;
     _log('Seite ${url.host}${url.path} Schritt=$step auto=$_auto');
@@ -176,7 +224,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
       case LoginFlowAction.done:
         await _finish();
       case LoginFlowAction.manual:
-        if (_auto) _fail('Die Anmeldung ist hängen geblieben.');
+        if (_auto) _fail(context.l10n.signingInGotStuck);
       case LoginFlowAction.needsCode:
         if (_auto) await _askCode();
       case LoginFlowAction.rejected:
@@ -185,10 +233,10 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
         if (_auto) {
           _setStatus(
             step == LoginStep.timetableAuthorize
-                ? 'Stundenplan…'
+                ? context.l10n.timetable2
                 : step == LoginStep.iservConsent
-                ? 'Freigabe…'
-                : 'Anmeldung bei IServ…',
+                ? context.l10n.consent
+                : context.l10n.signingInToIserv,
           );
         }
     }
@@ -197,7 +245,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   Future<void> _finish() async {
     _finishing = true;
     _timer?.cancel();
-    _setStatus('Stundenplan…');
+    _setStatus(context.l10n.timetable2);
     final id = await _readSessionId();
     final ok = id != null && await widget.sessionManager.loginWithSessionId(id);
     if (!mounted) return;
@@ -205,7 +253,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
       Navigator.of(context).pop(true);
     } else {
       _finishing = false;
-      _fail('Der Stundenplan hat die Anmeldung nicht angenommen.');
+      _fail(context.l10n.theTimetableDidNotAccept);
     }
   }
 
@@ -225,7 +273,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
       _failed = false;
       _error = null;
       _codeTries = 0;
-      _status = 'Anmeldung bei IServ…';
+      _status = context.l10n.signingInToIserv;
       _controller = null;
       _flow = _newFlow();
       _webKey++;
@@ -244,7 +292,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
       _pwCtrl.clear();
       _credsError = (message != null && message.isNotEmpty)
           ? message
-          : 'IServ hat Benutzername oder Passwort abgelehnt.';
+          : context.l10n.iservRejectedTheUsernameOr;
       _controller = null;
       _flow = _newFlow();
       _webKey++;
@@ -269,11 +317,14 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
       Navigator.of(context).pop(false);
       return;
     }
-    _setStatus('Code wird geprüft…');
+    _setStatus(context.l10n.checkingCode);
     _armTimer();
-    await _controller?.evaluateJavascript(
-      source: twoFactorCodeScript(code.trim()),
-    );
+    final script = twoFactorCodeScript(code.trim());
+    if (_useLinux) {
+      await _linux?.evaluate(script);
+    } else {
+      await _controller?.evaluateJavascript(source: script);
+    }
   }
 
   void _onJsMessage(List<dynamic> args) {
@@ -308,15 +359,13 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
 
   Widget _credsForm(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mit IServ anmelden')),
+      appBar: AppBar(title: Text(context.l10n.signInWithIserv)),
       body: AutofillGroup(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'Melde dich einmal mit deinem IServ-Konto an. Die App meldet '
-              'dich damit automatisch beim Stundenplan, bei IServ und in '
-              'der Mensa an.',
+              context.l10n.signInOnceWithYour,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             if (_credsError != null) ...[
@@ -330,8 +379,8 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
             TextField(
               controller: _userCtrl,
               autofillHints: const [AutofillHints.username],
-              decoration: const InputDecoration(
-                labelText: 'IServ-Benutzername',
+              decoration: InputDecoration(
+                labelText: context.l10n.iservUsername,
                 hintText: 'vorname.nachname',
                 border: OutlineInputBorder(),
               ),
@@ -342,15 +391,15 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               onSubmitted: (_) => _submitCreds(),
-              decoration: const InputDecoration(
-                labelText: 'Passwort',
+              decoration: InputDecoration(
+                labelText: context.l10n.password,
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _submitCreds,
-              child: const Text('Anmelden'),
+              child: Text(context.l10n.signIn),
             ),
           ],
         ),
@@ -361,9 +410,12 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
   @override
   Widget build(BuildContext context) {
     if (_needCreds) return _credsForm(context);
+    if (_useLinux && _credsLoaded && _linuxKey != _webKey) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureLinuxView());
+    }
     final web =
         widget.webViewBuilder?.call(context, _onPageLoaded) ??
-        (!_credsLoaded
+        (!_credsLoaded || _useLinux
             ? const SizedBox.shrink()
             : InAppWebView(
                 key: ValueKey(_webKey),
@@ -391,7 +443,7 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
               ));
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mit IServ anmelden')),
+      appBar: AppBar(title: Text(context.l10n.signInWithIserv)),
       body: Stack(
         children: [
           // Die Webseite läuft nur im Hintergrund (sichtbar nur in Tests
@@ -421,24 +473,24 @@ class _MicrosoftLoginPageState extends State<MicrosoftLoginPage> {
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                _error ?? 'Die Anmeldung hat nicht geklappt.',
+                                _error ?? context.l10n.signingInDidNotWork,
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 24),
                               FilledButton(
                                 onPressed: _retry,
-                                child: const Text('Erneut versuchen'),
+                                child: Text(context.l10n.retry),
                               ),
                               TextButton(
                                 onPressed: () =>
                                     Navigator.of(context).pop(false),
-                                child: const Text('Abbrechen'),
+                                child: Text(context.l10n.cancel),
                               ),
                             ]
                           : [
                               const CircularProgressIndicator(),
                               const SizedBox(height: 16),
-                              Text(_status),
+                              Text(_status ?? context.l10n.signingInToIserv),
                             ],
                     ),
                   ),
@@ -479,16 +531,15 @@ class _CodeDialogState extends State<_CodeDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Bestätigungscode'),
+      title: Text(context.l10n.verificationCode),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             widget.retry
-                ? 'Der Code hat nicht gepasst. Gib den aktuellen Code aus '
-                      'deiner Authenticator-App ein.'
-                : 'IServ fragt nach dem Code aus deiner Authenticator-App.',
+                ? context.l10n.theCodeDidNotMatch
+                : context.l10n.iservAsksForTheCode,
           ),
           const SizedBox(height: 16),
           TextField(
@@ -499,8 +550,8 @@ class _CodeDialogState extends State<_CodeDialog> {
             autofillHints: const [AutofillHints.oneTimeCode],
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              labelText: 'Code',
+            decoration: InputDecoration(
+              labelText: context.l10n.code,
               border: OutlineInputBorder(),
             ),
           ),
@@ -509,9 +560,9 @@ class _CodeDialogState extends State<_CodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Weiter')),
+        FilledButton(onPressed: _submit, child: Text(context.l10n.next)),
       ],
     );
   }

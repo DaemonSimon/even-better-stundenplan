@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
+
+import '../l10n/l10n.dart';
+import '../theme/app_palette.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../pages/legal_page.dart';
 import '../services/app_settings.dart';
 import '../services/homework_reminders.dart';
 import '../services/iserv_logout.dart';
-import 'class_card.dart';
-
-/// Füllfarbe des ausgewählten Buttons – eine flache, etwas hellere
-/// Variante des Karten-Hintergrunds, kein Glow, kein Schatten.
-const Color _selectedSegmentBg = Color(0xFF4A4F5E);
 
 /// Öffnet das Einstellungs-Sheet.
 Future<void> showGroupSettingsSheet(
@@ -23,7 +21,6 @@ Future<void> showGroupSettingsSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: appBackground,
     showDragHandle: true,
     builder: (sheetContext) => GroupSettingsSheet(
       group: group,
@@ -112,9 +109,7 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
         settings = settings.copyWith(homeworkRemindersEnabled: false);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Benachrichtigungen sind nicht freigegeben'),
-            ),
+            SnackBar(content: Text(context.l10n.notificationsNotAllowed)),
           );
         }
       }
@@ -134,18 +129,16 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Abmelden?'),
-        content: const Text(
-          'Gespeicherte Zugangsdaten für den Stundenplan werden gelöscht.',
-        ),
+        title: Text(context.l10n.logoutQuestion),
+        content: Text(context.l10n.logoutTimetableText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Abmelden'),
+            child: Text(context.l10n.logout),
           ),
         ],
       ),
@@ -159,20 +152,16 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Alle App-Daten löschen?'),
-        content: const Text(
-          'Zugangsdaten, gespeicherte Pläne und Aufgaben, eigene '
-          'Hausaufgaben mit Fotos und alle Einstellungen werden von diesem '
-          'Gerät gelöscht. Deine Schulkonten bleiben bestehen.',
-        ),
+        title: Text(context.l10n.deleteAllQuestion),
+        content: Text(context.l10n.deleteAllText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Löschen'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -186,19 +175,16 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Von IServ abmelden?'),
-        content: const Text(
-          'Gespeicherte IServ-Aufgaben und vorab geladene Dateien werden '
-          'vom Gerät gelöscht.',
-        ),
+        title: Text(context.l10n.iservLogoutQuestion),
+        content: Text(context.l10n.iservLogoutText),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Abmelden'),
+            child: Text(context.l10n.logout),
           ),
         ],
       ),
@@ -209,7 +195,7 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
     setState(() => _iservLoggedIn = false);
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Von IServ abgemeldet')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.iservLoggedOut)));
   }
 
   Future<void> _chooseReminderTime() async {
@@ -228,268 +214,350 @@ class _GroupSettingsSheetState extends State<GroupSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final theme = Theme.of(context);
 
     return SafeArea(
       child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Einstellungen',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Kursgruppe',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Zeigt nur die Kurse deiner Gruppe an',
-                style: theme.textTheme.bodySmall?.copyWith(color: cardGrey),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _GroupSegment(
-                      label: 'A',
-                      selected: widget.group?.toUpperCase() == 'A',
-                      onTap: () => _select(context, 'A'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _GroupSegment(
-                      label: 'B',
-                      selected: widget.group?.toUpperCase() == 'B',
-                      onTap: () => _select(context, 'B'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'Hausaufgabenerinnerung',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              if (_loading)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: LinearProgressIndicator(),
-                )
-              else ...[
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Erinnerungen aktivieren'),
-                  value: _settings.homeworkRemindersEnabled,
-                  onChanged: (value) => _saveSettings(
-                    _settings.copyWith(homeworkRemindersEnabled: value),
+        // Beim Wechsel Hell/Dunkel oder der Sprache den Inhalt neu aufbauen:
+        // Listeneinträge und Buttons würden ihre Textfarbe sonst erst über
+        // 0,2 s nachziehen und wären so lange kaum lesbar. Zustand und
+        // Scrollposition bleiben erhalten.
+        child: KeyedSubtree(
+          key: ValueKey((theme.brightness, Localizations.localeOf(context))),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.settings,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: palette.onCard,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Hausaufgaben'),
-                  value: _settings.remindAboutHomework,
-                  onChanged: _settings.homeworkRemindersEnabled
-                      ? (value) => _saveSettings(
-                          _settings.copyWith(remindAboutHomework: value),
-                        )
-                      : null,
-                ),
-                if (!_settings.timetableOnly)
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Kalendertermine'),
-                    subtitle: _settings.syncIservCalendar
-                        ? null
-                        : const Text(
-                            'Aktiviere zuerst die IServ-Kalendersynchronisierung',
-                          ),
-                    value: _settings.remindAboutCalendar,
-                    onChanged:
-                        _settings.homeworkRemindersEnabled &&
-                            _settings.syncIservCalendar
-                        ? (value) => _saveSettings(
-                            _settings.copyWith(remindAboutCalendar: value),
-                          )
-                        : null,
+                const SizedBox(height: 20),
+                Text(
+                  context.l10n.courseGroup,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.onCard,
+                    fontWeight: FontWeight.bold,
                   ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  context.l10n.courseGroupHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: palette.muted,
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Row(
                   children: [
-                    const Expanded(child: Text('Erinnern')),
-                    DropdownButton<int>(
-                      value: _settings.reminderDaysBefore,
-                      items: [
-                        for (var days = 0; days <= 7; days++)
-                          DropdownMenuItem(
-                            value: days,
-                            child: Text(
-                              days == 0 ? 'Am selben Tag' : '$days Tage vorher',
-                            ),
-                          ),
-                      ],
-                      onChanged: _settings.homeworkRemindersEnabled
-                          ? (days) {
-                              if (days == null) return;
-                              _saveSettings(
-                                _settings.copyWith(reminderDaysBefore: days),
-                              );
-                            }
-                          : null,
+                    Expanded(
+                      child: _GroupSegment(
+                        label: 'A',
+                        selected: widget.group?.toUpperCase() == 'A',
+                        onTap: () => _select(context, 'A'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _GroupSegment(
+                        label: 'B',
+                        selected: widget.group?.toUpperCase() == 'B',
+                        onTap: () => _select(context, 'B'),
+                      ),
                     ),
                   ],
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: OutlinedButton.icon(
-                    onPressed: _settings.homeworkRemindersEnabled
-                        ? _chooseReminderTime
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.appearance,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.onCard,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Wirkt sofort beim Antippen – ohne Hinweis oder Neustart.
+                ValueListenableBuilder<ThemeMode>(
+                  valueListenable: ThemeModeStore.mode,
+                  builder: (context, mode, _) => SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto_outlined),
+                          label: Text(context.l10n.languageSystem),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_outlined),
+                          label: Text(context.l10n.themeLight),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_outlined),
+                          label: Text(context.l10n.themeDark),
+                        ),
+                      ],
+                      selected: {mode},
+                      onSelectionChanged: (selection) =>
+                          ThemeModeStore.set(selection.first),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.language,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.onCard,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder<String?>(
+                  valueListenable: LocaleStore.language,
+                  builder: (context, language, _) => SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: 'system',
+                          icon: Icon(Icons.phone_android_outlined),
+                          label: Text(context.l10n.languageSystem),
+                        ),
+                        // Sprachnamen immer in der jeweiligen Sprache.
+                        ButtonSegment(value: 'de', label: Text('Deutsch')),
+                        ButtonSegment(value: 'en', label: Text('English')),
+                      ],
+                      selected: {language ?? 'system'},
+                      onSelectionChanged: (selection) => LocaleStore.set(
+                        selection.first == 'system' ? null : selection.first,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.homeworkReminder,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.onCard,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: LinearProgressIndicator(),
+                  )
+                else ...[
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(context.l10n.enableReminders),
+                    value: _settings.homeworkRemindersEnabled,
+                    onChanged: (value) => _saveSettings(
+                      _settings.copyWith(homeworkRemindersEnabled: value),
+                    ),
+                  ),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(context.l10n.homework),
+                    value: _settings.remindAboutHomework,
+                    onChanged: _settings.homeworkRemindersEnabled
+                        ? (value) => _saveSettings(
+                            _settings.copyWith(remindAboutHomework: value),
+                          )
                         : null,
-                    icon: const Icon(Icons.schedule),
-                    label: Text(
-                      'Uhrzeit ${_formatTime(_settings.reminderHour, _settings.reminderMinute)}',
+                  ),
+                  if (!_settings.timetableOnly)
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(context.l10n.calendarEntries),
+                      subtitle: _settings.syncIservCalendar
+                          ? null
+                          : Text(context.l10n.enableCalendarSyncFirst),
+                      value: _settings.remindAboutCalendar,
+                      onChanged:
+                          _settings.homeworkRemindersEnabled &&
+                              _settings.syncIservCalendar
+                          ? (value) => _saveSettings(
+                              _settings.copyWith(remindAboutCalendar: value),
+                            )
+                          : null,
                     ),
+                  Row(
+                    children: [
+                      Expanded(child: Text(context.l10n.remind)),
+                      DropdownButton<int>(
+                        value: _settings.reminderDaysBefore,
+                        items: [
+                          for (var days = 0; days <= 7; days++)
+                            DropdownMenuItem(
+                              value: days,
+                              child: Text(
+                                days == 0
+                                    ? context.l10n.sameDay
+                                    : '$days Tage vorher',
+                              ),
+                            ),
+                        ],
+                        onChanged: _settings.homeworkRemindersEnabled
+                            ? (days) {
+                                if (days == null) return;
+                                _saveSettings(
+                                  _settings.copyWith(reminderDaysBefore: days),
+                                );
+                              }
+                            : null,
+                      ),
+                    ],
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      onPressed: _settings.homeworkRemindersEnabled
+                          ? _chooseReminderTime
+                          : null,
+                      icon: const Icon(Icons.schedule),
+                      label: Text(
+                        context.l10n.timeP0(
+                          _formatTime(
+                            _settings.reminderHour,
+                            _settings.reminderMinute,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_settings.timetableOnly) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'IServ',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: palette.onCard,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    ListTile(
+                      key: const Key('iservLoginTile'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.school_outlined),
+                      title: Text(context.l10n.signInWithIserv),
+                      subtitle: Text(context.l10n.unlocksTasksExamsAndThe),
+                      onTap: widget.onIservLogin == null
+                          ? null
+                          : () {
+                              Navigator.of(context).pop();
+                              widget.onIservLogin!();
+                            },
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      context.l10n.timetable,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: palette.onCard,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(context.l10n.syncWithIservCalendar),
+                      value: _settings.syncIservCalendar,
+                      onChanged: (value) => _saveSettings(
+                        _settings.copyWith(syncIservCalendar: value),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'IServ',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: palette.onCard,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(context.l10n.preloadFiles),
+                      subtitle: Text(context.l10n.preloadFilesHint),
+                      value: _settings.preloadIservFiles,
+                      onChanged: (value) => _saveSettings(
+                        _settings.copyWith(preloadIservFiles: value),
+                      ),
+                    ),
+                  ],
+                  if (_iservLoggedIn && !_settings.timetableOnly) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _confirmIservLogout,
+                      icon: const Icon(Icons.logout),
+                      label: Text(context.l10n.iservLogoutButton),
+                    ),
+                  ],
+                  if (widget.onLogout != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      context.l10n.account,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: palette.onCard,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _confirmLogout,
+                      icon: const Icon(Icons.logout),
+                      label: Text(context.l10n.timetableLogoutButton),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: 24),
+                Text(
+                  context.l10n.privacyLegal,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: palette.onCard,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                if (_settings.timetableOnly) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'IServ',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  ListTile(
-                    key: const Key('iservLoginTile'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.school_outlined),
-                    title: const Text('Mit IServ anmelden'),
-                    subtitle: const Text(
-                      'Schaltet Aufgaben, Klausuren und Mensa frei.',
-                    ),
-                    onTap: widget.onIservLogin == null
-                        ? null
-                        : () {
-                            Navigator.of(context).pop();
-                            widget.onIservLogin!();
-                          },
-                  ),
-                ] else ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Stundenplan',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Mit IServ-Kalender synchronisieren'),
-                    value: _settings.syncIservCalendar,
-                    onChanged: (value) => _saveSettings(
-                      _settings.copyWith(syncIservCalendar: value),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'IServ',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Aufgaben-Dateien vorab laden'),
-                    subtitle: const Text(
-                      'Anhänge laufender Aufgaben automatisch speichern, damit '
-                      'sie auch offline öffnen. Ausschalten löscht die '
-                      'gespeicherten Dateien.',
-                    ),
-                    value: _settings.preloadIservFiles,
-                    onChanged: (value) => _saveSettings(
-                      _settings.copyWith(preloadIservFiles: value),
-                    ),
-                  ),
-                ],
-                if (_iservLoggedIn && !_settings.timetableOnly) ...[
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _confirmIservLogout,
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Von IServ abmelden'),
-                  ),
-                ],
-                if (widget.onLogout != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Konto',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _confirmLogout,
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Vom Stundenplan abmelden'),
-                  ),
-                ],
-              ],
-              const SizedBox(height: 24),
-              Text(
-                'Datenschutz & Rechtliches',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.privacy_tip_outlined),
-                title: const Text('Datenschutzerklärung'),
-                onTap: () => openPrivacyPolicy(context),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.description_outlined),
-                title: const Text('Open-Source-Lizenzen'),
-                onTap: () => openLicenses(context),
-              ),
-              if (widget.onDeleteAllData != null)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.delete_forever_outlined),
-                  title: const Text('Alle App-Daten löschen'),
-                  onTap: _confirmDeleteAll,
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text(context.l10n.privacyPolicy),
+                  onTap: () => openPrivacyPolicy(context),
                 ),
-              if (_version != null) ...[
-                const SizedBox(height: 24),
-                Center(
-                  child: Text(
-                    'Version $_version',
-                    style: theme.textTheme.bodySmall?.copyWith(color: cardGrey),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text(context.l10n.openSourceLicenses),
+                  onTap: () => openLicenses(context),
+                ),
+                if (widget.onDeleteAllData != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.delete_forever_outlined),
+                    title: Text(context.l10n.deleteAllData),
+                    onTap: _confirmDeleteAll,
                   ),
-                ),
+                if (_version != null) ...[
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Text(
+                      context.l10n.versionP0(_version!),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: palette.muted,
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -514,8 +582,9 @@ class _GroupSegment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     return Material(
-      color: cardBackground,
+      color: palette.card,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -523,14 +592,14 @@ class _GroupSegment extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? _selectedSegmentBg : Colors.transparent,
+            color: selected ? palette.cardSelected : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: selected ? Colors.white : cardGrey,
+              color: selected ? palette.onCard : palette.muted,
               fontSize: 16,
               fontWeight: selected ? FontWeight.bold : FontWeight.w600,
             ),

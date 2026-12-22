@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import '../services/iserv_session.dart';
 import '../services/session_manager.dart';
 import 'legal_page.dart';
 
+/// Anmeldeseite: zuerst Stundenplan verbinden (zwingend), dann optional IServ.
 class AuthenticationPage extends StatefulWidget {
   const AuthenticationPage({
     super.key,
@@ -29,12 +31,14 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
   final _formKey = GlobalKey<FormState>();
   String _email = '';
   String _password = '';
-  bool _timetableOnlyForm = false;
+  bool _showIserv = false;
+  bool _iservLoggedIn = false;
   bool _busy = false;
   final _iservUser = TextEditingController();
   final _iservPassword = TextEditingController();
-  String error =
-      'Deine Zugangsdaten werden verschlüsselt auf deinem Gerät gespeichert.';
+
+  /// Meldung unter dem Formular.
+  String? error;
 
   @override
   void initState() {
@@ -63,7 +67,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        title: const Text("Autorisierung"),
+        title: Text(context.l10n.authorization),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -72,24 +76,23 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Text(
-                error,
+                error ?? context.l10n.credentialsStoredEncrypted,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
-              if (_timetableOnlyForm) ...[
+              if (!_showIserv) ...[
+                // Schritt 1: Stundenplan verbinden (zwingend)
                 SizedBox(
                   width: screenWidth - 32,
-                  // AutofillGroup: Passwortmanager erkennen E-Mail + Passwort
-                  // als zusammengehöriges Login und bieten Ausfüllen/Speichern an.
                   child: Form(
                     key: _formKey,
                     child: AutofillGroup(
                       child: Column(
                         children: <Widget>[
                           TextFormField(
-                            decoration: const InputDecoration(
-                              labelText: 'E-Mail',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.email,
                               border: OutlineInputBorder(),
                             ),
                             autofillHints: const [
@@ -101,7 +104,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                             autocorrect: false,
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Bitte geben Sie eine E-Mail-Adresse ein';
+                                return context.l10n.enterEmail;
                               }
                               return null;
                             },
@@ -109,8 +112,8 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                           ),
                           const SizedBox(height: 16),
                           TextFormField(
-                            decoration: const InputDecoration(
-                              labelText: 'Passwort',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.studentCode,
                               border: OutlineInputBorder(),
                             ),
                             obscureText: true,
@@ -119,7 +122,7 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                             onFieldSubmitted: (_) => _submitForm(),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Bitte geben Sie ein Passwort ein';
+                                return context.l10n.enterPassword;
                               }
                               return null;
                             },
@@ -129,19 +132,15 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                           SizedBox(
                             width: screenWidth - 32,
                             height: 56,
-                            child: ElevatedButton(
-                              onPressed: _submitForm,
-                              style: ElevatedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.inversePrimary,
-                                elevation: 0,
-                                padding: const EdgeInsets.all(0),
-                              ),
-                              child: const Text('Autorisieren'),
+                            child: FilledButton(
+                              onPressed: _busy ? null : _submitForm,
+                              child: _busy
+                                  ? const SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    )
+                                  : Text(context.l10n.authorize),
                             ),
                           ),
                         ],
@@ -149,64 +148,80 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.onlyTheTimetableWithoutTasks,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () => setState(() => _timetableOnlyForm = false),
-                  child: const Text('Mit IServ anmelden'),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          _showIserv = true;
+                          error = null;
+                        }),
+                  child: Text(context.l10n.setupIservOptional),
                 ),
               ] else ...[
+                // Schritt 2: IServ verbinden (optional)
                 SizedBox(
                   width: screenWidth - 32,
                   child: Column(
                     children: [
-                      IservCredentialFields(
-                        userController: _iservUser,
-                        passwordController: _iservPassword,
-                        onSubmitted: _submitIserv,
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: screenWidth - 32,
-                        height: 56,
-                        child: FilledButton(
-                          onPressed: _busy ? null : _submitIserv,
-                          child: _busy
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Text('Mit IServ anmelden'),
+                      if (!_iservLoggedIn) ...[
+                        IservCredentialFields(
+                          userController: _iservUser,
+                          passwordController: _iservPassword,
+                          onSubmitted: _submitIserv,
                         ),
-                      ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: screenWidth - 32,
+                          height: 56,
+                          child: FilledButton(
+                            onPressed: _busy ? null : _submitIserv,
+                            child: _busy
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : Text(context.l10n.signInWithIserv),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          context.l10n.withIservYouAlsoSee,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ] else ...[
+                        _StepHeader(
+                          icon: Icons.check_circle_outline,
+                          title: context.l10n.signedIn,
+                          text: context.l10n.yourTimetableIsConnected,
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
                 TextButton(
-                  key: const Key('timetableOnlyButton'),
-                  onPressed: () => setState(() {
-                    _timetableOnlyForm = true;
-                    error = 'Nur der Stundenplan, ohne Aufgaben und Mensa.';
-                  }),
-                  child: const Text('Nur Stundenplan'),
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          _showIserv = false;
+                          error = null;
+                        }),
+                  child: Text(context.l10n.setupTimetableTitle),
                 ),
               ],
               const SizedBox(height: 16),
-              if (_timetableOnlyForm)
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    'Mit "Autorisieren" speichert die App E-Mail und Schülercode '
-                    'verschlüsselt auf diesem Gerät und sendet sie an '
-                    'virtueller-stundenplan.org, um dich anzumelden.',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
               TextButton(
                 onPressed: () => openPrivacyPolicy(context),
-                child: const Text('Datenschutzerklärung'),
+                child: Text(context.l10n.privacyPolicy),
               ),
             ],
           ),
@@ -231,6 +246,9 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
     );
     if (!mounted) return;
     if (message == null) {
+      setState(() => _iservLoggedIn = true);
+      _busy = false;
+      // Nach erfolgreichem IServ-Login direkt zum Stundenplan
       context.pushReplacement('/');
     } else {
       setState(() {
@@ -254,11 +272,50 @@ class _AuthenticationPageState extends State<AuthenticationPage> {
       // Login hat geklappt: Passwortmanager darf die Daten speichern.
       TextInput.finishAutofillContext();
       if (!mounted) return;
-      context.pushReplacement('/');
+      // Nach Stundenplan-Login IServ-Schritt anbieten
+      setState(() {
+        _showIserv = true;
+        _busy = false;
+        error = null;
+      });
       return;
     }
     setState(() {
-      error = 'Anmeldung fehlgeschlagen :/';
+      _busy = false;
+      error = context.l10n.loginFailed;
     });
+  }
+}
+
+/// Kleines Hilfswidget für Erfolgsanzeige (wie in welcome_page.dart).
+class _StepHeader extends StatelessWidget {
+  const _StepHeader({
+    required this.icon,
+    required this.title,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 48, color: theme.colorScheme.primary),
+        const SizedBox(height: 8),
+        Text(
+          title,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(text, style: theme.textTheme.bodyMedium),
+      ],
+    );
   }
 }

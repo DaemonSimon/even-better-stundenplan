@@ -1,9 +1,7 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../components/subject_suggestion_chips.dart';
 import '../services/subject_names.dart';
 import '../utils/subject_colors.dart';
 
@@ -32,9 +30,10 @@ class _DetailsPageState extends State<DetailsPage> {
   late final TextEditingController _lehrerController;
   late final TextEditingController _raumController;
 
-  bool _editingFach = false;
-  bool _editingLehrer = false;
-  bool _editingRaum = false;
+  /// Fach und Raum lassen sich direkt antippen und bearbeiten; gespeichert
+  /// wird beim Verlassen des Felds, mit Enter oder beim Zurückgehen.
+  final FocusNode _fachFocus = FocusNode();
+  final FocusNode _raumFocus = FocusNode();
 
   /// Felder mit selbst vergebenem Namen (zeigen beim Bearbeiten
   /// "Zurücksetzen").
@@ -48,11 +47,22 @@ class _DetailsPageState extends State<DetailsPage> {
     _fachController = TextEditingController(text: widget.lesson);
     _lehrerController = TextEditingController(text: widget.teacher);
     _raumController = TextEditingController(text: widget.room);
+    _fachFocus.addListener(() {
+      if (!_fachFocus.hasFocus) _save('fach');
+    });
+    _raumFocus.addListener(() {
+      if (!_raumFocus.hasFocus) _save('raum');
+    });
     _loadEditedNames();
   }
 
   @override
   void dispose() {
+    // Beim Zurückgehen noch offene Änderungen speichern.
+    if (_fachFocus.hasFocus) _save('fach');
+    if (_raumFocus.hasFocus) _save('raum');
+    _fachFocus.dispose();
+    _raumFocus.dispose();
     _fachController.dispose();
     _lehrerController.dispose();
     _raumController.dispose();
@@ -110,18 +120,12 @@ class _DetailsPageState extends State<DetailsPage> {
       await prefs.remove(original);
     }
     if (!mounted) return;
-    setState(() {
-      _editingFach = false;
-      _editingLehrer = false;
-      _editingRaum = false;
-    });
+    FocusScope.of(context).unfocus();
     await _loadEditedNames();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Namen aus dem Stundenplan wiederhergestellt'),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.namesRestored)));
   }
 
   Future<String> getEditedName(String field, String original) async {
@@ -145,47 +149,32 @@ class _DetailsPageState extends State<DetailsPage> {
     return original;
   }
 
-  Future<void> _toggleEdit(
-    String field,
-    bool isEditing,
-    TextEditingController controller,
-    String original,
-  ) async {
-    if (isEditing) {
-      if (field == 'fach') {
-        await SubjectNames.saveAlias(
-          original,
-          controller.text,
-          teacher: widget.teacher,
-        );
+  /// Speichert den eigenen Namen für Fach oder Raum. Ein leeres Feld
+  /// oder der Name aus dem Plan entfernt den eigenen Namen wieder.
+  Future<void> _save(String field) async {
+    if (field == 'fach') {
+      await SubjectNames.saveAlias(
+        widget.lesson,
+        _fachController.text,
+        teacher: widget.teacher,
+      );
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      final value = _raumController.text.trim();
+      if (value.isEmpty || value == widget.room) {
+        await prefs.remove(_aliasKey('raum', widget.room));
+        await prefs.remove(widget.room);
       } else {
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_aliasKey(field, original), controller.text);
+        await prefs.setString(_aliasKey('raum', widget.room), value);
       }
-      final custom = await _customFields();
+    }
+    final custom = await _customFields();
+    if (!mounted) return;
+    setState(() {
       _custom
         ..clear()
         ..addAll(custom);
-    }
-    if (!mounted) return;
-    setState(() {
-      switch (field) {
-        case 'fach':
-          _editingFach = !_editingFach;
-        case 'lehrer':
-          _editingLehrer = !_editingLehrer;
-        case 'raum':
-          _editingRaum = !_editingRaum;
-      }
     });
-  }
-
-  void _copyToClipboard(String text) {
-    Clipboard.setData(ClipboardData(text: text));
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Kopiert: $text')));
   }
 
   @override
@@ -193,10 +182,10 @@ class _DetailsPageState extends State<DetailsPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        title: const Text("Details"),
+        title: Text(context.l10n.details),
         actions: [
           IconButton(
-            tooltip: 'Namen zurücksetzen',
+            tooltip: context.l10n.resetNames,
             icon: const Icon(Icons.restart_alt),
             onPressed: _custom.isEmpty ? null : _resetAll,
           ),
@@ -219,75 +208,34 @@ class _DetailsPageState extends State<DetailsPage> {
                 children: [
                   Column(
                     children: [
-                      _buildFieldRow(
+                      _buildEditableRow(
                         icon: Icons.book,
-                        label: 'Fach',
-                        hint: _noSubject ? 'Name eingeben' : null,
+                        label: context.l10n.subject,
+                        hint: _noSubject ? context.l10n.enterName : null,
                         controller: _fachController,
-                        isEditing: _editingFach,
+                        focusNode: _fachFocus,
                         iconColor: SubjectColors.forSubject(widget.lesson),
-                        onToggle: () => _toggleEdit(
-                          'fach',
-                          _editingFach,
-                          _fachController,
-                          widget.lesson,
-                        ),
                       ),
-                      _buildFieldRow(
+                      _buildReadOnlyRow(
                         icon: Icons.person,
-                        label: 'Lehrkraft',
-                        controller: _lehrerController,
-                        isEditing: _editingLehrer,
-                        onToggle: () => _toggleEdit(
-                          'lehrer',
-                          _editingLehrer,
-                          _lehrerController,
-                          widget.teacher,
-                        ),
+                        label: context.l10n.teacher,
+                        value: _lehrerController.text,
                       ),
-                      _buildFieldRow(
+                      _buildEditableRow(
                         icon: Icons.meeting_room,
-                        label: 'Raum',
+                        label: context.l10n.room,
                         controller: _raumController,
-                        isEditing: _editingRaum,
-                        onToggle: () => _toggleEdit(
-                          'raum',
-                          _editingRaum,
-                          _raumController,
-                          widget.room,
-                        ),
+                        focusNode: _raumFocus,
                       ),
                     ],
                   ),
-                  // Vorschläge nur für Stunden ohne Fach im Plan.
-                  if (_noSubject)
-                    SizedBox(
-                      width: double.infinity,
-                      child: SubjectSuggestionChips(
-                        raw: widget.lesson,
-                        teacher: widget.teacher,
-                        date: DateFormat('dd.MM.yyyy').parse(widget.date),
-                        onChosen: (name) => setState(() {
-                          _fachController.text = name;
-                          _editingFach = false;
-                          _custom.add('fach');
-                        }),
-                      ),
-                    ),
                   const SizedBox(height: 24),
                   const Spacer(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text("${widget.hour}. Stunde - ${widget.date}"),
-                      IconButton(
-                        tooltip: 'Stunde kopieren',
-                        icon: const Icon(Icons.copy),
-                        onPressed: () => _copyToClipboard(
-                          '${widget.hour}. Stunde - ${widget.date}',
-                        ),
-                      ),
-                    ],
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      context.l10n.periodOnDate(widget.hour, widget.date),
+                    ),
                   ),
                 ],
               ),
@@ -298,14 +246,17 @@ class _DetailsPageState extends State<DetailsPage> {
     );
   }
 
-  Widget _buildFieldRow({
+  TextStyle get _valueStyle => TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.bold,
+    color: Theme.of(context).colorScheme.primary,
+  );
+
+  Widget _buildRow({
     required IconData icon,
     required String label,
-    required TextEditingController controller,
-    required bool isEditing,
-    required VoidCallback onToggle,
+    required Widget value,
     Color? iconColor,
-    String? hint,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
@@ -318,49 +269,71 @@ class _DetailsPageState extends State<DetailsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, style: const TextStyle(fontSize: 16)),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        enabled: isEditing,
-                        controller: controller,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: hint,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                          enabledBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(width: 1),
-                          ),
-                          focusedBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(width: 2),
-                          ),
-                          disabledBorder: const UnderlineInputBorder(
-                            borderSide: BorderSide(width: 1),
-                          ),
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: isEditing ? 'Speichern' : 'Bearbeiten',
-                      icon: Icon(isEditing ? Icons.save : Icons.edit, size: 20),
-                      onPressed: onToggle,
-                    ),
-                    IconButton(
-                      tooltip: 'Wert kopieren',
-                      icon: const Icon(Icons.copy, size: 20),
-                      onPressed: () => _copyToClipboard(controller.text.trim()),
-                    ),
-                  ],
-                ),
+                value,
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Antippen und direkt bearbeiten – ohne Stift. Die Linie darunter zeigt
+  /// beim Bearbeiten, dass das Feld aktiv ist.
+  Widget _buildEditableRow({
+    required IconData icon,
+    required String label,
+    required TextEditingController controller,
+    required FocusNode focusNode,
+    Color? iconColor,
+    String? hint,
+  }) {
+    return _buildRow(
+      icon: icon,
+      label: label,
+      iconColor: iconColor,
+      value: TextField(
+        controller: controller,
+        focusNode: focusNode,
+        style: _valueStyle,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => focusNode.unfocus(),
+        onTapOutside: (_) => focusNode.unfocus(),
+        decoration: InputDecoration(
+          hintText: hint,
+          contentPadding: const EdgeInsets.symmetric(vertical: 4),
+          isDense: true,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: UnderlineInputBorder(
+            borderSide: BorderSide(
+              width: 2,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Lehrkraft: nur Anzeige, nicht änderbar.
+  Widget _buildReadOnlyRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return _buildRow(
+      icon: icon,
+      label: label,
+      value: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        // Normale Textfarbe statt Akzentfarbe: nicht antippbar.
+        child: Text(
+          value,
+          style: _valueStyle.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
       ),
     );
   }

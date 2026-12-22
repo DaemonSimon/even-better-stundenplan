@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -71,8 +72,7 @@ class _MensaPageState extends State<MensaPage> {
         } else {
           _error = e is MensaException
               ? e.message
-              : 'Die Mensa konnte nicht geladen werden. Prüfe deine '
-                    'Internetverbindung.';
+              : context.l10n.theCafeteriaCouldNotBe;
         }
       });
     } finally {
@@ -88,7 +88,7 @@ class _MensaPageState extends State<MensaPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -100,12 +100,15 @@ class _MensaPageState extends State<MensaPage> {
       false;
 
   Future<void> _order(MensaMeal meal) async {
-    if (!await _confirm('Jetzt verbindlich buchen?', 'Buchen')) return;
+    if (!await _confirm(context.l10n.bookNowBinding, context.l10n.book)) return;
     await _load(() => _service.submit(meal.orderForm!));
   }
 
   Future<void> _cancel(MensaMeal meal) async {
-    if (!await _confirm('Bestellung wirklich stornieren?', 'Stornieren')) {
+    if (!await _confirm(
+      context.l10n.reallyCancelTheOrder,
+      context.l10n.cancelOrder,
+    )) {
       return;
     }
     await _load(() => _service.submit(meal.cancelForm!));
@@ -125,10 +128,13 @@ class _MensaPageState extends State<MensaPage> {
           controller: scroll,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           children: [
-            Text('Legende', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(
+              context.l10n.legend,
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
             for (final (title, items) in [
-              ('Allergene', d.allergens),
-              ('Zusatzstoffe', d.additives),
+              (context.l10n.allergens, d.allergens),
+              (context.l10n.additives, d.additives),
             ]) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 16, bottom: 4),
@@ -170,11 +176,11 @@ class _MensaPageState extends State<MensaPage> {
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
         automaticallyImplyLeading: !widget.embedded,
-        title: const Text('Mensa'),
+        title: Text(context.l10n.cafeteria),
         actions: [
           IconButton(
             key: const Key('mensaLegend'),
-            tooltip: 'Legende',
+            tooltip: context.l10n.legend,
             icon: const Icon(Icons.info_outline),
             onPressed: _data == null ? null : _showLegend,
           ),
@@ -189,26 +195,23 @@ class _MensaPageState extends State<MensaPage> {
     if (_needsLogin && data == null) {
       return _Message(
         icon: Icons.lock_outline,
-        text: 'Für die Mensa brauchst du deine IServ-Anmeldung.',
+        text: context.l10n.youNeedYourIservSign,
         action: FilledButton.icon(
           key: const Key('mensaLogin'),
           onPressed: widget.onLogin ?? () => Navigator.of(context).maybePop(),
           icon: const Icon(Icons.login),
-          label: const Text('Mit IServ anmelden'),
+          label: Text(context.l10n.signInWithIserv),
         ),
       );
     }
     if (data == null) {
       if (_loading) {
-        return const _Message(loading: true, text: 'Speiseplan wird geladen …');
+        return _Message(loading: true, text: context.l10n.loadingMenu);
       }
       return _Message(
         icon: Icons.cloud_off,
-        text: _error ?? 'Keine Daten.',
-        action: FilledButton(
-          onPressed: _load,
-          child: const Text('Erneut versuchen'),
-        ),
+        text: _error ?? context.l10n.noData,
+        action: FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
       );
     }
 
@@ -229,21 +232,22 @@ class _MensaPageState extends State<MensaPage> {
         if (_loading) const LinearProgressIndicator(),
         if (_offline)
           _Banner(
-            'Offline – Stand ${_stamp(data.fetchedAt)}',
+            context.l10n.offlineAsOfP0(_stamp(data.fetchedAt)),
             key: const Key('mensaOffline'),
           ),
-        if (_needsLogin)
-          const _Banner('IServ-Anmeldung fehlt – zeige den letzten Stand.'),
+        if (_needsLogin) _Banner(context.l10n.iservSignInMissingShowing),
         if (orders.isNotEmpty) ...[
           _Heading(
-            orders.length == 1 ? 'Deine Bestellung' : 'Deine Bestellungen',
+            orders.length == 1
+                ? context.l10n.yourOrder
+                : context.l10n.yourOrders,
           ),
           for (final m in orders) _OrderCard(meal: m),
         ],
         if (data.meals.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(32),
-            child: Center(child: Text('Zurzeit gibt es keinen Speiseplan.')),
+            child: Center(child: Text(context.l10n.thereIsNoMenuAt)),
           ),
         for (final e in days.entries) ...[
           _Heading(e.key),
@@ -375,7 +379,7 @@ class _OrderCard extends StatelessWidget {
                 ),
               )
             else
-              const Text('Kein QR-Code verfügbar.'),
+              Text(context.l10n.noQrCodeAvailable),
           ],
         ),
       ),
@@ -413,11 +417,11 @@ class _MealCard extends StatelessWidget {
               children: [
                 Text(meal.name, style: theme.textTheme.titleMedium),
                 if (meal.vegetarian)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 6),
                     child: Chip(
                       avatar: Icon(Icons.eco, size: 16),
-                      label: Text('Vegetarisch'),
+                      label: Text(context.l10n.vegetarian),
                       visualDensity: VisualDensity.compact,
                     ),
                   ),
@@ -472,9 +476,9 @@ class _MealCard extends StatelessWidget {
                       ),
                     const Spacer(),
                     if (meal.ordered) ...[
-                      const Chip(
+                      Chip(
                         avatar: Icon(Icons.check, size: 16),
-                        label: Text('Bestellt'),
+                        label: Text(context.l10n.ordered),
                         visualDensity: VisualDensity.compact,
                       ),
                       if (onCancel != null)
@@ -483,12 +487,12 @@ class _MealCard extends StatelessWidget {
                           style: TextButton.styleFrom(
                             foregroundColor: cs.error,
                           ),
-                          child: const Text('Stornieren'),
+                          child: Text(context.l10n.cancelOrder),
                         ),
                     ] else if (onOrder != null)
                       FilledButton(
                         onPressed: onOrder,
-                        child: const Text('Buchen'),
+                        child: Text(context.l10n.book),
                       )
                     else if (meal.status != null)
                       Text(

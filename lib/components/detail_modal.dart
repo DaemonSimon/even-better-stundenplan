@@ -1,5 +1,8 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
+import '../theme/app_palette.dart';
+import '../utils/platform.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -7,17 +10,16 @@ import '../models/timetable.dart';
 import '../pages/calendar_day_page.dart';
 import '../pages/local_homework_page.dart';
 import '../routes.dart';
-import '../services/school_account.dart';
 import '../services/subject_names.dart';
 import '../services/iserv_calendar.dart';
 import '../services/teacher_directory.dart';
 import '../utils/block_schedule.dart';
 import '../utils/room_info.dart';
 import '../utils/teacher_photo.dart';
-import 'class_card.dart';
 import 'subject_name_label.dart';
 
-/// Öffnet die Detail-Modal (Bottom Sheet) für eine Unterrichtsstunde.
+/// Öffnet die Details einer Unterrichtsstunde: am Handy als Blatt von
+/// unten, am Desktop als eigenes Fenster.
 void showLessonDetailModal(
   BuildContext context, {
   required DailyTimetable day,
@@ -32,36 +34,79 @@ void showLessonDetailModal(
   List<IservCalendarEvent> calendarEvents = const [],
   bool iservFeatures = true,
 }) {
+  final palette = AppPalette.of(context);
+  Widget sheet(BuildContext sheetContext) => _LessonDetailSheet(
+    day: day,
+    periods: periods,
+    time: time,
+    lessons: lessons,
+    teacherLookup: teacherLookup,
+    stripGroup: stripGroup,
+    homeworkPeriods: homeworkPeriods,
+    onHomeworkChanged: onHomeworkChanged,
+    calendarEvents: calendarEvents,
+    iservFeatures: iservFeatures,
+    onEditAlias: () {
+      final lesson = lessons.first;
+      Navigator.of(sheetContext).pop();
+      final route = DetailsRoute(
+        lesson: lesson.lesson.trim(),
+        teacher: aliasTeacher(lessons).trim(),
+        room: lesson.room.trim(),
+        date: DateFormat('dd.MM.yyyy').format(day.date),
+        hour: '$block',
+      );
+      context.push(route.location);
+    },
+  );
+
+  // Desktop: eigenes Fenster in der Mitte (mit Schließen-Knopf, Escape
+  // oder Klick daneben) statt eines Blatts von unten.
+  if (isDesktop) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        final size = MediaQuery.sizeOf(dialogContext);
+        return Dialog(
+          backgroundColor: palette.card,
+          insetPadding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: size.height * 0.85,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 8, 8, 0),
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        dialogContext,
+                      ).closeButtonTooltip,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                    ),
+                  ),
+                ),
+                Flexible(child: sheet(dialogContext)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    return;
+  }
+
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    backgroundColor: cardBackground,
-    builder: (sheetContext) {
-      return _LessonDetailSheet(
-        day: day,
-        periods: periods,
-        time: time,
-        lessons: lessons,
-        teacherLookup: teacherLookup,
-        stripGroup: stripGroup,
-        homeworkPeriods: homeworkPeriods,
-        onHomeworkChanged: onHomeworkChanged,
-        calendarEvents: calendarEvents,
-        iservFeatures: iservFeatures,
-        onEditAlias: () {
-          final lesson = lessons.first;
-          Navigator.of(sheetContext).pop();
-          final route = DetailsRoute(
-            lesson: lesson.lesson.trim(),
-            teacher: aliasTeacher(lessons).trim(),
-            room: lesson.room.trim(),
-            date: DateFormat('dd.MM.yyyy').format(day.date),
-            hour: '$block',
-          );
-          context.push(route.location);
-        },
-      );
-    },
+    backgroundColor: palette.card,
+    builder: sheet,
   );
 }
 
@@ -103,27 +148,8 @@ class _LessonDetailSheet extends StatelessWidget {
 
   /// Stunden-Label: "1.+2. Stunde" bei Doppelstunden, sonst "3. Stunde".
   String get _periodLabel => periods.length > 1
-      ? '${periods.first}.+${periods.last}. Stunde'
-      : '${periods.first}. Stunde';
-
-  String get _summary {
-    return lessons
-        .map((lesson) {
-          final teachers = lesson.isSubstitution
-              ? '${lesson.substituteTeacher?.trim()} statt ${lesson.teacher.trim()}'
-              : lesson.teacher.trim();
-          return '${lesson.lesson.trim()} · $teachers · '
-              '${lesson.room.trim()} · $_periodLabel · $_timeText';
-        })
-        .join('\n');
-  }
-
-  void _copy(BuildContext context) {
-    Clipboard.setData(ClipboardData(text: _summary));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Kopiert')));
-  }
+      ? L10n.current.periodsP0P1(periods.first, periods.last)
+      : L10n.current.periodP0(periods.first);
 
   void _openCalendar(BuildContext context) {
     final navigator = Navigator.of(context);
@@ -152,6 +178,7 @@ class _LessonDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final lesson = lessons.first;
@@ -173,11 +200,11 @@ class _LessonDetailSheet extends StatelessWidget {
                   raw: lesson.lesson,
                   stripGroup: stripGroup,
                   teacher: aliasTeacher(lessons),
-                  emptyText: 'Ohne Fachnamen ✎',
+                  emptyText: context.l10n.noSubjectName,
                   maxLines: 1,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: palette.onCard,
                   ),
                 ),
               ),
@@ -191,12 +218,14 @@ class _LessonDetailSheet extends StatelessWidget {
                   _periodLabel,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: palette.onCard,
                   ),
                 ),
                 Text(
                   '$dayName · $_timeText',
-                  style: theme.textTheme.bodySmall?.copyWith(color: cardGrey),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: palette.muted,
+                  ),
                 ),
               ],
             ),
@@ -214,29 +243,24 @@ class _LessonDetailSheet extends StatelessWidget {
               spacing: 4,
               runSpacing: 4,
               children: [
-                TextButton.icon(
-                  onPressed: () => _copy(context),
-                  icon: const Icon(Icons.copy, size: 18),
-                  label: const Text('Kopieren'),
-                ),
                 // Auch Stunden ohne Fach (z. B. Teamteaching) bekommen
                 // Hausaufgaben; sie hängen an Datum und Stunde.
                 if (iservFeatures)
                   TextButton.icon(
                     onPressed: () => _openLocalHomework(context),
                     icon: const Icon(Icons.edit_note_outlined, size: 18),
-                    label: const Text('Hausaufgaben'),
+                    label: Text(context.l10n.homework),
                   ),
                 if (iservFeatures)
                   TextButton.icon(
                     onPressed: () => _openCalendar(context),
                     icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                    label: const Text('Kalender'),
+                    label: Text(context.l10n.calendar),
                   ),
                 TextButton.icon(
                   onPressed: onEditAlias,
                   icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('Umbenennen'),
+                  label: Text(context.l10n.rename),
                 ),
               ],
             ),
@@ -269,9 +293,10 @@ class _LessonInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: cardGrey);
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: palette.muted);
 
     final teacher = lesson.teacher.trim();
     final roomText = parseRoomText(lesson.room);
@@ -289,7 +314,7 @@ class _LessonInfo extends StatelessWidget {
               child: _TeacherLine(
                 name: _displayFor(substitute),
                 photoTap: _photoTap(context, substitute),
-                color: replacementOrange,
+                color: palette.replacement,
               ),
             ),
             const SizedBox(width: 16),
@@ -297,7 +322,7 @@ class _LessonInfo extends StatelessWidget {
               child: _TeacherLine(
                 name: _displayFor(teacher),
                 photoTap: _photoTap(context, teacher),
-                color: substituteRed,
+                color: palette.substitute,
                 strikethrough: true,
               ),
             ),
@@ -343,10 +368,10 @@ class _LessonInfo extends StatelessWidget {
                           const TextSpan(text: '  '),
                           TextSpan(
                             text: roomText.blockedRoom,
-                            style: const TextStyle(
-                              color: substituteRed,
+                            style: TextStyle(
+                              color: palette.substitute,
                               decoration: TextDecoration.lineThrough,
-                              decorationColor: substituteRed,
+                              decorationColor: palette.substitute,
                             ),
                           ),
                         ],
@@ -354,7 +379,7 @@ class _LessonInfo extends StatelessWidget {
                     ),
                     style: roomText.isBlocked
                         ? muted?.copyWith(
-                            color: replacementOrange,
+                            color: palette.replacement,
                             fontWeight: FontWeight.w600,
                           )
                         : muted,
@@ -375,9 +400,9 @@ class _LessonInfo extends StatelessWidget {
               const SizedBox(width: 26),
               Expanded(
                 child: Text(
-                  'Raumänderung: ${roomText.blockedNote}',
+                  context.l10n.roomChangeP0(roomText.blockedNote ?? ''),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: replacementOrange,
+                    color: palette.replacement,
                   ),
                 ),
               ),
@@ -415,9 +440,10 @@ class _LessonInfo extends StatelessWidget {
   }
 
   /// Verweist auf die Schulwebsite, falls dort ein Foto existiert.
+  /// Die Prüfung erfolgt über [entry.photoUrl], da das Lehrerverzeichnis
+  /// nur für die BBS Papenburg gepflegt wird.
   VoidCallback? _photoTap(BuildContext context, String raw) {
-    // Nur für Schüler der BBS Papenburg: die Seite gehört zu dieser Schule.
-    if (raw.isEmpty || !SchoolAccount.active.value) return null;
+    if (raw.isEmpty) return null;
     final split = splitTeacherPrefix(raw);
     final entry = teacherLookup?.call(split.kuerzel);
     if (entry == null || entry.photoUrl == null) return null;
@@ -442,9 +468,10 @@ class _TeacherLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final baseColor = color ?? cardGrey;
+    final baseColor = color ?? palette.muted;
 
     return InkWell(
       onTap: photoTap,
@@ -463,7 +490,7 @@ class _TeacherLine extends StatelessWidget {
                   decoration: strikethrough ? TextDecoration.lineThrough : null,
                   decorationThickness: strikethrough ? 1.2 : null,
                   decorationColor: strikethrough
-                      ? substituteRed
+                      ? palette.substitute
                       : scheme.onSurfaceVariant,
                 ),
               ),

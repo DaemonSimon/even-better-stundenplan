@@ -1,4 +1,7 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
+
+import '../theme/app_palette.dart';
 import 'package:intl/intl.dart';
 
 import '../models/timetable.dart';
@@ -7,28 +10,6 @@ import 'subject_name_label.dart';
 import '../utils/room_info.dart';
 import '../utils/block_schedule.dart';
 import '../utils/dashed_border.dart';
-
-/// App-Hintergrund.
-const Color appBackground = Color(0xFF1C1C22);
-
-/// Karten-Hintergrund.
-const Color cardBackground = Color(0xFF323642);
-
-/// Rot für die Vertretung auf der Karte.
-const Color substituteRed = Color(0xFFF23838);
-
-/// Was neu ist: Vertretungslehrkraft bzw. neuer Raum. Das Ersetzte steht
-/// rot durchgestrichen daneben.
-const Color replacementOrange = Color(0xFFFF9F1C);
-
-/// Kartenhintergrund bei einer Klausur – dunkelrot, damit weiße und graue
-/// Schrift lesbar bleiben.
-const Color examBackground = Color(0xFF6B1A1F);
-
-/// Karten-Textfarbe: Weiß für das Fach, Hellgrau für Lehrkraft/Raum,
-/// abgestimmt auf den dunklen [cardBackground].
-const Color _cardWhite = Color(0xFFFFFFFF);
-const Color cardGrey = Color(0xFF9AA0AC);
 
 final DateFormat _hhmm = DateFormat('HH:mm');
 
@@ -62,7 +43,7 @@ class UrgencyBadge extends StatelessWidget {
           const Icon(Icons.directions_run, size: 12, color: _urgencyText),
           const SizedBox(width: 4),
           Text(
-            'Beginnt in ${remainingMinutes}m',
+            context.l10n.startsIn(remainingMinutes),
             style: const TextStyle(
               color: _urgencyText,
               fontSize: 11,
@@ -77,7 +58,7 @@ class UrgencyBadge extends StatelessWidget {
 }
 
 /// Karte für eine Unterrichts-Einheit in der Tagesansicht: flach und
-/// dunkel ([cardBackground]), ohne Rahmen und Schatten.
+/// dunkel ([palette.card]), ohne Rahmen und Schatten.
 class ClassCard extends StatelessWidget {
   const ClassCard({
     super.key,
@@ -136,6 +117,7 @@ class ClassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final roomText = parseRoomText(_clean(block.room));
     final room = roomText.short;
 
@@ -155,11 +137,11 @@ class ClassCard extends StatelessWidget {
           raw: block.subject,
           stripGroup: stripGroup,
           teacher: block.periods.first.teacher,
-          emptyText: '✎ Benennen',
+          emptyText: context.l10n.nameSubjectPlaceholder,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            color: _cardWhite,
+            color: palette.onCard,
             fontSize: subjectSize,
             fontWeight: FontWeight.bold,
           ),
@@ -200,7 +182,7 @@ class ClassCard extends StatelessWidget {
                               Text(
                                 _name(p.substituteTeacher!),
                                 style: TextStyle(
-                                  color: replacementOrange,
+                                  color: palette.replacement,
                                   fontWeight: FontWeight.w600,
                                   fontSize: fontSize,
                                 ),
@@ -209,10 +191,10 @@ class ClassCard extends StatelessWidget {
                               Text(
                                 _name(p.teacher),
                                 style: TextStyle(
-                                  color: substituteRed,
+                                  color: palette.substitute,
                                   fontSize: fontSize,
                                   decoration: TextDecoration.lineThrough,
-                                  decorationColor: substituteRed,
+                                  decorationColor: palette.substitute,
                                 ),
                               ),
                             ],
@@ -222,7 +204,10 @@ class ClassCard extends StatelessWidget {
                           _name(p.teacher),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: cardGrey, fontSize: fontSize),
+                          style: TextStyle(
+                            color: palette.muted,
+                            fontSize: fontSize,
+                          ),
                         ),
                 ),
                 // Die Stunden nur nennen, wenn der Block geteilt ist; sonst
@@ -230,9 +215,11 @@ class ClassCard extends StatelessWidget {
                 if (groupedPeriods.length > 1) ...[
                   const SizedBox(width: 8),
                   Text(
-                    '${periods.map((period) => period.period).join('+')}. Std',
+                    context.l10n.periodShort(
+                      periods.map((period) => period.period).join('+'),
+                    ),
                     style: TextStyle(
-                      color: isSub ? replacementOrange : cardGrey,
+                      color: isSub ? palette.replacement : palette.muted,
                       fontSize: fontSize,
                     ),
                   ),
@@ -256,7 +243,7 @@ class ClassCard extends StatelessWidget {
               teacher,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: cardGrey, fontSize: fontSize),
+              style: TextStyle(color: palette.muted, fontSize: fontSize),
             ),
           ),
         );
@@ -281,11 +268,11 @@ class ClassCard extends StatelessWidget {
                         const TextSpan(text: '  '),
                         TextSpan(
                           text: roomText.blockedRoom,
-                          style: const TextStyle(
-                            color: substituteRed,
+                          style: TextStyle(
+                            color: palette.substitute,
                             fontWeight: FontWeight.w400,
                             decoration: TextDecoration.lineThrough,
-                            decorationColor: substituteRed,
+                            decorationColor: palette.substitute,
                           ),
                         ),
                       ],
@@ -294,7 +281,9 @@ class ClassCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: roomText.isBlocked ? replacementOrange : cardGrey,
+                    color: roomText.isBlocked
+                        ? palette.replacement
+                        : palette.muted,
                     fontSize: fontSize,
                     fontWeight: FontWeight.w600,
                   ),
@@ -312,7 +301,7 @@ class ClassCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        color: isExam ? examBackground : cardBackground,
+        color: isExam ? palette.exam : palette.card,
         border: border,
       ),
       child: ClipRRect(
@@ -358,7 +347,7 @@ class FreePeriodCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            'Freie Stunde',
+            context.l10n.freePeriod,
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
@@ -408,7 +397,7 @@ class LunchDivider extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Mittagspause 13:15 – 13:45',
+                    context.l10n.lunchBreak,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

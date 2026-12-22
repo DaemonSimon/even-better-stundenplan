@@ -39,19 +39,21 @@ void main() {
       expect(await storage.getPassword(), 'richtig');
     });
 
-    test('repariert eine frühere Migration unter dem Tippfehler-Schlüssel',
-        () async {
-      FlutterSecureStorage.setMockInitialValues({'passowrd': 'geheim'});
-      SharedPreferences.setMockInitialValues({});
-      final storage = SecureCredentialStorage();
+    test(
+      'repariert eine frühere Migration unter dem Tippfehler-Schlüssel',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({'passowrd': 'geheim'});
+        SharedPreferences.setMockInitialValues({});
+        final storage = SecureCredentialStorage();
 
-      await storage.migrateFromSharedPreferences();
+        await storage.migrateFromSharedPreferences();
 
-      expect(await storage.getPassword(), 'geheim');
-      expect(
-        await const FlutterSecureStorage().read(key: 'passowrd'),
-        isNull,
-      );
-    });
+        expect(await storage.getPassword(), 'geheim');
+        expect(
+          await const FlutterSecureStorage().read(key: 'passowrd'),
+          isNull,
+        );
+      },
+    );
   });
 }

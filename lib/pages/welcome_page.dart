@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,17 @@ import '../services/stundenplan_repository.dart';
 import 'legal_page.dart';
 
 /// Die Schritte des Rundgangs beim ersten Start.
-enum WelcomeStep { welcome, login, calendar, group, reminders, widget, done }
+/// Zuerst wird der Stundenplan verbunden (notwendig), danach optional IServ.
+enum WelcomeStep {
+  welcome,
+  timetableLogin,
+  iservLogin,
+  calendar,
+  group,
+  reminders,
+  widget,
+  done,
+}
 
 /// Rundgang beim allerersten Start: ein Bildschirm pro Schritt, jeder
 /// lässt sich überspringen. Richtet Anmeldung, IServ, Klausuren im Plan,
@@ -86,9 +97,6 @@ class _WelcomePageState extends State<WelcomePage> {
 
   bool _iservLoggedIn = false;
 
-  // Im Schritt Anmeldung: statt IServ das alte Stundenplan-Formular zeigen.
-  bool _timetableOnlyForm = false;
-
   // Auswahl in den Schritten; gespeichert wird erst mit "Weiter".
   bool _calendarSync = true;
   String? _group;
@@ -114,7 +122,8 @@ class _WelcomePageState extends State<WelcomePage> {
   /// Die Schritte, die gerade zutreffen.
   List<WelcomeStep> get _steps => [
     WelcomeStep.welcome,
-    WelcomeStep.login,
+    WelcomeStep.timetableLogin,
+    WelcomeStep.iservLogin,
     // Klausuren im Plan gibt es nur mit IServ.
     if (_iservLoggedIn) WelcomeStep.calendar,
     if (_showGroupStep) WelcomeStep.group,
@@ -238,6 +247,12 @@ class _WelcomePageState extends State<WelcomePage> {
   }
 
   Future<void> _finish() async {
+    // Einrichtung nur abschließen, wenn der Stundenplan verbunden ist.
+    // IServ ist optional.
+    if (!widget.sessionManager.isLoggedIn) {
+      if (mounted) context.go('/authenticate');
+      return;
+    }
     await WelcomePage.markDone();
     if (mounted) context.go('/');
   }
@@ -267,11 +282,7 @@ class _WelcomePageState extends State<WelcomePage> {
     );
     if (!mounted) return;
     if (!success) {
-      setState(
-        () => _error =
-            'Anmeldung fehlgeschlagen. Stimmen E-Mail '
-            'und Schülercode?',
-      );
+      setState(() => _error = context.l10n.signInFailedAreYour);
       return;
     }
     TextInput.finishAutofillContext();
@@ -340,12 +351,7 @@ class _WelcomePageState extends State<WelcomePage> {
         enabled = false;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Benachrichtigungen sind nicht freigegeben. Du kannst sie '
-                'später in den Einstellungen einschalten.',
-              ),
-            ),
+            SnackBar(content: Text(context.l10n.notificationsAreNotAllowedYou)),
           );
         }
       }
@@ -399,7 +405,7 @@ class _WelcomePageState extends State<WelcomePage> {
                   children: [
                     if (index > 0)
                       IconButton(
-                        tooltip: 'Zurück',
+                        tooltip: context.l10n.back,
                         icon: const Icon(Icons.arrow_back),
                         onPressed: _busy ? null : _back,
                       )
@@ -407,7 +413,7 @@ class _WelcomePageState extends State<WelcomePage> {
                       const SizedBox(width: 48),
                     Expanded(
                       child: Semantics(
-                        label: 'Schritt ${index + 1} von ${steps.length}',
+                        label: context.l10n.stepP0OfP1(index + 1, steps.length),
                         child: LinearProgressIndicator(
                           value: (index + 1) / steps.length,
                           borderRadius: BorderRadius.circular(4),
@@ -456,20 +462,20 @@ class _WelcomePageState extends State<WelcomePage> {
       VoidCallback onPressed,
       bool skippable,
     ) = switch (_step) {
-      WelcomeStep.welcome => ("Los geht's", _next, false),
-      WelcomeStep.login =>
+      WelcomeStep.welcome => (context.l10n.letSGo, _next, false),
+      WelcomeStep.timetableLogin =>
         widget.sessionManager.isLoggedIn
-            ? ('Weiter', _next, false)
-            : (
-                'Anmelden',
-                _timetableOnlyForm ? _loginTimetable : _loginIserv,
-                true,
-              ),
-      WelcomeStep.calendar => ('Weiter', _saveCalendar, true),
-      WelcomeStep.group => ('Weiter', _saveGroup, true),
-      WelcomeStep.reminders => ('Weiter', _saveReminders, true),
-      WelcomeStep.widget => ('Weiter', _next, false),
-      WelcomeStep.done => ('Zum Stundenplan', _finish, false),
+            ? (context.l10n.next, _next, false)
+            : (context.l10n.signIn, _loginTimetable, false),
+      WelcomeStep.iservLogin =>
+        _iservLoggedIn
+            ? (context.l10n.next, _next, false)
+            : (context.l10n.setupIservOptional, _loginIserv, true),
+      WelcomeStep.calendar => (context.l10n.next, _saveCalendar, true),
+      WelcomeStep.group => (context.l10n.next, _saveGroup, true),
+      WelcomeStep.reminders => (context.l10n.next, _saveReminders, true),
+      WelcomeStep.widget => (context.l10n.next, _next, false),
+      WelcomeStep.done => (context.l10n.toTheTimetable, _finish, false),
     };
 
     return Column(
@@ -495,7 +501,7 @@ class _WelcomePageState extends State<WelcomePage> {
           child: skippable
               ? TextButton(
                   onPressed: _busy ? null : _next,
-                  child: const Text('Überspringen'),
+                  child: Text(context.l10n.setupWithoutIserv),
                 )
               : null,
         ),
@@ -505,7 +511,8 @@ class _WelcomePageState extends State<WelcomePage> {
 
   Widget _buildStep(BuildContext context) => switch (_step) {
     WelcomeStep.welcome => _buildWelcome(context),
-    WelcomeStep.login => _buildLogin(context),
+    WelcomeStep.timetableLogin => _buildTimetableLogin(context),
+    WelcomeStep.iservLogin => _buildIservLogin(context),
     WelcomeStep.calendar => _buildCalendar(context),
     WelcomeStep.group => _buildGroup(context),
     WelcomeStep.reminders => _buildReminders(context),
@@ -518,34 +525,59 @@ class _WelcomePageState extends State<WelcomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepHeader(
+        _StepHeader(
           icon: Icons.calendar_view_day_rounded,
-          title: 'Willkommen bei Better Stundenplan',
-          text:
-              'Dein Stundenplan mit Vertretungen, Hausaufgaben und '
-              'Klausuren an einem Ort. Die Einrichtung dauert eine Minute.',
+          title: context.l10n.welcomeTitle,
+          text: context.l10n.yourTimetableWithSubstitutionsHomework,
         ),
-        const _Point(
+        // Sprache gleich im ersten Schritt: vorausgewählt ist die Sprache
+        // des Handys (Englisch, falls die App sie nicht kennt).
+        Center(
+          child: ValueListenableBuilder<String?>(
+            valueListenable: LocaleStore.language,
+            builder: (context, _, _) => SegmentedButton<String>(
+              key: const Key('setupLanguage'),
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: 'de',
+                  icon: Icon(Icons.language),
+                  label: Text('Deutsch'),
+                ),
+                ButtonSegment(
+                  value: 'en',
+                  icon: Icon(Icons.language),
+                  label: Text('English'),
+                ),
+              ],
+              selected: {LocaleStore.effectiveLocale.languageCode},
+              onSelectionChanged: (selection) {
+                final code = selection.first;
+                // Entspricht die Wahl der Handysprache, "System" behalten –
+                // dann folgt die App späteren Änderungen.
+                LocaleStore.set(
+                  code == LocaleStore.deviceLocale.languageCode ? null : code,
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _Point(
           icon: Icons.view_agenda_outlined,
-          text: 'Vertretungen und Ausfälle siehst du sofort, rot markiert.',
+          text: context.l10n.youSeeSubstitutionsAndCancellations,
         ),
-        const _Point(
+        _Point(
           icon: Icons.assignment_outlined,
-          text:
-              'Hausaufgaben trägst du direkt in der Stunde ein. Mit IServ '
-              'kommen Aufgaben und Klausuren dazu.',
+          text: context.l10n.youAddHomeworkRightIn,
         ),
-        const _Point(
+        _Point(
           icon: Icons.lock_outline,
-          text:
-              'Zugangsdaten bleiben verschlüsselt auf diesem Gerät. Der '
-              'Entwickler erhält keine Daten.',
+          text: context.l10n.loginDetailsStayEncryptedOn,
         ),
         const SizedBox(height: 8),
         Text(
-          'Inoffizielle App eines Schülerprojekts. Nicht verbunden mit '
-          'der BBS Papenburg, dem Betreiber von Virtueller Stundenplan '
-          'oder der IServ GmbH.',
+          context.l10n.unofficialNotice,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -553,64 +585,27 @@ class _WelcomePageState extends State<WelcomePage> {
         ),
         TextButton(
           onPressed: () => openPrivacyPolicy(context),
-          child: const Text('Datenschutzerklärung'),
+          child: Text(context.l10n.privacyPolicy),
         ),
       ],
     );
   }
 
-  Widget _buildLogin(BuildContext context) {
+  Widget _buildTimetableLogin(BuildContext context) {
     if (widget.sessionManager.isLoggedIn) {
-      return const _StepHeader(
+      return _StepHeader(
         icon: Icons.check_circle_outline,
-        title: 'Angemeldet',
-        text: 'Dein Stundenplan ist verbunden.',
+        title: context.l10n.signedIn,
+        text: context.l10n.yourTimetableIsConnected,
       );
     }
-    if (_timetableOnlyForm) return _buildTimetableOnly(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepHeader(
-          icon: Icons.school_outlined,
-          title: 'Mit IServ anmelden',
-          text:
-              'Melde dich einmal mit deinem IServ-Account an. Damit sind '
-              'Stundenplan, Aufgaben, Klausuren und Mensa verbunden. '
-              'Account und Passwort bleiben verschlüsselt auf dem Gerät und '
-              'gehen nur an IServ und den Stundenplan.',
-        ),
-        IservCredentialFields(
-          userController: _iservUserController,
-          passwordController: _iservPasswordController,
-          onSubmitted: _loginIserv,
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          key: const Key('timetableOnlyButton'),
-          onPressed: _busy
-              ? null
-              : () => setState(() {
-                  _timetableOnlyForm = true;
-                  _error = null;
-                }),
-          child: const Text('Nur Stundenplan'),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTimetableOnly(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _StepHeader(
+        _StepHeader(
           icon: Icons.view_agenda_outlined,
-          title: 'Nur Stundenplan',
-          text:
-              'Melde dich mit deiner E-Mail und deinem Schülercode von '
-              'virtueller-stundenplan.org an. Aufgaben, Klausuren und Mensa '
-              'sind dann aus.',
+          title: context.l10n.setupTimetableTitle,
+          text: context.l10n.setupTimetableHint,
         ),
         Form(
           key: _timetableForm,
@@ -619,8 +614,8 @@ class _WelcomePageState extends State<WelcomePage> {
               children: [
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'E-Mail',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.email,
                     prefixIcon: Icon(Icons.mail_outline),
                   ),
                   autofillHints: const [
@@ -631,14 +626,14 @@ class _WelcomePageState extends State<WelcomePage> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Bitte gib deine E-Mail-Adresse ein'
+                      ? context.l10n.pleaseEnterYourEmailAddress
                       : null,
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: _passwordController,
-                  decoration: const InputDecoration(
-                    labelText: 'Schülercode',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.studentCode,
                     prefixIcon: Icon(Icons.key_outlined),
                   ),
                   obscureText: true,
@@ -646,7 +641,7 @@ class _WelcomePageState extends State<WelcomePage> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _loginTimetable(),
                   validator: (value) => value == null || value.isEmpty
-                      ? 'Bitte gib deinen Schülercode ein'
+                      ? context.l10n.pleaseEnterYourStudentCode
                       : null,
                 ),
               ],
@@ -654,20 +649,39 @@ class _WelcomePageState extends State<WelcomePage> {
           ),
         ),
         const SizedBox(height: 8),
-        TextButton(
-          onPressed: _busy
-              ? null
-              : () => setState(() {
-                  _timetableOnlyForm = false;
-                  _error = null;
-                }),
-          child: const Text('Mit IServ anmelden'),
+        Text(
+          context.l10n.onlyTheTimetableWithoutTasks,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildIservLogin(BuildContext context) {
+    if (_iservLoggedIn) {
+      return _StepHeader(
+        icon: Icons.check_circle_outline,
+        title: context.l10n.signedIn,
+        text: context.l10n.yourTimetableIsConnected,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _StepHeader(
+          icon: Icons.school_outlined,
+          title: context.l10n.setupIservOptional,
+          text: context.l10n.setupIservOptionalHint,
+        ),
+        IservCredentialFields(
+          userController: _iservUserController,
+          passwordController: _iservPasswordController,
+          onSubmitted: _loginIserv,
         ),
         const SizedBox(height: 8),
         Text(
-          'Mit "Anmelden" speichert die App E-Mail und Schülercode '
-          'verschlüsselt auf diesem Gerät und sendet sie an '
-          'virtueller-stundenplan.org, um dich anzumelden.',
+          context.l10n.withIservYouAlsoSee,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -678,15 +692,13 @@ class _WelcomePageState extends State<WelcomePage> {
   Widget _buildCalendar(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const _StepHeader(
+      _StepHeader(
         icon: Icons.event_note_outlined,
-        title: 'Klausuren im Plan',
-        text:
-            'Die App kann Termine aus deinem IServ-Kalender, zum Beispiel '
-            'Klausuren, direkt in der Tagesansicht zeigen.',
+        title: context.l10n.examsInYourTimetable,
+        text: context.l10n.theAppCanShowEvents,
       ),
       SwitchListTile.adaptive(
-        title: const Text('Mit IServ-Kalender abgleichen'),
+        title: Text(context.l10n.syncWithIservCalendar2),
         value: _calendarSync,
         onChanged: (value) => setState(() => _calendarSync = value),
       ),
@@ -697,26 +709,29 @@ class _WelcomePageState extends State<WelcomePage> {
     final found = _groups != null && _groups!.isNotEmpty;
     final groups = _groupChoices;
     final names = groups.length == 1
-        ? 'die Gruppe ${groups.single}'
-        : 'die Gruppen ${groups.sublist(0, groups.length - 1).join(', ')} '
-              'und ${groups.last}';
+        ? context.l10n.groupNameSingle(groups.single)
+        : context.l10n.groupNamesMany(
+            groups.sublist(0, groups.length - 1).join(', '),
+            groups.last,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _StepHeader(
           icon: Icons.groups_outlined,
-          title: 'Deine Kursgruppe',
+          title: context.l10n.yourCourseGroup,
           text: found
-              ? 'In deinem Stundenplan gibt es $names. Welche ist deine? '
-                    'Dann zeigt die App nur deine Stunden.'
-              : 'Ist deine Klasse in Gruppe A und B geteilt? Dann zeigt die '
-                    'App nur die Stunden deiner Gruppe.',
+              ? context.l10n.groupsInTimetable(names)
+              : context.l10n.isYourClassSplitInto,
         ),
         SegmentedButton<String>(
           segments: [
             for (final group in groups)
-              ButtonSegment(value: group, label: Text('Gruppe $group')),
-            const ButtonSegment(value: '', label: Text('Alle')),
+              ButtonSegment(
+                value: group,
+                label: Text(context.l10n.groupP0(group)),
+              ),
+            ButtonSegment(value: '', label: Text(context.l10n.all)),
           ],
           selected: {_selectedGroup ?? ''},
           showSelectedIcon: false,
@@ -727,7 +742,7 @@ class _WelcomePageState extends State<WelcomePage> {
         ),
         const SizedBox(height: 8),
         Text(
-          '"Alle" zeigt alle Stunden, auch die der anderen Gruppe.',
+          context.l10n.allShowsAllLessonsIncluding,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -740,22 +755,20 @@ class _WelcomePageState extends State<WelcomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepHeader(
+        _StepHeader(
           icon: Icons.notifications_outlined,
-          title: 'Erinnerungen',
-          text:
-              'Die App erinnert dich am Vortag an Hausaufgaben und Termine. '
-              'Dafür braucht sie die Erlaubnis für Benachrichtigungen.',
+          title: context.l10n.reminders,
+          text: context.l10n.theAppRemindsYouThe,
         ),
         SwitchListTile.adaptive(
-          title: const Text('Erinnerungen einschalten'),
+          title: Text(context.l10n.turnOnReminders),
           value: _reminders,
           onChanged: (value) => setState(() => _reminders = value),
         ),
         ListTile(
           enabled: _reminders,
           leading: const Icon(Icons.schedule),
-          title: const Text('Uhrzeit'),
+          title: Text(context.l10n.time),
           trailing: Text(time),
           onTap: _chooseReminderTime,
         ),
@@ -767,34 +780,30 @@ class _WelcomePageState extends State<WelcomePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _StepHeader(
+        _StepHeader(
           icon: Icons.widgets_outlined,
-          title: 'Widget auf dem Startbildschirm',
-          text:
-              'Das Widget zeigt deine nächsten Stunden, ohne dass du die App '
-              'öffnest.',
+          title: context.l10n.homeScreenWidget,
+          text: context.l10n.theWidgetShowsYourNext,
         ),
         if (_canPinWidget == true)
           OutlinedButton.icon(
             onPressed: _busy ? null : _pinWidget,
             icon: const Icon(Icons.add_to_home_screen),
-            label: const Text('Widget hinzufügen'),
+            label: Text(context.l10n.addWidget),
           )
         else
-          const _Point(
+          _Point(
             icon: Icons.touch_app_outlined,
-            text:
-                'Halte eine freie Stelle auf dem Startbildschirm gedrückt, '
-                'tippe auf "Widgets" und wähle Better Stundenplan.',
+            text: context.l10n.touchAndHoldAnEmpty,
           ),
       ],
     );
   }
 
-  Widget _buildDone(BuildContext context) => const _StepHeader(
+  Widget _buildDone(BuildContext context) => _StepHeader(
     icon: Icons.celebration_outlined,
-    title: 'Fertig!',
-    text: 'Alles lässt sich später in den Einstellungen ändern.',
+    title: context.l10n.done,
+    text: context.l10n.everythingCanBeChangedLater,
   );
 }
 

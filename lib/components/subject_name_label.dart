@@ -40,6 +40,17 @@ class _SubjectNameLabelState extends State<SubjectNameLabel> {
     SubjectNames.revision.addListener(_reloadName);
   }
 
+  Locale? _locale;
+
+  /// Fachnamen sind übersetzt: Beim Sprachwechsel sofort neu laden.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.maybeLocaleOf(context);
+    if (_locale != null && locale != _locale) _name = _loadName();
+    _locale = locale;
+  }
+
   @override
   void didUpdateWidget(SubjectNameLabel oldWidget) {
     super.didUpdateWidget(oldWidget);

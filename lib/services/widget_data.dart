@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../l10n/l10n.dart';
 import '../models/timetable.dart';
 import '../utils/lesson_blocks.dart';
 import '../utils/room_info.dart';
@@ -81,7 +82,10 @@ Future<List<Map<String, dynamic>>> buildWidgetDays(
 
     result.add({
       'date': DateFormat('yyyy-MM-dd').format(day.date),
-      'title': DateFormat('EEEE, dd.MM.', 'de_DE').format(day.date),
+      'title': DateFormat(
+        'EEEE, dd.MM.',
+        LocaleStore.intlLocaleFor(LocaleStore.effectiveLocale),
+      ).format(day.date),
       'lastPeriod': lastShown,
       'rows': rows,
     });

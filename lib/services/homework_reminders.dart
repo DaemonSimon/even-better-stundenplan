@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -135,7 +136,7 @@ class HomeworkReminders {
             (
               id: _notificationId('calendar:exam:${event.id}'),
               at: at,
-              heading: 'Klausur morgen',
+              heading: L10n.current.examTomorrow,
               title:
                   '${DateFormat('HH:mm').format(event.start)} ${event.title.trim()}',
               key: 'calendar:exam:${event.id}',
@@ -161,7 +162,7 @@ class HomeworkReminders {
       candidates.add((
         id: _notificationId(key),
         at: at,
-        heading: 'Kalender',
+        heading: L10n.current.calendar,
         title: title,
         key: key,
       ));
@@ -169,11 +170,12 @@ class HomeworkReminders {
     return candidates;
   }
 
-  static const NotificationDetails _details = NotificationDetails(
+  // Getter statt Feld: Kanalname und -beschreibung folgen der App-Sprache.
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'homework_reminders',
-      'Hausaufgaben- und Kalender-Erinnerungen',
-      channelDescription: 'Erinnerungen an Hausaufgaben und Kalendereinträge',
+      L10n.current.reminderChannelName,
+      channelDescription: L10n.current.reminderChannelDescription,
       importance: Importance.high,
       priority: Priority.high,
     ),
@@ -236,7 +238,7 @@ class HomeworkReminders {
         candidates.add((
           id: _notificationId(key),
           at: at,
-          heading: 'Hausaufgabe',
+          heading: L10n.current.homeworkSingular,
           title: title,
           key: 'homework:$key',
         ));

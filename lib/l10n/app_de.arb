@@ -1,0 +1,843 @@
+{
+  "@@locale": "de",
+  "appTitle": "Better Stundenplan",
+  "timetable": "Stundenplan",
+  "tasks": "Aufgaben",
+  "homework": "Hausaufgaben",
+  "homeworkSingular": "Hausaufgabe",
+  "calendar": "Kalender",
+  "settings": "Einstellungen",
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "delete": "Löschen",
+  "close": "Schließen",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "rename": "Umbenennen",
+  "retry": "Erneut versuchen",
+  "signIn": "Anmelden",
+  "logout": "Abmelden",
+  "today": "Heute",
+  "description": "Beschreibung",
+  "privacyPolicy": "Datenschutzerklärung",
+  "password": "Passwort",
+  "subject": "Fach",
+  "teacher": "Lehrkraft",
+  "room": "Raum",
+  "building": "Gebäude",
+  "floor": "Etage",
+  "exam": "Klausur",
+  "errorWithDetails": "Fehler: {details}",
+  "@errorWithDetails": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOpenFailed": "Link konnte nicht geöffnet werden",
+  "browserOpenFailed": "Browser konnte nicht geöffnet werden.",
+  "photosOpenFailed": "Fotos konnten nicht geöffnet werden: {error}",
+  "@photosOpenFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "photosSaveFailed": "Fotos konnten nicht gespeichert werden: {error}",
+  "@photosSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "openingPhotos": "Fotos werden geöffnet",
+  "addPhotos": "Fotos hinzufügen",
+  "addImages": "Bilder hinzufügen",
+  "periodSingle": "{period}. Stunde",
+  "@periodSingle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "periodDouble": "{first}.+{last}. Stunde",
+  "@periodDouble": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "periodShort": "{periods}. Std",
+  "@periodShort": {
+    "placeholders": {
+      "periods": {
+        "type": "String"
+      }
+    }
+  },
+  "periodOnDate": "{period}. Stunde - {date}",
+  "@periodOnDate": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subjectPeriodTitle": "{subject} · {periods}. Stunde",
+  "@subjectPeriodTitle": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "periods": {
+        "type": "String"
+      }
+    }
+  },
+  "startsIn": "Beginnt in {minutes}m",
+  "@startsIn": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "freePeriod": "Freie Stunde",
+  "lunchBreak": "Mittagspause 13:15 – 13:45",
+  "nameSubjectPlaceholder": "✎ Benennen",
+  "noSubjectName": "Ohne Fachnamen ✎",
+  "substituteFor": "{substitute} statt {teacher}",
+  "@substituteFor": {
+    "placeholders": {
+      "substitute": {
+        "type": "String"
+      },
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "roomChange": "Raumänderung: {note}",
+  "@roomChange": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "roomBlocked": "{room} gesperrt",
+  "@roomBlocked": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "roomBlockedReason": "{room} gesperrt: {reason}",
+  "@roomBlockedReason": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "noLessonsToday": "Kein Unterricht an diesem Tag",
+  "noLessonsThisWeek": "Kein Unterricht in dieser Woche",
+  "homeworkPresent": "Hausaufgaben vorhanden",
+  "showCalendarEntries": "Kalendereinträge anzeigen",
+  "nextWeek": "Nächste Woche",
+  "previousWeek": "Vorherige Woche",
+  "noDataFound": "Keine Daten gefunden",
+  "sessionExpired": "Sitzung abgelaufen – bitte neu anmelden.",
+  "networkError": "Netzwerkfehler – bitte erneut versuchen.",
+  "dayView": "Tagesansicht",
+  "refreshIservCalendar": "IServ-Kalender aktualisieren",
+  "calendarSyncFailed": "Kalender-Sync fehlgeschlagen. Gespeicherte Termine bleiben sichtbar.",
+  "loginBanner": "Für den Stundenplan anmelden. Hausaufgaben kannst du auch ohne Anmeldung lokal eintragen.",
+  "offlineBanner": "Offline – gespeicherter Stand. Wird automatisch aktualisiert, sobald du wieder Internet hast.",
+  "allDataDeleted": "Alle App-Daten gelöscht",
+  "deleteIncomplete": "Nicht alles konnte gelöscht werden. Lösche die App-Daten in den Android-Einstellungen.",
+  "details": "Details",
+  "namesRestored": "Namen aus dem Stundenplan wiederhergestellt",
+  "resetNames": "Namen zurücksetzen",
+  "enterName": "Name eingeben",
+  "authorization": "Autorisierung",
+  "email": "E-Mail",
+  "enterEmail": "Bitte geben Sie eine E-Mail-Adresse ein",
+  "enterPassword": "Bitte geben Sie ein Passwort ein",
+  "authorize": "Autorisieren",
+  "loginConsent": "Mit \"Autorisieren\" speichert die App E-Mail und Passwort verschlüsselt auf diesem Gerät und sendet sie an virtueller-stundenplan.org, um dich anzumelden.",
+  "loginFailed": "Anmeldung fehlgeschlagen :/",
+  "noCalendarEntries": "Keine Kalendereinträge für diesen Tag",
+  "calendarName": "Kalender: {name}",
+  "@calendarName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "allDay": "Ganztägig",
+  "allDayLower": "ganztägig",
+  "task": "Aufgabe",
+  "noAppToOpen": "Keine App zum Öffnen gefunden: {message}",
+  "@noAppToOpen": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "fileLoadFailed": "Datei konnte nicht geladen werden: {error}",
+  "@fileLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "openInIserv": "In IServ öffnen",
+  "taskLoadFailed": "Aufgabe konnte nicht geladen werden.",
+  "createdBy": "Erstellt von",
+  "start": "Start",
+  "filesCount": "Dateien ({count})",
+  "@filesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noSubmissionInfo": "Keine Abgabe-Informationen.",
+  "nothingSubmitted": "Noch nichts abgegeben.",
+  "submitInIserv": "In IServ abgeben",
+  "relToday": "heute",
+  "relTomorrow": "morgen",
+  "relYesterday": "gestern",
+  "relInDays": "in {days} Tagen",
+  "@relInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "relDaysAgo": "vor {days} Tagen",
+  "@relDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeworkLoadFailed": "Hausaufgaben konnten nicht geladen werden: {error}",
+  "@homeworkLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkSaveFailed": "Hausaufgabe konnte nicht gespeichert werden: {error}",
+  "@homeworkSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDeleteFailed": "Hausaufgabe konnte nicht gelöscht werden: {error}",
+  "@homeworkDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "addHomework": "Hausaufgabe hinzufügen",
+  "noHomeworkForPeriod": "Für diese Stunde gibt es noch keine Hausaufgaben.",
+  "enterHomework": "Hausaufgabe eintragen",
+  "editHomework": "Hausaufgabe bearbeiten",
+  "pleaseEnterHomework": "Bitte Hausaufgabe eingeben",
+  "homeworkRequired": "Hausaufgabe *",
+  "titleRequired": "Titel *",
+  "welcomeTitle": "Willkommen bei Better Stundenplan",
+  "featureTimetableTitle": "Dein Stundenplan",
+  "featureTimetableText": "Melde dich mit deiner E-Mail und deinem Passwort von virtueller-stundenplan.org an. Vertretungen werden rot markiert.",
+  "featureHomeworkTitle": "Hausaufgaben & Klausuren",
+  "featureHomeworkText": "Trage Hausaufgaben direkt in einer Stunde ein. Optional kannst du dich bei IServ anmelden – dann siehst du auch deine IServ-Aufgaben und Klausuren.",
+  "featurePrivacyTitle": "Deine Daten bleiben bei dir",
+  "featurePrivacyText": "Zugangsdaten werden verschlüsselt auf diesem Gerät gespeichert und nur zur Anmeldung an die jeweilige Schulseite gesendet. Der Entwickler erhält keine Daten.",
+  "unofficialNotice": "Inoffizielle App eines Schülerprojekts. Nicht verbunden mit der BBS Papenburg, dem Betreiber von Virtueller Stundenplan oder der IServ GmbH.",
+  "getStarted": "Los geht's – anmelden",
+  "lookAround": "Erst mal umsehen",
+  "notificationsNotAllowed": "Benachrichtigungen sind nicht freigegeben",
+  "logoutQuestion": "Abmelden?",
+  "logoutTimetableText": "Gespeicherte Zugangsdaten für den Stundenplan werden gelöscht.",
+  "deleteAllQuestion": "Alle App-Daten löschen?",
+  "deleteAllText": "Zugangsdaten, gespeicherte Pläne und Aufgaben, eigene Hausaufgaben mit Fotos und alle Einstellungen werden von diesem Gerät gelöscht. Deine Schulkonten bleiben bestehen.",
+  "iservLogoutQuestion": "Von IServ abmelden?",
+  "iservLogoutText": "Gespeicherte IServ-Aufgaben und vorab geladene Dateien werden vom Gerät gelöscht.",
+  "iservLoggedOut": "Von IServ abgemeldet",
+  "courseGroup": "Kursgruppe",
+  "courseGroupHint": "Zeigt nur die Kurse deiner Gruppe an",
+  "appearance": "Darstellung",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "language": "Sprache",
+  "languageSystem": "System",
+  "homeworkReminder": "Hausaufgabenerinnerung",
+  "enableReminders": "Erinnerungen aktivieren",
+  "calendarEntries": "Kalendertermine",
+  "enableCalendarSyncFirst": "Aktiviere zuerst die IServ-Kalendersynchronisierung",
+  "remind": "Erinnern",
+  "sameDay": "Am selben Tag",
+  "daysBefore": "{days, plural, =1{1 Tag vorher} other{{days} Tage vorher}}",
+  "@daysBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTime": "Uhrzeit {time}",
+  "@reminderTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncWithIservCalendar": "Mit IServ-Kalender synchronisieren",
+  "preloadFiles": "Aufgaben-Dateien vorab laden",
+  "preloadFilesHint": "Anhänge laufender Aufgaben automatisch speichern, damit sie auch offline öffnen. Ausschalten löscht die gespeicherten Dateien.",
+  "iservLogoutButton": "Von IServ abmelden",
+  "account": "Konto",
+  "timetableLogoutButton": "Vom Stundenplan abmelden",
+  "privacyLegal": "Datenschutz & Rechtliches",
+  "openSourceLicenses": "Open-Source-Lizenzen",
+  "deleteAllData": "Alle App-Daten löschen",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "iservUnreachable": "IServ nicht erreichbar",
+  "iservUnreachableDetail": "IServ nicht erreichbar: {error}",
+  "@iservUnreachableDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "localHomeworkLoadFailed": "Lokale Hausaufgaben konnten nicht geladen werden: {error}",
+  "@localHomeworkLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loginFailedCheckCredentials": "Anmeldung fehlgeschlagen – Zugangsdaten prüfen",
+  "loginFailedDetail": "Anmeldung fehlgeschlagen: {error}",
+  "@loginFailedDetail": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTaskQuestion": "Aufgabe löschen?",
+  "taskWillBeRemoved": "\"{title}\" wird entfernt.",
+  "@taskWillBeRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statusSaveFailed": "Status konnte nicht gespeichert werden: {error}",
+  "@statusSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "iservLogin": "IServ-Anmeldung",
+  "iservLoginHint": "Mit deinem IServ-Account anmelden, um die Aufgaben zu sehen. Die App speichert Account und Passwort verschlüsselt auf diesem Gerät und sendet sie nur an IServ. Falls eine Bestätigung nötig ist, nutze den Web-Login.",
+  "iservWebLoginButton": "Im Browser / mit 2FA anmelden",
+  "iservWebLoginHint": "Melde dich direkt bei IServ an und bestätige ggf. die 2-Faktor-Anmeldung. Danach übernimmt die App die Sitzung automatisch.",
+  "iservWebLoginLinuxHint": "Es öffnet sich ein eigenes Browser-Fenster. Bestätige dort die Anmeldung; die App kehrt automatisch zurück.",
+  "iservWebLoginCheck": "Anmeldung prüfen",
+  "iservWebLoginWindowFailed": "Browser-Fenster konnte nicht geöffnet werden.",
+  "iservAccountLabel": "IServ-Account der BBS Papenburg",
+  "iservAccountHelper": "Der Name vor dem @ reicht.",
+  "iservDownLocalAvailable": "IServ gerade nicht erreichbar. Lokale Aufgaben bleiben verfügbar.",
+  "notLoggedInIserv": "Nicht bei IServ angemeldet – IServ-Aufgaben werden erst nach der Anmeldung angezeigt.",
+  "autoLoginFailed": "Automatische Anmeldung fehlgeschlagen: {error}",
+  "@autoLoginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "upcomingEvents": "Termine (nächste 2 Wochen)",
+  "openTasks": "Offene Aufgaben ({count})",
+  "@openTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noOpenTasks": "Keine offenen Aufgaben",
+  "pastTasks": "Vergangene Aufgaben ({count})",
+  "@pastTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastRequests": "Letzte Requests:",
+  "requestLogCopied": "Request-Log kopiert",
+  "copyLog": "Log kopieren",
+  "dueWithDate": "Abgabe: {date}",
+  "@dueWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reopen": "Wieder öffnen",
+  "markDone": "Als erledigt markieren",
+  "noDueDate": "Ohne Termin",
+  "demoIservBrowser": "Demo-Modus: Hier würde sich IServ im Browser öffnen, zum Beispiel um Dateien abzugeben.",
+  "teacherPhotoHint": "Das Foto steht auf der Website der Schule. Der Name ist dort farbig markiert.",
+  "viewPhoto": "Foto ansehen",
+  "examTomorrow": "Klausur morgen",
+  "reminderChannelName": "Hausaufgaben- und Kalender-Erinnerungen",
+  "reminderChannelDescription": "Erinnerungen an Hausaufgaben und Kalendereinträge",
+  "credentialsStoredEncrypted": "Deine Zugangsdaten werden verschlüsselt auf deinem Gerät gespeichert.",
+  "dueLabel": "Abgabe",
+  "submission": "Abgabe",
+  "timetableOnly": "Nur Stundenplan",
+  "freeUntilP0LessonsStart": "Frei bis {p0} · Unterricht ab der {p1}. Stunde",
+  "@freeUntilP0LessonsStart": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "periodsP0P1": "{p0}.+{p1}. Stunde",
+  "@periodsP0P1": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "periodP0": "{p0}. Stunde",
+  "@periodP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "p0InsteadOfP1": "{p0} statt {p1}",
+  "@p0InsteadOfP1": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "roomChangeP0": "Raumänderung: {p0}",
+  "@roomChangeP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "signInWithIserv": "Mit IServ anmelden",
+  "setupTimetableTitle": "Stundenplan verbinden",
+  "setupTimetableHint": "Melde dich mit deiner E-Mail und deinem Passwort von virtueller-stundenplan.org an.",
+  "setupIservOptional": "Anmelden",
+  "setupIservOptionalHint": "Damit siehst du auch Aufgaben, Klausuren und die Mensa. Du kannst dich auch später in den Einstellungen anmelden.",
+  "setupWithoutIserv": "Ohne IServ weiter",
+  "timeP0": "Uhrzeit {p0}",
+  "@timeP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "unlocksTasksExamsAndThe": "Schaltet Aufgaben, Klausuren und Mensa frei.",
+  "versionP0": "Version {p0}",
+  "@versionP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "signInFailedCheckYour": "Anmeldung fehlgeschlagen. Zugangsdaten prüfen.",
+  "signInFailedP0": "Anmeldung fehlgeschlagen: {p0}",
+  "@signInFailedP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "signingInToTheTimetable": "Die Anmeldung beim Stundenplan hat nicht geklappt.",
+  "withIservYouAlsoSee": "Mit IServ siehst du auch Aufgaben, Klausuren und die Mensa. Die Zugangsdaten bleiben verschlüsselt auf dem Gerät.",
+  "iservUnreachableP0": "IServ nicht erreichbar: {p0}",
+  "@iservUnreachableP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotLoadLocalHomework": "Lokale Hausaufgaben konnten nicht geladen werden: {p0}",
+  "@couldNotLoadLocalHomework": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotSaveStatusP0": "Status konnte nicht gespeichert werden: {p0}",
+  "@couldNotSaveStatusP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "automaticSignInFailedP0": "Automatische Anmeldung fehlgeschlagen: {p0}",
+  "@automaticSignInFailedP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "examsNext2Weeks": "Klausuren (nächste 2 Wochen)",
+  "examsNext2WeeksP0": "Klausuren (nächste 2 Wochen: {p0})",
+  "@examsNext2WeeksP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noExamsInTheNext": "Keine Klausuren in den nächsten 2 Wochen",
+  "otherEvents": "Weitere Termine",
+  "openTasksP0": "Offene Aufgaben ({p0})",
+  "@openTasksP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "holidays": "Ferien & Feiertage",
+  "pastTasksP0": "Vergangene Aufgaben ({p0})",
+  "@pastTasksP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "inP0Days": "in {p0} Tagen",
+  "@inP0Days": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "dueP0": "Abgabe: {p0}",
+  "@dueP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotOpenPhotosP0": "Fotos konnten nicht geöffnet werden: {p0}",
+  "@couldNotOpenPhotosP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotSavePhotosP0": "Fotos konnten nicht gespeichert werden: {p0}",
+  "@couldNotSavePhotosP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "errorP0": "Fehler: {p0}",
+  "@errorP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "onlyTheTimetableWithoutTasks": "Nur der Stundenplan, ohne Aufgaben und Mensa.",
+  "p0": "{p0} Uhr",
+  "@p0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "p0ToP1": "{p0} bis {p1}",
+  "@p0ToP1": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotOpenPicturesP0": "Bilder konnten nicht geöffnet werden: {p0}",
+  "@couldNotOpenPicturesP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "takePhoto": "Foto aufnehmen",
+  "fromGallery": "Aus der Galerie",
+  "removePicture": "Bild entfernen?",
+  "thePictureWillBeDeleted": "Das Bild wird von diesem Gerät gelöscht.",
+  "remove": "Entfernen",
+  "event": "Termin",
+  "edit": "Bearbeiten",
+  "editedByYouOnlyOn": "Von dir bearbeitet, nur auf diesem Gerät",
+  "iservVersion": "IServ-Fassung",
+  "youClearedTheDescription": "Du hast die Beschreibung geleert.",
+  "thereIsNoDescriptionIn": "In IServ ist keine Beschreibung eingetragen.",
+  "yourPictures": "Eigene Bilder",
+  "opening": "Wird geöffnet …",
+  "add": "Hinzufügen",
+  "forExampleAPhotoOf": "Zum Beispiel ein Foto vom Tafelbild oder Lernzettel. Die Bilder bleiben nur auf diesem Gerät.",
+  "groups": "Gruppen",
+  "category": "Kategorie",
+  "setBy": "Gestellt von",
+  "startDate": "Starttermin",
+  "dueDate": "Abgabetermin",
+  "taskStatus": "Aufgabenstatus",
+  "removePicture2": "Bild entfernen",
+  "editDescription": "Beschreibung bearbeiten",
+  "whatWillBeCoveredWhat": "Was kommt dran? Was musst du mitbringen?",
+  "tipLinesStartingWithOr": "Tipp: Zeilen mit \"• \" oder \"- \" am Anfang werden zu Aufzählungspunkten. Die Änderung bleibt nur auf diesem Gerät, IServ ändert sich nicht.",
+  "week": "Woche",
+  "cafeteria": "Mensa",
+  "couldNotLoadHomeworkP0": "Hausaufgaben konnten nicht geladen werden: {p0}",
+  "@couldNotLoadHomeworkP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotSaveHomeworkP0": "Hausaufgabe konnte nicht gespeichert werden: {p0}",
+  "@couldNotSaveHomeworkP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "couldNotDeleteHomeworkP0": "Hausaufgabe konnte nicht gelöscht werden: {p0}",
+  "@couldNotDeleteHomeworkP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "noSubject": "Ohne Fach",
+  "theCafeteriaCouldNotBe": "Die Mensa konnte nicht geladen werden. Prüfe deine Internetverbindung.",
+  "bookNowBinding": "Jetzt verbindlich buchen?",
+  "book": "Buchen",
+  "reallyCancelTheOrder": "Bestellung wirklich stornieren?",
+  "cancelOrder": "Stornieren",
+  "legend": "Legende",
+  "allergens": "Allergene",
+  "additives": "Zusatzstoffe",
+  "youNeedYourIservSign": "Für die Mensa brauchst du deine IServ-Anmeldung.",
+  "loadingMenu": "Speiseplan wird geladen …",
+  "noData": "Keine Daten.",
+  "offlineAsOfP0": "Offline – Stand {p0}",
+  "@offlineAsOfP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "iservSignInMissingShowing": "IServ-Anmeldung fehlt – zeige den letzten Stand.",
+  "yourOrder": "Deine Bestellung",
+  "yourOrders": "Deine Bestellungen",
+  "thereIsNoMenuAt": "Zurzeit gibt es keinen Speiseplan.",
+  "noQrCodeAvailable": "Kein QR-Code verfügbar.",
+  "vegetarian": "Vegetarisch",
+  "ordered": "Bestellt",
+  "signingInToIserv": "Anmeldung bei IServ…",
+  "signingInOnLinuxNeeds": "Für die Anmeldung unter Linux wird WebKitGTK benötigt (Paket libwebkit2gtk-4.1-0).",
+  "signingInTookTooLong": "Die Anmeldung hat zu lange gedauert. Prüfe deine Internetverbindung und versuche es noch einmal.",
+  "signingInGotStuck": "Die Anmeldung ist hängen geblieben.",
+  "timetable2": "Stundenplan…",
+  "consent": "Freigabe…",
+  "theTimetableDidNotAccept": "Der Stundenplan hat die Anmeldung nicht angenommen.",
+  "iservRejectedTheUsernameOr": "IServ hat Benutzername oder Passwort abgelehnt.",
+  "checkingCode": "Code wird geprüft…",
+  "signInOnceWithYour": "Melde dich einmal mit deinem IServ-Konto an. Die App meldet dich damit automatisch beim Stundenplan, bei IServ und in der Mensa an.",
+  "iservUsername": "IServ-Benutzername",
+  "signingInDidNotWork": "Die Anmeldung hat nicht geklappt.",
+  "verificationCode": "Bestätigungscode",
+  "theCodeDidNotMatch": "Der Code hat nicht gepasst. Gib den aktuellen Code aus deiner Authenticator-App ein.",
+  "iservAsksForTheCode": "IServ fragt nach dem Code aus deiner Authenticator-App.",
+  "code": "Code",
+  "next": "Weiter",
+  "signInFailedAreYour": "Anmeldung fehlgeschlagen. Stimmen E-Mail und Passwort?",
+  "all": "Alle",
+  "notificationsAreNotAllowedYou": "Benachrichtigungen sind nicht freigegeben. Du kannst sie später in den Einstellungen einschalten.",
+  "back": "Zurück",
+  "stepP0OfP1": "Schritt {p0} von {p1}",
+  "@stepP0OfP1": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      },
+      "p1": {
+        "type": "Object"
+      }
+    }
+  },
+  "letSGo": "Los geht's",
+  "toTheTimetable": "Zum Stundenplan",
+  "skip": "Überspringen",
+  "yourTimetableWithSubstitutionsHomework": "Dein Stundenplan mit Vertretungen, Hausaufgaben und Klausuren an einem Ort. Die Einrichtung dauert eine Minute.",
+  "youSeeSubstitutionsAndCancellations": "Vertretungen und Ausfälle siehst du sofort, rot markiert.",
+  "youAddHomeworkRightIn": "Hausaufgaben trägst du direkt in der Stunde ein. Mit IServ kommen Aufgaben und Klausuren dazu.",
+  "loginDetailsStayEncryptedOn": "Zugangsdaten bleiben verschlüsselt auf diesem Gerät. Der Entwickler erhält keine Daten.",
+  "signedIn": "Angemeldet",
+  "yourTimetableIsConnected": "Dein Stundenplan ist verbunden.",
+  "signInWithYourEmail": "Melde dich mit deiner E-Mail und deinem Passwort von virtueller-stundenplan.org an. Aufgaben, Klausuren und Mensa sind dann aus.",
+  "pleaseEnterYourEmailAddress": "Bitte gib deine E-Mail-Adresse ein",
+  "studentCode": "Passwort",
+  "pleaseEnterYourStudentCode": "Bitte gib dein Passwort ein",
+  "whenYouTapSignIn": "Mit \"Anmelden\" speichert die App E-Mail und Passwort verschlüsselt auf diesem Gerät und sendet sie an virtueller-stundenplan.org, um dich anzumelden.",
+  "examsInYourTimetable": "IServ Kalender & Aufgaben",
+  "theAppCanShowEvents": "Die App kann deinen IServ-Kalender und deine Aufgaben synchronisieren und direkt im Plan anzeigen.",
+  "syncWithIservCalendar2": "IServ-Kalender & Aufgaben synchronisieren",
+  "yourCourseGroup": "Deine Kursgruppe",
+  "isYourClassSplitInto": "Ist deine Klasse in Gruppe A und B geteilt? Dann zeigt die App nur die Stunden deiner Gruppe.",
+  "groupP0": "Gruppe {p0}",
+  "@groupP0": {
+    "placeholders": {
+      "p0": {
+        "type": "Object"
+      }
+    }
+  },
+  "allShowsAllLessonsIncluding": "\"Alle\" zeigt alle Stunden, auch die der anderen Gruppe.",
+  "reminders": "Erinnerungen",
+  "theAppRemindsYouThe": "Die App erinnert dich am Vortag an Hausaufgaben und Termine. Dafür braucht sie die Erlaubnis für Benachrichtigungen.",
+  "turnOnReminders": "Erinnerungen einschalten",
+  "time": "Uhrzeit",
+  "homeScreenWidget": "Widget auf dem Startbildschirm",
+  "theWidgetShowsYourNext": "Das Widget zeigt deine nächsten Stunden, ohne dass du die App öffnest.",
+  "addWidget": "Widget hinzufügen",
+  "touchAndHoldAnEmpty": "Halte eine freie Stelle auf dem Startbildschirm gedrückt, tippe auf \"Widgets\" und wähle Better Stundenplan.",
+  "done": "Fertig!",
+  "everythingCanBeChangedLater": "Alles lässt sich später in den Einstellungen ändern.",
+  "couldNotOpenTheBrowser": "Browser konnte nicht geöffnet werden",
+  "signInOnceWithYour2": "Melde dich einmal mit deinem IServ-Account an. Damit sind Stundenplan, Aufgaben, Klausuren und Mensa verbunden. Account und Passwort bleiben verschlüsselt auf dem Gerät und gehen nur an IServ und den Stundenplan.",
+  "groupNameSingle": "die Gruppe {group}",
+  "@groupNameSingle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "groupNamesMany": "die Gruppen {groups} und {last}",
+  "@groupNamesMany": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "groupsInTimetable": "In deinem Stundenplan gibt es {names}. Welche ist deine? Dann zeigt die App nur deine Stunden.",
+  "@groupsInTimetable": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "untilDate": "bis {date}",
+  "@untilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
+}

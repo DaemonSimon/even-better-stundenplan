@@ -7,6 +7,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:workmanager/workmanager.dart';
 
+import '../l10n/l10n.dart';
 import '../models/timetable.dart';
 import '../providers/teacher_directory_provider.dart';
 import 'demo_mode.dart';
@@ -167,8 +168,10 @@ class HomeWidgetService {
 Future<void> _prepareBackground() async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-  Intl.defaultLocale = 'de_DE';
-  await initializeDateFormatting('de_DE');
+  // Gleiche Sprache wie die App (Fachnamen und Wochentage im Widget).
+  await LocaleStore.load();
+  L10n.applyIntlLocale(LocaleStore.effectiveLocale);
+  await initializeDateFormatting();
   await DemoMode.restore();
 }
 

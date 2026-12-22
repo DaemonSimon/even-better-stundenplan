@@ -11,7 +11,17 @@ class SimulatedClock extends ChangeNotifier {
 
   /// Geschwindigkeitsstufen für den Debug-Slider (x1 … x3600).
   static const List<double> speedSteps = [
-    1, 2, 5, 10, 30, 60, 120, 300, 600, 1800, 3600,
+    1,
+    2,
+    5,
+    10,
+    30,
+    60,
+    120,
+    300,
+    600,
+    1800,
+    3600,
   ];
 
   late DateTime _anchorReal;
@@ -22,9 +32,7 @@ class SimulatedClock extends ChangeNotifier {
   /// Simulierte aktuelle Zeit.
   DateTime now() {
     final elapsedMs = DateTime.now().difference(_anchorReal).inMilliseconds;
-    return _anchorSim.add(
-      Duration(milliseconds: (elapsedMs * _speed).round()),
-    );
+    return _anchorSim.add(Duration(milliseconds: (elapsedMs * _speed).round()));
   }
 
   double get speed => _speed;

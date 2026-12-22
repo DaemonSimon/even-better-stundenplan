@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:better_stundenplan/l10n/l10n.dart';
 import 'package:better_stundenplan/services/subject_names.dart';
 
 void main() {
@@ -54,5 +55,39 @@ void main() {
     expect(await SubjectNames.displayName('BWL'), 'Betriebswirtschaft');
     expect(await SubjectNames.displayName('NL'), 'Niederländisch');
     expect(await SubjectNames.displayName('XYZ'), 'XYZ');
+  });
+
+  group('Übersetzung', () {
+    tearDown(() => LocaleStore.language.value = null);
+
+    test('Deutsch bleibt wie bisher', () {
+      LocaleStore.language.value = 'de';
+      expect(SubjectNames.defaultName('PH'), 'Physik');
+      expect(SubjectNames.defaultName('L01T'), 'Lernfeld 1 (Theorie)');
+      expect(SubjectNames.defaultName('Physik'), 'Physik');
+    });
+
+    test(
+      'Englisch übersetzt Kürzel, Lernfelder und ausgeschriebene Fächer',
+      () {
+        LocaleStore.language.value = 'en';
+        expect(SubjectNames.defaultName('PH'), 'Physics');
+        expect(SubjectNames.defaultName('MA'), 'Maths');
+        expect(SubjectNames.defaultName('DE1'), 'German1');
+        expect(SubjectNames.defaultName('L01T'), 'Learning field 1 (theory)');
+        expect(SubjectNames.defaultName('LF4P'), 'Learning field 4 (practice)');
+        expect(SubjectNames.defaultName('Physik'), 'Physics');
+        expect(SubjectNames.defaultName('physik'), 'Physics');
+        // Unbekanntes bleibt unverändert.
+        expect(SubjectNames.defaultName('XYZ'), 'XYZ');
+      },
+    );
+
+    test('eigene Namen werden nicht übersetzt', () async {
+      SharedPreferences.setMockInitialValues({});
+      await SubjectNames.saveAlias('PH', 'Optik');
+      LocaleStore.language.value = 'en';
+      expect(await SubjectNames.displayName('PH'), 'Optik');
+    });
   });
 }

@@ -191,6 +191,44 @@ class IservSession {
     }
   }
 
+  /// Zugangsdaten für die stille Neuanmeldung merken (z. B. nach einem
+  /// Web-Login, bei dem der Nutzer die Felder der App ausgefüllt hat).
+  Future<void> saveCredentials(String username, String password) async {
+    await _credentials.save(iservAccountName(username), password);
+  }
+
+  /// Übernimmt Cookies aus einem echten Browser-Login (2FA/Zustimmung).
+  /// Gibt zurück, ob die resultierende IServ-Sitzung gültig ist.
+  Future<bool> adoptCookies(
+    Iterable<({String name, String value})> cookies,
+  ) async {
+    for (final c in cookies) {
+      final name = c.name.trim();
+      final value = c.value.trim();
+      if (name.isEmpty ||
+          value.isEmpty ||
+          name.contains(';') ||
+          name.contains(',') ||
+          name.contains(' ') ||
+          name.contains('=')) {
+        continue;
+      }
+      _cookies[name] = value;
+    }
+    if (_cookies.isEmpty) return false;
+    _usesStore = true;
+    await _persist();
+    try {
+      final ok = await isAuthenticated();
+      if (ok) await _resetReloginState();
+      return ok;
+    } on IservException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> clear() async {
     _reloginInFlight = null;
     _cookies.clear();

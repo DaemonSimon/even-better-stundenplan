@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -40,11 +41,9 @@ class CalendarDayPage extends StatelessWidget {
     }).toList()..sort((a, b) => a.start.compareTo(b.start));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(DateFormat('EEEE, dd.MM.yyyy', 'de_DE').format(day)),
-      ),
+      appBar: AppBar(title: Text(DateFormat('EEEE, dd.MM.yyyy').format(day))),
       body: dayEvents.isEmpty
-          ? const Center(child: Text('Keine Kalendereinträge für diesen Tag'))
+          ? Center(child: Text(context.l10n.noCalendarEntries))
           : ListView(
               padding: EdgeInsets.fromLTRB(
                 16,

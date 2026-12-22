@@ -1,6 +1,9 @@
+import '../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../theme/app_palette.dart';
 import 'package:intl/intl.dart';
 
 import '../models/timetable.dart';
@@ -176,9 +179,9 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
     }
 
     if (slotsByPeriod.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: Text('Kein Unterricht an diesem Tag')),
+        child: Center(child: Text(context.l10n.noLessonsToday)),
       );
     }
 
@@ -587,15 +590,15 @@ class _DailyAgendaViewState extends State<DailyAgendaView> {
                                 _openDetails(shown[i], block, periods, time),
                           ),
                           if (hasHomework[i])
-                            const Positioned(
+                            Positioned(
                               top: 4,
                               left: 5,
                               child: Tooltip(
-                                message: 'Hausaufgaben vorhanden',
+                                message: context.l10n.homeworkPresent,
                                 child: Icon(
                                   Icons.assignment_outlined,
                                   size: 17,
-                                  color: Colors.white,
+                                  color: AppPalette.of(context).onCard,
                                 ),
                               ),
                             ),
@@ -752,7 +755,7 @@ class _HolidayDay extends StatelessWidget {
         last.month == e.start.month &&
         last.day == e.start.day;
     if (sameDay) return '';
-    return 'bis ${DateFormat('EEE, dd.MM.', 'de_DE').format(last)}';
+    return L10n.current.untilDate(DateFormat('EEE, dd.MM.').format(last));
   }
 
   @override
@@ -841,8 +844,10 @@ class _LateStartDivider extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Frei bis ${_TimeColumn._format(until)} · '
-                  'Unterricht ab der $firstPeriod. Stunde',
+                  context.l10n.freeUntilP0LessonsStart(
+                    _TimeColumn._format(until),
+                    firstPeriod,
+                  ),
                   style: style,
                 ),
               ],
@@ -914,7 +919,7 @@ class _TimeColumn extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 1),
                 child: Tooltip(
-                  message: 'Kalendereinträge anzeigen',
+                  message: context.l10n.showCalendarEntries,
                   child: IconButton(
                     key: const ValueKey('calendar-day-events'),
                     visualDensity: VisualDensity.compact,

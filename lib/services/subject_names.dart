@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
 import '../models/timetable.dart';
 
 /// Lehrkraft, unter der der Name einer Stunde ohne Fach gespeichert wird.
@@ -64,6 +65,74 @@ class SubjectNames {
     'FÖ': 'Förderunterricht', 'FOE': 'Förderunterricht',
   };
 
+  /// Englische Namen zu den deutschen Fachnamen. Greift für ausgeschriebene
+  /// Kürzel und für Fächer, die der Plan schon deutsch ausschreibt.
+  static const Map<String, String> _englishNames = {
+    'Deutsch': 'German',
+    'Deutsch als Zweitsprache': 'German as a second language',
+    'Englisch': 'English',
+    'Mathe': 'Maths',
+    'Mathematik': 'Maths',
+    'Politik': 'Politics',
+    'Sport': 'PE',
+    'Physik': 'Physics',
+    'Chemie': 'Chemistry',
+    'Biologie': 'Biology',
+    'Naturwissenschaften': 'Science',
+    'Geschichte': 'History',
+    'Erdkunde': 'Geography',
+    'Religion': 'Religious education',
+    'Werte und Normen': 'Ethics',
+    'Niederländisch': 'Dutch',
+    'Spanisch': 'Spanish',
+    'Französisch': 'French',
+    'Kunst': 'Art',
+    'Musik': 'Music',
+    'Psychologie': 'Psychology',
+    'Kommunikation': 'Communication',
+    'Elektrotechnik': 'Electrical engineering',
+    'Informatik': 'Computer science',
+    'Informationsverarbeitung': 'Information processing',
+    'Datenverarbeitung': 'Data processing',
+    'Technik': 'Technology',
+    'Metalltechnik': 'Metal technology',
+    'Bautechnik': 'Construction technology',
+    'Holztechnik': 'Wood technology',
+    'Fahrzeugtechnik': 'Vehicle technology',
+    'Kfz-Technik': 'Automotive technology',
+    'Maschinenbau': 'Mechanical engineering',
+    'Mechatronik': 'Mechatronics',
+    'Automatisierungstechnik': 'Automation technology',
+    'Steuerungstechnik': 'Control engineering',
+    'Technisches Zeichnen': 'Technical drawing',
+    'Netzwerktechnik': 'Network technology',
+    'Datenbanken': 'Databases',
+    'Programmieren': 'Programming',
+    'Wirtschaft': 'Economics',
+    'Wirtschaftslehre': 'Business studies',
+    'Betriebswirtschaft': 'Business administration',
+    'Volkswirtschaft': 'Economics',
+    'Rechnungswesen': 'Accounting',
+    'Betriebs- und Rechnungswesen': 'Business and accounting',
+    'Kosten- und Leistungsrechnung': 'Cost accounting',
+    'Gesundheit/Pflege': 'Health and care',
+    'Praxis': 'Practice',
+    'Fachpraxis': 'Practical training',
+    'Projekt': 'Project',
+    'Förderunterricht': 'Extra tuition',
+  };
+
+  /// Ausgeschriebene Fachnamen in Kleinbuchstaben -> deutscher Name.
+  static final Map<String, String> _germanByLower = {
+    for (final name in _englishNames.keys) name.toLowerCase(): name,
+  };
+
+  static bool get _english => LocaleStore.effectiveLocale.languageCode == 'en';
+
+  /// Deutscher Fachname in der App-Sprache.
+  static String _localize(String germanName) =>
+      _english ? (_englishNames[germanName] ?? germanName) : germanName;
+
   /// Lernfeld-Kürzel aus dem Plan: "L03T" = Lernfeld 3, Theorie.
   static final RegExp _lernfeld = RegExp(r'^L(?:F)?\s*0*(\d{1,2})([PT])?$');
 
@@ -97,18 +166,30 @@ class SubjectNames {
     final field = _lernfeld.firstMatch(subject.toUpperCase());
     if (field != null) {
       // Nur ausschreiben, nie durch einen geratenen Fachnamen ersetzen.
-      final name = 'Lernfeld ${int.parse(field.group(1)!)}';
+      final number = int.parse(field.group(1)!);
+      if (_english) {
+        final name = 'Learning field $number';
+        return switch (field.group(2)) {
+          'P' => '$name (practice)',
+          'T' => '$name (theory)',
+          _ => name,
+        };
+      }
+      final name = 'Lernfeld $number';
       return switch (field.group(2)) {
         'P' => '$name (Praxis)',
         'T' => '$name (Theorie)',
         _ => name,
       };
     }
+    // Schon ausgeschrieben, z. B. "Physik" im Plan.
+    final written = _germanByLower[subject.toLowerCase()];
+    if (written != null) return _localize(written);
     final match = _abbreviation.firstMatch(subject);
     if (match == null) return subject;
     final name = _defaultNames[match.group(1)!.toUpperCase()];
     if (name == null) return subject;
-    return '$name${match.group(2)}';
+    return '${_localize(name)}${match.group(2)}';
   }
 
   static String fallbackDisplayName(String raw, {bool stripGroup = false}) {

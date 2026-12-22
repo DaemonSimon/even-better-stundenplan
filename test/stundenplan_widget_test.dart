@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:better_stundenplan/components/class_card.dart';
+import 'package:better_stundenplan/components/day_selector.dart';
+import 'package:better_stundenplan/components/week_grid_view.dart';
+import 'package:better_stundenplan/theme/app_palette.dart';
 import 'package:better_stundenplan/components/group_settings_sheet.dart';
 import 'package:better_stundenplan/components/stundenplan_widget.dart';
 import 'package:better_stundenplan/models/timetable.dart';
@@ -115,6 +120,10 @@ StundenplanRepository fixtureRepository(
     cache: TimetableCache(disk: _NoopDiskCache()),
   );
 }
+
+/// Die Test-Apps nutzen das helle Standard-Theme.
+final Color substituteRed = AppPalette.light.substitute;
+final Color replacementOrange = AppPalette.light.replacement;
 
 void main() {
   late SessionManager sessionManager;
@@ -517,7 +526,7 @@ void main() {
     expect(find.text('Foto ansehen'), findsOneWidget);
   });
 
-  testWidgets('teacher name is not a link without a school account', (
+  testWidgets('teacher name is a link when photo URL is available', (
     tester,
   ) async {
     final repository = fixtureRepository(
@@ -543,12 +552,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Helga Müller (Müller)'), findsOneWidget);
-    expect(find.byType(Dialog), findsNothing);
-
-    // Ohne Schul-Adresse: kein Link.
+    // Mit photoUrl: Link zum Foto-Dialog.
     await tester.tap(find.text('Helga Müller (Müller)'));
     await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('Foto ansehen'), findsOneWidget);
   });
 
   testWidgets('teacher row is not tappable without a photo', (tester) async {
@@ -1445,6 +1453,192 @@ void main() {
     // im rechten Kartenbereich.
     final pillLeft = tester.getTopLeft(find.text('09:00')).dx;
     expect(pillLeft, greaterThan(76));
+  });
+
+  group('Wochenansicht', () {
+    Future<({List<int> tapped, List<String> weekCalls})> pumpWeek(
+      WidgetTester tester,
+      String fixture,
+    ) async {
+      tester.view.physicalSize = const Size(1200 * 2, 800 * 2);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final tapped = <int>[];
+      final weekCalls = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StundenplanWidget(
+              weekStart: DateTime(2026, 8, 10),
+              viewMode: TimetableViewMode.week,
+              selectedDayIndex: 0,
+              onDaySelected: (_) {},
+              onDayTap: tapped.add,
+              onNextWeek: () => weekCalls.add('next'),
+              onPreviousWeek: () => weekCalls.add('previous'),
+              repository: fixtureRepository(sessionManager, fixture),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (tapped: tapped, weekCalls: weekCalls);
+    }
+
+    testWidgets('zeigt Montag bis Freitag nebeneinander', (tester) async {
+      await pumpWeek(tester, 'week_with_double_hours.html');
+      expect(find.byType(WeekGridView), findsOneWidget);
+      for (final day in [
+        'Montag',
+        'Dienstag',
+        'Mittwoch',
+        'Donnerstag',
+        'Freitag',
+      ]) {
+        expect(find.text(day), findsOneWidget);
+      }
+      expect(find.byType(ClassCard), findsWidgets);
+      // Die Tagesauswahl unten gibt es nur in der Tagesansicht.
+      expect(find.byType(DaySelector), findsNothing);
+    });
+
+    testWidgets('Klick auf einen Tag öffnet ihn', (tester) async {
+      final r = await pumpWeek(tester, 'week_with_double_hours.html');
+      await tester.tap(find.text('Mittwoch'));
+      expect(r.tapped, [2]);
+    });
+
+    testWidgets('Mausrad blättert wochenweise', (tester) async {
+      final r = await pumpWeek(tester, 'week_with_double_hours.html');
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(
+        pointer.hover(tester.getCenter(find.byType(WeekGridView))),
+      );
+      await tester.sendEventToBinding(pointer.scroll(const Offset(0, 100)));
+      await tester.pump();
+      expect(r.weekCalls, ['next']);
+    });
+
+    testWidgets('Desktop: Details öffnen als eigenes Fenster', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      try {
+        await pumpWeek(tester, 'week_with_double_hours.html');
+        await tester.tap(find.byType(ClassCard).first);
+        await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsOneWidget);
+        expect(find.byType(BottomSheet), findsNothing);
+        // Schließen-Knopf schließt das Fenster.
+        await tester.tap(find.byIcon(Icons.close));
+        await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('Handy: Details weiterhin als Blatt von unten', (tester) async {
+      await pumpWeek(tester, 'week_with_double_hours.html');
+      await tester.tap(find.byType(ClassCard).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+    });
+
+    testWidgets('Vertretungen erscheinen auch in der Woche', (tester) async {
+      await pumpWeek(tester, 'week_vertretung.html');
+      final struck = tester
+          .widgetList<Text>(find.byType(Text))
+          .where((t) => t.style?.decoration == TextDecoration.lineThrough);
+      expect(struck, isNotEmpty);
+    });
+  });
+
+  group('Mausrad wechselt den Tag', () {
+    Future<({List<int> selected, List<String> weekCalls})> pumpDaily(
+      WidgetTester tester,
+      int day,
+    ) async {
+      final repository = fixtureRepository(
+        sessionManager,
+        'week_with_double_hours.html',
+      );
+      final selected = <int>[];
+      final weekCalls = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StundenplanWidget(
+              weekStart: DateTime(2026, 8, 10),
+              viewMode: TimetableViewMode.daily,
+              selectedDayIndex: day,
+              onDaySelected: selected.add,
+              onNextWeek: () => weekCalls.add('next'),
+              onPreviousWeek: () => weekCalls.add('previous'),
+              repository: repository,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (selected: selected, weekCalls: weekCalls);
+    }
+
+    Future<void> wheel(WidgetTester tester, double dy) async {
+      final pointer = TestPointer(1, PointerDeviceKind.mouse);
+      final center = tester.getCenter(find.byType(PageView));
+      await tester.sendEventToBinding(pointer.hover(center));
+      await tester.sendEventToBinding(pointer.scroll(Offset(0, dy)));
+      await tester.pump();
+    }
+
+    testWidgets('runter = nächster Tag, Seite bleibt nicht hängen', (
+      tester,
+    ) async {
+      final r = await pumpDaily(tester, 1);
+      final before = tester.getTopLeft(find.byType(PageView));
+      await wheel(tester, 100);
+      expect(r.selected, [2]);
+      expect(r.weekCalls, isEmpty);
+      // Die Seitenansicht selbst hat das Rad nicht verarbeitet.
+      final page = tester.state<ScrollableState>(
+        find.descendant(
+          of: find.byType(PageView),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(page.position.pixels % page.position.viewportDimension, 0);
+      expect(tester.getTopLeft(find.byType(PageView)), before);
+    });
+
+    testWidgets('hoch = Tag davor', (tester) async {
+      final r = await pumpDaily(tester, 2);
+      await wheel(tester, -100);
+      expect(r.selected, [1]);
+    });
+
+    testWidgets('Freitag runter = nächste Woche', (tester) async {
+      final friday = await pumpDaily(tester, 4);
+      await wheel(tester, 100);
+      expect(friday.weekCalls, ['next']);
+      expect(friday.selected, isEmpty);
+    });
+
+    testWidgets('Montag hoch = vorige Woche', (tester) async {
+      final monday = await pumpDaily(tester, 0);
+      await wheel(tester, -100);
+      expect(monday.weekCalls, ['previous']);
+      expect(monday.selected, isEmpty);
+    });
+
+    testWidgets('viele kleine Touchpad-Schritte ergeben genau einen Tag', (
+      tester,
+    ) async {
+      final r = await pumpDaily(tester, 0);
+      for (var i = 0; i < 12; i++) {
+        await wheel(tester, 6);
+      }
+      expect(r.selected, [1]);
+    });
   });
 
   testWidgets('swiping left on Friday jumps to the next week', (tester) async {

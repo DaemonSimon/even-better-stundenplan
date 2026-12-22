@@ -88,21 +88,24 @@ void main() {
       expect(storage.sessionId, isNull);
     });
 
-    test('checkAuthentication only visits the timetable page (page-5)', () async {
-      // page2 (Klassenbuch) stellt die Sitzungs-Ansicht um, danach fehlen
-      // auf page-5 die Vertretungs-Markierungen.
-      final storage = InMemoryCredentialStorage()..sessionId = 'abc123';
-      final paths = <String>[];
-      final client = MockClient((request) async {
-        paths.add(request.url.path);
-        return http.Response('', 200);
-      });
-      final manager = SessionManager(storage: storage, client: client);
+    test(
+      'checkAuthentication only visits the timetable page (page-5)',
+      () async {
+        // page2 (Klassenbuch) stellt die Sitzungs-Ansicht um, danach fehlen
+        // auf page-5 die Vertretungs-Markierungen.
+        final storage = InMemoryCredentialStorage()..sessionId = 'abc123';
+        final paths = <String>[];
+        final client = MockClient((request) async {
+          paths.add(request.url.path);
+          return http.Response('', 200);
+        });
+        final manager = SessionManager(storage: storage, client: client);
 
-      await manager.checkAuthentication();
+        await manager.checkAuthentication();
 
-      expect(paths, ['/page-5/index.php']);
-    });
+        expect(paths, ['/page-5/index.php']);
+      },
+    );
 
     test('checkAuthentication succeeds for a non-redirect response', () async {
       final storage = InMemoryCredentialStorage()..sessionId = 'abc123';
@@ -122,12 +125,14 @@ void main() {
 
     test('checkAuthentication fails on redirect (expired session)', () async {
       final storage = InMemoryCredentialStorage()..sessionId = 'expired';
-      final client = MockClient((request) async => http.Response(
-            '',
-            302,
-            headers: {'location': '/'},
-            isRedirect: true,
-          ));
+      final client = MockClient(
+        (request) async => http.Response(
+          '',
+          302,
+          headers: {'location': '/'},
+          isRedirect: true,
+        ),
+      );
       final manager = SessionManager(storage: storage, client: client);
 
       final valid = await manager.checkAuthentication();

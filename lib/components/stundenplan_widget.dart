@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import 'daily_agenda_view.dart';
 import 'day_selector.dart';
 import 'iserv_tasks_view.dart';
 import 'scale_to_fit_height.dart';
+import 'week_grid_view.dart';
 
 /// Anzeigemodus der Stundenplan-Ansicht.
 enum TimetableViewMode {
@@ -20,6 +23,9 @@ enum TimetableViewMode {
 
   /// IServ-Aufgaben.
   weekly,
+
+  /// Wochenraster Montag bis Freitag (breite Fenster am Desktop).
+  week,
 }
 
 /// Lädt eine komplette Woche (Mo–So) über das Repository und rendert
@@ -33,6 +39,7 @@ class StundenplanWidget extends StatefulWidget {
     required this.repository,
     required this.onDaySelected,
     this.onNextWeek,
+    this.onDayTap,
     this.onPreviousWeek,
     this.teacherDirectory,
     this.clock,
@@ -58,6 +65,9 @@ class StundenplanWidget extends StatefulWidget {
   /// Ist er gesetzt, folgt auf Freitag eine Übergangsseite zur nächsten
   /// Woche.
   final VoidCallback? onNextWeek;
+
+  /// Wochenansicht: Klick auf einen Tageskopf.
+  final ValueChanged<int>? onDayTap;
 
   /// Gegenstück zu [onNextWeek]: am Montag nach rechts weitergewischt.
   /// Ist er gesetzt, steht vor Montag eine Übergangsseite zur Vorwoche.
@@ -95,6 +105,20 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
   /// verhindert, dass die dabei durchlaufenen onPageChanged-Rufe die
   /// Animation abbrechen.
   bool _animatingToDay = false;
+
+  /// Mausrad/Touchpad: gesammelte Scroll-Strecke seit dem letzten
+  /// Tageswechsel und Zeitpunkt des letzten Wechsels.
+  double _wheelAccumulated = 0;
+  DateTime _lastWheelStep = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastWheelEvent = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Scroll-Strecke für einen Tag: ein Rasterschritt eines Mausrads
+  /// (meist 50–120 px) reicht, Touchpads müssen ein Stück wischen.
+  static const double _wheelStepDistance = 40;
+
+  /// Mindestabstand zwischen zwei Tageswechseln, damit ein Touchpad-Wisch
+  /// nicht mehrere Tage überspringt.
+  static const Duration _wheelCooldown = Duration(milliseconds: 220);
 
   @override
   void initState() {
@@ -171,6 +195,72 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
 
   DateTime _now() => (widget.clock ?? DateTime.now)();
 
+  /// Mausrad über der Tagesansicht: runter = nächster Tag, hoch = Tag
+  /// davor. Über Freitag/Montag hinaus wie beim Wischen in die nächste
+  /// bzw. vorige Woche.
+  void _onPointerSignal(PointerSignalEvent event, int dayCount) {
+    if (event is! PointerScrollEvent) return;
+    // Das Ereignis für uns beanspruchen, damit die Seitenansicht es nicht
+    // zusätzlich verarbeitet und zwischen zwei Tagen stehen bleibt.
+    GestureBinding.instance.pointerSignalResolver.register(event, (event) {
+      final delta = (event as PointerScrollEvent).scrollDelta;
+      final amount = delta.dy.abs() >= delta.dx.abs() ? delta.dy : delta.dx;
+      if (amount == 0) return;
+
+      final now = DateTime.now();
+      // Nach einer Pause oder bei Richtungswechsel neu zählen.
+      if (now.difference(_lastWheelEvent) > const Duration(milliseconds: 300) ||
+          amount.sign != _wheelAccumulated.sign) {
+        _wheelAccumulated = 0;
+      }
+      _lastWheelEvent = now;
+      _wheelAccumulated += amount;
+
+      if (_wheelAccumulated.abs() < _wheelStepDistance) return;
+      if (now.difference(_lastWheelStep) < _wheelCooldown) return;
+      _lastWheelStep = now;
+      final forward = _wheelAccumulated > 0;
+      _wheelAccumulated = 0;
+      if (widget.viewMode == TimetableViewMode.week) {
+        // Wochenansicht: das Rad blättert wochenweise.
+        (forward ? widget.onNextWeek : widget.onPreviousWeek)?.call();
+      } else {
+        _stepDay(forward ? 1 : -1, dayCount);
+      }
+    });
+  }
+
+  void _stepDay(int step, int dayCount) {
+    final target = widget.selectedDayIndex.clamp(0, dayCount - 1) + step;
+    if (target < 0) {
+      widget.onPreviousWeek?.call();
+    } else if (target >= dayCount) {
+      widget.onNextWeek?.call();
+    } else {
+      widget.onDaySelected(target);
+    }
+  }
+
+  /// Wochenraster: alle Tage nebeneinander. Klick auf einen Tag öffnet
+  /// ihn in der Tagesansicht.
+  Widget _buildWeek(WeeklyTimetable timetable) {
+    final allDays = timetable.days;
+    if (allDays.isEmpty) return _buildEmptyState();
+    final weekDays = allDays.length >= 5 ? allDays.sublist(0, 5) : allDays;
+    return Listener(
+      onPointerSignal: (event) => _onPointerSignal(event, weekDays.length),
+      child: WeekGridView(
+        days: weekDays,
+        todayIndex: _todayIndexWithin(weekDays, _now()),
+        teacherLookup: widget.teacherDirectory?.lookup,
+        calendarEvents: widget.calendarEvents,
+        group: widget.group,
+        iservFeatures: widget.iservFeatures,
+        onDayTap: widget.onDayTap,
+      ),
+    );
+  }
+
   Widget _buildContent(WeeklyTimetable timetable) {
     final allDays = timetable.days;
     if (allDays.isEmpty) {
@@ -188,83 +278,86 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
     final todayIndex = _todayIndexWithin(weekDays, now);
     _dayCount = weekDays.length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: PageView.builder(
-            controller: _pageController,
-            physics: const _SmoothPagePhysics(),
-            // Vor Montag / nach Freitag je eine zusätzliche Seite: Wer
-            // dorthin wischt, landet am Freitag der Vorwoche bzw. am
-            // Montag der nächsten Woche.
-            itemCount:
-                _leadingPages +
-                weekDays.length +
-                (widget.onNextWeek != null ? 1 : 0),
-            onPageChanged: (page) {
-              if (_animatingToDay) return;
-              final dayIndex = page - _leadingPages;
-              if (dayIndex < 0) {
-                widget.onPreviousWeek?.call();
-                return;
-              }
-              if (dayIndex >= weekDays.length) {
-                widget.onNextWeek?.call();
-                return;
-              }
-              if (dayIndex != widget.selectedDayIndex) {
-                widget.onDaySelected(dayIndex);
-              }
-            },
-            itemBuilder: (context, page) {
-              final dayIndex = page - _leadingPages;
-              if (dayIndex < 0) {
-                return _buildWeekChangePage(next: false);
-              }
-              if (dayIndex >= weekDays.length) {
-                return _buildWeekChangePage(next: true);
-              }
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  // Kein Scrollen: Ein langer Tag wird gleichmäßig
-                  // verkleinert, bis er in die verfügbare Höhe passt;
-                  // kurze Tage bleiben 1:1 und strecken ihre Zeilen bis
-                  // zur Mindesthöhe.
-                  return Align(
-                    alignment: Alignment.topCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: ScaleToFitHeight(
-                        child: DailyAgendaView(
-                          day: weekDays[dayIndex],
-                          isToday: todayIndex == dayIndex,
-                          clock: widget.clock,
-                          tickInterval: widget.tickInterval,
-                          teacherLookup: widget.teacherDirectory?.lookup,
-                          calendarEvents: widget.calendarEvents,
-                          iservFeatures: widget.iservFeatures,
-                          group: widget.group,
-                          minHeight: constraints.maxHeight,
+    return Listener(
+      onPointerSignal: (event) => _onPointerSignal(event, weekDays.length),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: _pageController,
+              physics: const _SmoothPagePhysics(),
+              // Vor Montag / nach Freitag je eine zusätzliche Seite: Wer
+              // dorthin wischt, landet am Freitag der Vorwoche bzw. am
+              // Montag der nächsten Woche.
+              itemCount:
+                  _leadingPages +
+                  weekDays.length +
+                  (widget.onNextWeek != null ? 1 : 0),
+              onPageChanged: (page) {
+                if (_animatingToDay) return;
+                final dayIndex = page - _leadingPages;
+                if (dayIndex < 0) {
+                  widget.onPreviousWeek?.call();
+                  return;
+                }
+                if (dayIndex >= weekDays.length) {
+                  widget.onNextWeek?.call();
+                  return;
+                }
+                if (dayIndex != widget.selectedDayIndex) {
+                  widget.onDaySelected(dayIndex);
+                }
+              },
+              itemBuilder: (context, page) {
+                final dayIndex = page - _leadingPages;
+                if (dayIndex < 0) {
+                  return _buildWeekChangePage(next: false);
+                }
+                if (dayIndex >= weekDays.length) {
+                  return _buildWeekChangePage(next: true);
+                }
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Kein Scrollen: Ein langer Tag wird gleichmäßig
+                    // verkleinert, bis er in die verfügbare Höhe passt;
+                    // kurze Tage bleiben 1:1 und strecken ihre Zeilen bis
+                    // zur Mindesthöhe.
+                    return Align(
+                      alignment: Alignment.topCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: ScaleToFitHeight(
+                          child: DailyAgendaView(
+                            day: weekDays[dayIndex],
+                            isToday: todayIndex == dayIndex,
+                            clock: widget.clock,
+                            tickInterval: widget.tickInterval,
+                            teacherLookup: widget.teacherDirectory?.lookup,
+                            calendarEvents: widget.calendarEvents,
+                            iservFeatures: widget.iservFeatures,
+                            group: widget.group,
+                            minHeight: constraints.maxHeight,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              );
-            },
+                    );
+                  },
+                );
+              },
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: DaySelector(
-            days: [for (final d in weekDays) d.date],
-            selectedIndex: index,
-            todayIndex: todayIndex,
-            onSelected: widget.onDaySelected,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: DaySelector(
+              days: [for (final d in weekDays) d.date],
+              selectedIndex: index,
+              todayIndex: todayIndex,
+              onSelected: widget.onDaySelected,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -292,7 +385,7 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
           ),
           const SizedBox(height: 8),
           Text(
-            next ? 'Nächste Woche' : 'Vorherige Woche',
+            next ? context.l10n.nextWeek : context.l10n.previousWeek,
             style: theme.textTheme.titleMedium,
           ),
         ],
@@ -301,7 +394,7 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
   }
 
   Widget _buildEmptyState() {
-    return const Center(child: Text('Kein Unterricht in dieser Woche'));
+    return Center(child: Text(context.l10n.noLessonsThisWeek));
   }
 
   /// Fehler-/Info-Zustände mit optionalem Retry-Button.
@@ -317,7 +410,7 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
           if (onRetry != null)
             FilledButton.tonal(
               onPressed: onRetry,
-              child: const Text('Erneut versuchen'),
+              child: Text(context.l10n.retry),
             ),
         ],
       ),
@@ -356,23 +449,26 @@ class _StundenplanWidgetState extends State<StundenplanWidget> {
 
         if (snapshot.hasError) {
           return _buildStateMessage(
-            'Fehler: ${snapshot.error}',
+            context.l10n.errorP0(snapshot.error!),
             onRetry: _reload,
           );
         }
 
         if (!snapshot.hasData) {
-          return _buildStateMessage('Keine Daten gefunden', onRetry: _reload);
+          return _buildStateMessage(context.l10n.noDataFound, onRetry: _reload);
         }
 
         return switch (snapshot.data!) {
-          TimetableSuccess(:final timetable) => _buildContent(timetable),
+          TimetableSuccess(:final timetable) =>
+            widget.viewMode == TimetableViewMode.week
+                ? _buildWeek(timetable)
+                : _buildContent(timetable),
           TimetableAuthExpired() => _buildStateMessage(
-            'Sitzung abgelaufen – bitte neu anmelden.',
+            context.l10n.sessionExpired,
             onRetry: () => context.go('/authenticate'),
           ),
           TimetableNetworkError() => _buildStateMessage(
-            'Netzwerkfehler – bitte erneut versuchen.',
+            context.l10n.networkError,
             onRetry: _reload,
           ),
         };

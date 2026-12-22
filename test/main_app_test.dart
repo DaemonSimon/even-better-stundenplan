@@ -41,23 +41,20 @@ void main() {
 
     // Login-Seite als Startpunkt, damit keine Netzwerk-Abrufe nötig sind.
     await tester.pumpWidget(app());
-    final router = tester
-        .widget<MaterialApp>(find.byType(MaterialApp))
-        .routerConfig as GoRouter;
+    final router =
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig
+            as GoRouter;
     router.go('/authenticate');
     await tester.pump();
 
     await tester.pumpWidget(app());
     await tester.pump();
 
-    final after = tester
-        .widget<MaterialApp>(find.byType(MaterialApp))
-        .routerConfig as GoRouter;
+    final after =
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig
+            as GoRouter;
     expect(after, same(router));
-    expect(
-      after.routerDelegate.currentConfiguration.uri.path,
-      '/authenticate',
-    );
+    expect(after.routerDelegate.currentConfiguration.uri.path, '/authenticate');
   });
 
   testWidgets('Material-Texte sind deutsch', (tester) async {

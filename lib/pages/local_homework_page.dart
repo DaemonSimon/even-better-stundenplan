@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -83,7 +84,7 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = 'Hausaufgaben konnten nicht geladen werden: $error';
+        _error = context.l10n.couldNotLoadHomeworkP0(error);
         _loading = false;
       });
     }
@@ -123,9 +124,7 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
       await HomeworkAttachments.deleteOwned(imagePaths);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Hausaufgabe konnte nicht gespeichert werden: $error'),
-        ),
+        SnackBar(content: Text(context.l10n.couldNotSaveHomeworkP0(error))),
       );
     }
   }
@@ -139,9 +138,7 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Hausaufgabe konnte nicht gelöscht werden: $error'),
-        ),
+        SnackBar(content: Text(context.l10n.couldNotDeleteHomeworkP0(error))),
       );
     }
   }
@@ -157,17 +154,17 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
                 raw: widget.subject,
                 stripGroup: true,
                 teacher: widget.aliasTeacher,
-                emptyText: 'Ohne Fach',
+                emptyText: context.l10n.noSubject,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text(' · ${widget.periods.join('+')}. Stunde'),
+            Text(' · ${context.l10n.periodSingle(widget.periods.join('+'))}'),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Hausaufgabe hinzufügen',
+            tooltip: context.l10n.addHomework,
             onPressed: _addHomework,
             icon: const Icon(Icons.add),
           ),
@@ -187,14 +184,12 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Für diese Stunde gibt es noch keine Hausaufgaben.',
-                  ),
+                  Text(context.l10n.noHomeworkForPeriod),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _addHomework,
                     icon: const Icon(Icons.add),
-                    label: const Text('Hausaufgabe eintragen'),
+                    label: Text(context.l10n.enterHomework),
                   ),
                 ],
               ),
@@ -225,7 +220,7 @@ class _LocalHomeworkPageState extends State<LocalHomeworkPage> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Löschen',
+                                tooltip: context.l10n.delete,
                                 onPressed: () => _delete(task),
                                 icon: const Icon(Icons.delete_outline),
                               ),
@@ -330,9 +325,7 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Fotos konnten nicht geöffnet werden: $error'),
-          ),
+          SnackBar(content: Text(context.l10n.couldNotOpenPhotosP0(error))),
         );
       }
     } finally {
@@ -343,9 +336,9 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
   void _save() {
     final title = _title.text.trim();
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bitte Hausaufgabe eingeben')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.pleaseEnterHomework)));
       return;
     }
     Navigator.pop(
@@ -361,7 +354,7 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Hausaufgabe eintragen'),
+      title: Text(context.l10n.enterHomework),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -369,12 +362,14 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
             TextField(
               controller: _title,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'Hausaufgabe *'),
+              decoration: InputDecoration(
+                labelText: context.l10n.homeworkRequired,
+              ),
             ),
             TextField(
               controller: _description,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Beschreibung'),
+              decoration: InputDecoration(labelText: context.l10n.description),
             ),
             Align(
               alignment: Alignment.centerLeft,
@@ -382,7 +377,9 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
                 onPressed: _picking ? null : _pickImages,
                 icon: const Icon(Icons.add_photo_alternate_outlined),
                 label: Text(
-                  _picking ? 'Fotos werden geöffnet' : 'Bilder hinzufügen',
+                  _picking
+                      ? context.l10n.openingPhotos
+                      : context.l10n.addImages,
                 ),
               ),
             ),
@@ -406,9 +403,9 @@ class _HomeworkDialogState extends State<_HomeworkDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
-        FilledButton(onPressed: _save, child: const Text('Speichern')),
+        FilledButton(onPressed: _save, child: Text(context.l10n.save)),
       ],
     );
   }

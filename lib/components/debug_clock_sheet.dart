@@ -9,11 +9,7 @@ import '../utils/simulated_clock.dart';
 /// Geschwindigkeit wählen (z. B. x60, um die Live-Effekte zu sehen),
 /// zurück zur Echtzeit.
 class DebugClockSheet extends StatefulWidget {
-  const DebugClockSheet({
-    super.key,
-    required this.clock,
-    this.onDatePicked,
-  });
+  const DebugClockSheet({super.key, required this.clock, this.onDatePicked});
 
   final SimulatedClock clock;
 
@@ -42,12 +38,9 @@ class _DebugClockSheetState extends State<DebugClockSheet> {
   @override
   void initState() {
     super.initState();
-    _refreshTimer = Timer.periodic(
-      const Duration(milliseconds: 500),
-      (_) {
-        if (mounted) setState(() {});
-      },
-    );
+    _refreshTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -114,98 +107,95 @@ class _DebugClockSheetState extends State<DebugClockSheet> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Debug-Uhr',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              DateFormat('HH:mm:ss').format(sim),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Debug-Uhr', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 12),
+              Text(
+                DateFormat('HH:mm:ss').format(sim),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              DateFormat('EEEE, dd.MM.yyyy').format(sim),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickTime,
-                    icon: const Icon(Icons.schedule),
-                    label: const Text('Uhrzeit'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickDate,
-                    icon: const Icon(Icons.calendar_month),
-                    label: const Text('Datum'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final time in _presetTimes)
-                  ActionChip(
-                    label: Text(
-                      DateFormat('HH:mm').format(
-                        DateTime(0, 1, 1, time.hour, time.minute),
-                      ),
+              const SizedBox(height: 2),
+              Text(
+                DateFormat('EEEE, dd.MM.yyyy').format(sim),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _pickTime,
+                      icon: const Icon(Icons.schedule),
+                      label: const Text('Uhrzeit'),
                     ),
-                    onPressed: () => _setPreset(time),
                   ),
-                ActionChip(
-                  label: const Text('Aktuell'),
-                  onPressed: _setCurrentTime,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Text('Geschwindigkeit', style: theme.textTheme.bodyMedium),
-                const Spacer(),
-                Text(
-                  'x${clock.speed.round()}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _pickDate,
+                      icon: const Icon(Icons.calendar_month),
+                      label: const Text('Datum'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            Slider(
-              value: _speedIndex(clock.speed).toDouble(),
-              min: 0,
-              max: (SimulatedClock.speedSteps.length - 1).toDouble(),
-              divisions: SimulatedClock.speedSteps.length - 1,
-              label: 'x${clock.speed.round()}',
-              onChanged: (value) =>
-                  clock.setSpeed(SimulatedClock.speedSteps[value.round()]),
-            ),
-            const SizedBox(height: 4),
-            FilledButton.tonalIcon(
-              onPressed: clock.reset,
-              icon: const Icon(Icons.restart_alt),
-              label: const Text('Auf Echtzeit zurücksetzen'),
-            ),
-          ],
-        ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final time in _presetTimes)
+                    ActionChip(
+                      label: Text(
+                        DateFormat(
+                          'HH:mm',
+                        ).format(DateTime(0, 1, 1, time.hour, time.minute)),
+                      ),
+                      onPressed: () => _setPreset(time),
+                    ),
+                  ActionChip(
+                    label: const Text('Aktuell'),
+                    onPressed: _setCurrentTime,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text('Geschwindigkeit', style: theme.textTheme.bodyMedium),
+                  const Spacer(),
+                  Text(
+                    'x${clock.speed.round()}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                value: _speedIndex(clock.speed).toDouble(),
+                min: 0,
+                max: (SimulatedClock.speedSteps.length - 1).toDouble(),
+                divisions: SimulatedClock.speedSteps.length - 1,
+                label: 'x${clock.speed.round()}',
+                onChanged: (value) =>
+                    clock.setSpeed(SimulatedClock.speedSteps[value.round()]),
+              ),
+              const SizedBox(height: 4),
+              FilledButton.tonalIcon(
+                onPressed: clock.reset,
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Auf Echtzeit zurücksetzen'),
+              ),
+            ],
+          ),
         ),
       ),
     );

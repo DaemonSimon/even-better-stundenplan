@@ -9,8 +9,7 @@ import 'package:better_stundenplan/pages/iserv_task_page.dart';
 import 'package:better_stundenplan/services/iserv_session.dart';
 import 'package:better_stundenplan/services/iserv_task_detail.dart';
 
-String _fixture(String name) =>
-    File('test/fixtures/$name').readAsStringSync();
+String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 
 const _base = 'https://schule.example.de/iserv';
 
@@ -72,7 +71,10 @@ void main() {
 
     test('erkennt Detail-Links laufender und vergangener Aufgaben', () {
       expect(isTaskDetailUrl('$_base/exercise/show/22419'), isTrue);
-      expect(isTaskDetailUrl('$_base/exercise/past/exercise/show/22265'), isTrue);
+      expect(
+        isTaskDetailUrl('$_base/exercise/past/exercise/show/22265'),
+        isTrue,
+      );
       expect(isTaskDetailUrl('$_base/exercise'), isFalse);
     });
   });
@@ -115,7 +117,10 @@ void main() {
       list,
       const Offset(0, -200),
     );
-    expect(find.text('Es wurden noch keine Dateien eingereicht.'), findsOneWidget);
+    expect(
+      find.text('Es wurden noch keine Dateien eingereicht.'),
+      findsOneWidget,
+    );
     expect(find.text('In IServ abgeben'), findsOneWidget);
   });
 }

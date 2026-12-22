@@ -37,8 +37,10 @@ void main() {
       clock.reset();
       expect(clock.speed, 1);
       expect(clock.isCustomized, isFalse);
-      expect(clock.now().difference(DateTime.now()).abs().inSeconds,
-          lessThan(2));
+      expect(
+        clock.now().difference(DateTime.now()).abs().inSeconds,
+        lessThan(2),
+      );
     });
 
     test('tickInterval skaliert mit der Geschwindigkeit (gekappt)', () {

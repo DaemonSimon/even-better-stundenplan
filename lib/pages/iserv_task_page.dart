@@ -1,7 +1,10 @@
+import '../l10n/l10n.dart';
+import '../utils/platform.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/iserv_offline_store.dart';
 import '../services/iserv_session.dart';
@@ -16,7 +19,7 @@ class IservTaskPage extends StatefulWidget {
     super.key,
     required this.url,
     required this.session,
-    this.title = 'Aufgabe',
+    this.title,
     this.loader,
     this.offlineStore,
   });
@@ -28,7 +31,8 @@ class IservTaskPage extends StatefulWidget {
   final IservSession session;
 
   /// Titel, bis die Details geladen sind.
-  final String title;
+  /// Titel, bis die Aufgabe geladen ist (sonst "Aufgabe").
+  final String? title;
 
   /// Nur für Tests: liefert die Details ohne Netzwerk.
   final Future<IservTaskDetail> Function()? loader;
@@ -70,12 +74,21 @@ class _IservTaskPageState extends State<IservTaskPage> {
     setState(() => _downloading = attachment.url);
     try {
       final file = await downloadAttachment(widget.session, attachment);
-      final result = await OpenFilex.open(file.path);
-      if (result.type != ResultType.done && mounted) {
-        _showMessage('Keine App zum Öffnen gefunden: ${result.message}');
+      if (isDesktop) {
+        // Desktop: Standardprogramm des Systems (open_filex gibt es dort
+        // nicht).
+        final opened = await launchUrl(Uri.file(file.path));
+        if (!opened && mounted) {
+          _showMessage(context.l10n.noAppToOpen(file.path));
+        }
+      } else {
+        final result = await OpenFilex.open(file.path);
+        if (result.type != ResultType.done && mounted) {
+          _showMessage(context.l10n.noAppToOpen(result.message));
+        }
       }
     } catch (error) {
-      if (mounted) _showMessage('Datei konnte nicht geladen werden: $error');
+      if (mounted) _showMessage(context.l10n.fileLoadFailed('$error'));
     } finally {
       if (mounted) setState(() => _downloading = null);
     }
@@ -88,10 +101,10 @@ class _IservTaskPageState extends State<IservTaskPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Aufgabe'),
+        title: Text(context.l10n.task),
         actions: [
           IconButton(
-            tooltip: 'In IServ öffnen',
+            tooltip: context.l10n.openInIserv,
             icon: const Icon(Icons.open_in_browser),
             onPressed: _openInIserv,
           ),
@@ -110,11 +123,11 @@ class _IservTaskPageState extends State<IservTaskPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Aufgabe konnte nicht geladen werden.'),
+                    Text(context.l10n.taskLoadFailed),
                     const SizedBox(height: 12),
                     FilledButton.tonal(
                       onPressed: () => setState(() => _detail = _load()),
-                      child: const Text('Erneut versuchen'),
+                      child: Text(context.l10n.retry),
                     ),
                   ],
                 ),
@@ -139,7 +152,9 @@ class _IservTaskPageState extends State<IservTaskPage> {
       ),
       children: [
         Text(
-          detail.title.isEmpty ? widget.title : detail.title,
+          detail.title.isEmpty
+              ? (widget.title ?? context.l10n.task)
+              : detail.title,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -163,19 +178,19 @@ class _IservTaskPageState extends State<IservTaskPage> {
               if (detail.author.isNotEmpty)
                 _InfoRow(
                   icon: Icons.person_outline,
-                  label: 'Erstellt von',
+                  label: context.l10n.createdBy,
                   value: detail.author,
                 ),
               if (detail.start.isNotEmpty)
                 _InfoRow(
                   icon: Icons.play_circle_outline,
-                  label: 'Start',
+                  label: context.l10n.start,
                   value: detail.start,
                 ),
               if (detail.due.isNotEmpty)
                 _InfoRow(
                   icon: Icons.event,
-                  label: 'Abgabe',
+                  label: context.l10n.dueLabel,
                   value: detail.due,
                   extra: _remaining(detail.dueDate),
                   highlight: !finished,
@@ -184,11 +199,11 @@ class _IservTaskPageState extends State<IservTaskPage> {
           ),
         ),
         if (detail.description.isNotEmpty) ...[
-          const _Heading('Beschreibung'),
+          _Heading(context.l10n.description),
           SelectableText(detail.description, style: theme.textTheme.bodyLarge),
         ],
         if (detail.attachments.isNotEmpty) ...[
-          _Heading('Dateien (${detail.attachments.length})'),
+          _Heading(context.l10n.filesCount(detail.attachments.length)),
           for (final attachment in detail.attachments)
             _AttachmentTile(
               attachment: attachment,
@@ -199,7 +214,7 @@ class _IservTaskPageState extends State<IservTaskPage> {
                   : null,
             ),
         ],
-        const _Heading('Abgabe'),
+        _Heading(context.l10n.submission),
         if (detail.submittedFiles.isNotEmpty)
           for (final file in detail.submittedFiles)
             _AttachmentTile(
@@ -211,8 +226,8 @@ class _IservTaskPageState extends State<IservTaskPage> {
           Text(
             detail.submissionStatus.isEmpty
                 ? (finished
-                      ? 'Keine Abgabe-Informationen.'
-                      : 'Noch nichts abgegeben.')
+                      ? context.l10n.noSubmissionInfo
+                      : context.l10n.nothingSubmitted)
                 : detail.submissionStatus,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -223,7 +238,7 @@ class _IservTaskPageState extends State<IservTaskPage> {
           FilledButton.icon(
             onPressed: _openInIserv,
             icon: const Icon(Icons.upload_file),
-            label: const Text('In IServ abgeben'),
+            label: Text(context.l10n.submitInIserv),
           ),
         ],
       ],
@@ -237,11 +252,11 @@ class _IservTaskPageState extends State<IservTaskPage> {
     final today = DateTime(now.year, now.month, now.day);
     final dueDay = DateTime(due.year, due.month, due.day);
     final days = dueDay.difference(today).inDays;
-    if (days == 0) return 'heute';
-    if (days == 1) return 'morgen';
-    if (days > 1) return 'in $days Tagen';
-    if (days == -1) return 'gestern';
-    return 'vor ${-days} Tagen';
+    if (days == 0) return L10n.current.relToday;
+    if (days == 1) return L10n.current.relTomorrow;
+    if (days > 1) return L10n.current.relInDays(days);
+    if (days == -1) return L10n.current.relYesterday;
+    return L10n.current.relDaysAgo(-days);
   }
 }
 

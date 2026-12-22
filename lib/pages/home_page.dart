@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -25,6 +26,7 @@ import '../services/iserv_session.dart';
 import '../services/session_manager.dart';
 import '../services/stundenplan_repository.dart';
 import '../services/homework_reminders.dart';
+import '../utils/platform.dart';
 import '../utils/simulated_clock.dart';
 import 'microsoft_login_page.dart';
 
@@ -52,7 +54,10 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
   late int _selectedDayIndex;
 
   // Anzeigemodus: Tages-Agenda oder IServ-Aufgaben
-  TimetableViewMode _viewMode = TimetableViewMode.daily;
+  // Am Desktop startet die App mit der Wochenansicht.
+  TimetableViewMode _viewMode = isDesktop
+      ? TimetableViewMode.week
+      : TimetableViewMode.daily;
   bool _mensaTab = false;
 
   // Kursgruppe des Nutzers (z. B. "A"/"B"); null = alle Gruppen zeigen.
@@ -195,7 +200,12 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     setState(() {
       _appSettings = settings;
       _calendarEvents = events;
-      if (settings.timetableOnly) _viewMode = TimetableViewMode.daily;
+      // "Nur Stundenplan" hat keine Aufgaben: zurück zum Stundenplan.
+      if (settings.timetableOnly && _viewMode == TimetableViewMode.weekly) {
+        _viewMode = isDesktop
+            ? TimetableViewMode.week
+            : TimetableViewMode.daily;
+      }
     });
     unawaited(HomeworkReminders.syncCalendarEvents(events));
     if (settings.syncIservCalendar) unawaited(_syncCalendar());
@@ -269,9 +279,8 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
           SnackBar(
             content: Text(
               complete
-                  ? 'Alle App-Daten gelöscht'
-                  : 'Nicht alles konnte gelöscht werden. Lösche die '
-                        'App-Daten in den Android-Einstellungen.',
+                  ? context.l10n.allDataDeleted
+                  : context.l10n.deleteIncomplete,
             ),
           ),
         );
@@ -357,6 +366,17 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
   }
 
+  /// Breites Fenster am Desktop: Seitenleiste und Wochenansicht.
+  bool _isWide(BuildContext context) =>
+      isDesktop && MediaQuery.sizeOf(context).width >= kWideLayoutWidth;
+
+  /// Die tatsächlich gezeigte Ansicht: In schmalen Fenstern gibt es keine
+  /// Wochenansicht, dann gilt die Tagesansicht.
+  TimetableViewMode _shownMode(BuildContext context) =>
+      _viewMode == TimetableViewMode.week && !_isWide(context)
+      ? TimetableViewMode.daily
+      : _viewMode;
+
   Widget _buildTimetable() {
     // Key = Woche: Der State (und damit die geladenen Daten) bleibt beim
     // Umschalten zwischen Tages- und Aufgabenansicht erhalten; bei einem
@@ -364,7 +384,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     return StundenplanWidget(
       key: ValueKey(DateFormat('dd.MM.yyyy').format(_weekStart)),
       weekStart: _weekStart,
-      viewMode: _viewMode,
+      viewMode: _shownMode(context),
       selectedDayIndex: _selectedDayIndex,
       repository: _repository,
       teacherDirectory: widget.teacherDirectory,
@@ -382,6 +402,11 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
       },
       onNextWeek: _goToNextWeek,
       onPreviousWeek: _goToPreviousWeek,
+      // Wochenansicht: Klick auf einen Tag öffnet ihn in der Tagesansicht.
+      onDayTap: (index) {
+        setState(() => _selectedDayIndex = index);
+        _setViewMode(TimetableViewMode.daily);
+      },
     );
   }
 
@@ -403,43 +428,69 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (_appSettings.syncIservCalendar) unawaited(_syncCalendar());
   }
 
-  // Tabs der unteren Navigation; _navModes[i] gehört zu _navDestinations[i].
-  static const _navModes = [TimetableViewMode.daily, TimetableViewMode.weekly];
-  static const _navDestinations = [
+  // Tabs der unteren Navigation; Reihenfolge wie in _bottomNav.
+  List<AppNavDestination> _navDestinations(BuildContext context) => [
     AppNavDestination(
-      label: 'Tagesansicht',
+      label: context.l10n.dayView,
       icon: Icons.view_agenda_outlined,
       selectedIcon: Icons.view_agenda,
     ),
     AppNavDestination(
-      label: 'Hausaufgaben',
+      label: context.l10n.homework,
       icon: Icons.task_outlined,
       selectedIcon: Icons.task,
     ),
     // Mensa ist ein eigener Tab (siehe _mensaTab).
     AppNavDestination(
-      label: 'Mensa',
+      label: context.l10n.cafeteria,
       icon: Icons.restaurant_outlined,
       selectedIcon: Icons.restaurant,
     ),
   ];
 
-  AppBottomNav _bottomNav() => AppBottomNav(
-    destinations: _navDestinations,
-    selectedIndex: _mensaTab ? _navModes.length : _navModes.indexOf(_viewMode),
-    onSelected: (i) {
-      if (i < _navModes.length) {
-        setState(() => _mensaTab = false);
-        _setViewMode(_navModes[i]);
-      } else {
-        setState(() => _mensaTab = true);
-      }
-    },
-  );
+  /// Untere Leiste wie am Handy. Am breiten Desktop-Fenster kommt vorn
+  /// die Wochenansicht dazu; bei "Nur Stundenplan" nur Woche und Tag.
+  AppBottomNav _bottomNav() {
+    final wide = _isWide(context);
+    final labels = _navDestinations(context);
+    final entries = <(TimetableViewMode?, AppNavDestination)>[
+      if (wide)
+        (
+          TimetableViewMode.week,
+          AppNavDestination(
+            label: context.l10n.week,
+            icon: Icons.calendar_view_week_outlined,
+            selectedIcon: Icons.calendar_view_week,
+          ),
+        ),
+      (TimetableViewMode.daily, labels[0]),
+      if (!_timetableOnly) (TimetableViewMode.weekly, labels[1]),
+      if (!_timetableOnly) (null, labels[2]),
+    ];
+    final selected = _mensaTab
+        ? entries.indexWhere((e) => e.$1 == null)
+        : entries.indexWhere((e) => e.$1 == _shownMode(context));
+    return AppBottomNav(
+      destinations: [for (final (_, d) in entries) d],
+      selectedIndex: selected < 0 ? 0 : selected,
+      onSelected: (i) {
+        final mode = entries[i].$1;
+        if (mode == null) {
+          setState(() => _mensaTab = true);
+        } else {
+          setState(() => _mensaTab = false);
+          _setViewMode(mode);
+        }
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    final wide = _isWide(context);
+    final mode = _shownMode(context);
 
     if (_mensaTab && !_timetableOnly) {
       return Scaffold(
@@ -457,11 +508,11 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
     final dateSpan =
         '${DateFormat('dd.MM.').format(monday)} – ${DateFormat('dd.MM.yyyy').format(friday)}';
     final showCalendar =
-        _viewMode == TimetableViewMode.daily && _appSettings.syncIservCalendar;
+        mode != TimetableViewMode.weekly && _appSettings.syncIservCalendar;
 
     return Scaffold(
       extendBody: usesGlassNav(context) && !_timetableOnly,
-      bottomNavigationBar: _timetableOnly ? null : _bottomNav(),
+      bottomNavigationBar: _timetableOnly && !wide ? null : _bottomNav(),
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surfaceDim,
         title: GestureDetector(
@@ -470,13 +521,15 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
           // soll niemand die App versehentlich auf eine falsche Zeit stellen.
           onLongPress: kDebugMode ? _openDebugClock : null,
           child: Text(
-            _viewMode == TimetableViewMode.weekly ? 'Aufgaben' : widget.title,
+            _viewMode == TimetableViewMode.weekly
+                ? context.l10n.tasks
+                : context.l10n.timetable,
           ),
         ),
         actions: [
           if (showCalendar)
             IconButton(
-              tooltip: 'IServ-Kalender aktualisieren',
+              tooltip: context.l10n.refreshIservCalendar,
               onPressed: _calendarLoading ? null : _syncCalendar,
               icon: _calendarLoading
                   ? const SizedBox(
@@ -487,7 +540,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
                   : const Icon(Icons.sync),
             ),
           IconButton(
-            tooltip: 'Einstellungen',
+            tooltip: context.l10n.settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: _openSettings,
           ),
@@ -499,7 +552,16 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Tag/Woche nur im Stundenplan – die Aufgaben sind wochenunabhängig.
-          if (_viewMode == TimetableViewMode.daily)
+          if (mode == TimetableViewMode.week)
+            _WeekNavHeader(
+              weekSpan: dateSpan,
+              showTodayButton: !_isCurrentWeek,
+              onPickWeek: () => _chooseWeek(context),
+              onPrevious: _goToPreviousWeek,
+              onNext: _goToNextWeek,
+              onGoToToday: _goToToday,
+            ),
+          if (mode == TimetableViewMode.daily)
             _WeekHeader(
               selectedDate: _selectedDate,
               weekSpan: dateSpan,
@@ -514,14 +576,14 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Text(
-                'Kalender-Sync fehlgeschlagen. Gespeicherte Termine bleiben sichtbar.',
+                context.l10n.calendarSyncFailed,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,
                 ),
               ),
             ),
           if (!widget.sessionManager.isLoggedIn &&
-              _viewMode != TimetableViewMode.weekly)
+              mode != TimetableViewMode.weekly)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
               child: Material(
@@ -533,8 +595,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
                     children: [
                       Expanded(
                         child: Text(
-                          'Für den Stundenplan anmelden. Hausaufgaben kannst du '
-                          'auch ohne Anmeldung lokal eintragen.',
+                          context.l10n.loginBanner,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSecondaryContainer,
                           ),
@@ -542,7 +603,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
                       ),
                       TextButton(
                         onPressed: () => context.push('/authenticate'),
-                        child: const Text('Anmelden'),
+                        child: Text(context.l10n.signIn),
                       ),
                     ],
                   ),
@@ -558,8 +619,7 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
               listenable: Listenable.merge([widget.teacherDirectory, _clock]),
               builder: (context, _) => Padding(
                 padding: EdgeInsets.only(
-                  bottom:
-                      _viewMode == TimetableViewMode.daily && !_timetableOnly
+                  bottom: mode == TimetableViewMode.daily && !_timetableOnly
                       ? glassNavInset(context)
                       : 0,
                 ),
@@ -567,6 +627,78 @@ class _MyHomePageState extends State<HomePage> with WidgetsBindingObserver {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Liegt die gezeigte Woche um heute?
+  bool get _isCurrentWeek {
+    final today = _clock.now();
+    final monday = _weekStart;
+    final nextMonday = monday.add(const Duration(days: 7));
+    return !today.isBefore(monday) && today.isBefore(nextMonday);
+  }
+}
+
+/// Ab dieser Fensterbreite (Desktop) gibt es Seitenleiste und Woche.
+const double kWideLayoutWidth = 900;
+
+/// Kopfzeile der Wochenansicht: Wochenspanne mit Pfeilen und "Heute".
+class _WeekNavHeader extends StatelessWidget {
+  const _WeekNavHeader({
+    required this.weekSpan,
+    required this.onPickWeek,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onGoToToday,
+    this.showTodayButton = false,
+  });
+
+  final String weekSpan;
+  final VoidCallback onPickWeek;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback onGoToToday;
+  final bool showTodayButton;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: context.l10n.previousWeek,
+            icon: const Icon(Icons.chevron_left),
+            onPressed: onPrevious,
+          ),
+          InkWell(
+            onTap: onPickWeek,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                weekSpan,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: context.l10n.nextWeek,
+            icon: const Icon(Icons.chevron_right),
+            onPressed: onNext,
+          ),
+          const Spacer(),
+          if (showTodayButton)
+            FilledButton.tonalIcon(
+              onPressed: onGoToToday,
+              icon: const Icon(Icons.today, size: 16),
+              label: Text(context.l10n.today),
+            ),
         ],
       ),
     );
@@ -593,8 +725,7 @@ class _OfflineBanner extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Offline – gespeicherter Stand. '
-                  'Wird automatisch aktualisiert, sobald du wieder Internet hast.',
+                  context.l10n.offlineBanner,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -630,7 +761,7 @@ class _WeekHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    var dayLabel = DateFormat('EEEE, d. MMMM').format(selectedDate);
+    var dayLabel = DateFormat.MMMMEEEEd().format(selectedDate);
     dayLabel = dayLabel[0].toUpperCase() + dayLabel.substring(1);
 
     return Padding(
@@ -686,7 +817,7 @@ class _WeekHeader extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onGoToToday,
               icon: const Icon(Icons.today, size: 16),
-              label: const Text('Heute'),
+              label: Text(context.l10n.today),
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
               ),

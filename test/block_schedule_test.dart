@@ -100,8 +100,14 @@ void main() {
       final block = BlockSchedule.timeFor(1)!;
       expect(BlockSchedule.isWithin(block, DateTime(2026, 8, 14, 8, 10)), true);
       expect(BlockSchedule.isWithin(block, DateTime(2026, 8, 14, 9, 39)), true);
-      expect(BlockSchedule.isWithin(block, DateTime(2026, 8, 14, 9, 40)), false);
-      expect(BlockSchedule.isWithin(block, DateTime(2026, 8, 14, 7, 59)), false);
+      expect(
+        BlockSchedule.isWithin(block, DateTime(2026, 8, 14, 9, 40)),
+        false,
+      );
+      expect(
+        BlockSchedule.isWithin(block, DateTime(2026, 8, 14, 7, 59)),
+        false,
+      );
     });
   });
 }
